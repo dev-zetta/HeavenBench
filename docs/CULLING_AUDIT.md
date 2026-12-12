@@ -40,11 +40,28 @@ All four full-scene capture runs exit zero and retain two verified fixed-time fr
 
 The later October 9 shadow optimization refines Filament's global directional caster range independently against each non-depth-clamped map's actual raster frustum. It preserves off-camera shadow casters and upstream VSM/PCSS receiver promotion; depth-clamped maps and explicit culling exclusions remain conservative. Native primitive/pixel controls, an original-policy negative control, matched full-scene measurements and short affected-path tablet traces are recorded in [the cascade checkpoint](PERFORMANCE_OPTIMIZATIONS.md#october-9-conservative-directional-cascade-culling). That later executable improves one Linux visual-ultra ledge workload by 5.57% at unchanged settings; it does not erase the earlier spatial grouping's mesh-only/reverse-view regressions or qualify all cameras.
 
+## November 18 per-placement directional shadow experiment
+
+The prototype keeps each hybrid batch's original bounds for shadow fitting. At command generation it tests individual placements against the raster frustum of the directional cascade and trims rejected placements from each end of the draw. Interior gaps stay in the range so the remaining placements can use consecutive slots in the existing instance buffer. The experiment applies to supported ordinary non-displaced geometry and skips depth-clamped maps.
+
+On Radeon 610M, the VSM and PCSS fixture submits 26 instead of 50 triangles in each affected map at the same draw count. The two off-camera placements still cast visible shadows. All six baseline/candidate image pairs are byte-identical on Vulkan and all six are byte-identical on OpenGL, including the depth-clamped PCF controls. The targeted Vulkan instancing and shadow-receiver regressions also pass.
+
+The full-scene Vulkan baseline with compact foliage produced an AMDGPU graphics-ring timeout and reset before exporting timings. Radeon OpenGL completed four matched A/B/B/A windows at 1920×1080, Visual Ultra, 4× MSAA, High contact shadows and the fixed village camera. Both arms requested 4K textures and reported the same OpenGL texture fallbacks and effective settings. Each reported window is the final 60 seconds or more in whole-frame intervals after at least 60 seconds excluded for warmup.
+
+| Full scene on Radeon OpenGL | Opening baseline | Candidate 1 | Candidate 2 | Closing baseline |
+|---|---:|---:|---:|---:|
+| Mean frame time | 3,360.69 ms | 3,019.84 ms | 3,120.65 ms | 2,947.36 ms |
+| P95 frame time | 3,448.88 ms | 3,071.75 ms | 3,270.01 ms | 3,088.49 ms |
+
+The pooled mean moves from 3,138.13 to 3,070.25 ms, a 2.16% decrease inside a 13.10% baseline range. The last baseline beats both candidate windows. There is no repeatable full-scene speedup at this view. In a separate fixed-step capture, the second of four cascades removes 20 instance invocations and 10,456 triangles per frame without changing draw counts. Across the four maps that saves 0.0054% of the 195,317,561 baseline submitted triangles. The two inspected full-scene frames show no visible shadow change. Their mean RGB8 error is 0.4729–0.4736 levels per channel, compared with 0.4725–0.4733 between repeated baselines.
+
+The working build was restored. The exact prototype patch, binaries, visual pairs, effective settings and raw comparison are archived under `build/shadow-placement/20261118/`. Start with `shadow-placement-results.json` for the raster and workload evidence and `opengl-abba-01/comparison-4-windows.json` for the timing analysis.
+
 ## Further optimization candidates
 
 The most promising next mesh experiment is Filament's automatic command merging after visibility: individual placement renderables could receive independent camera/light culling, with surviving compatible primitives merged afterward. Current project materials and shared geometry support an experiment without a vendor or material change, but CPU command cost and the actual workload need measurement before replacing explicit instancing.
 
-Grass still stores twenty-one entries for a default blade. The November 10 Intel trial compacted the immutable stream to nine entries per blade and eight per flower, preserving the expanded attribute stream and all index ranges. It saved 611 MB of upload and passed native and fixed-time image checks, but its single 2.964 FPS result was within the earlier Off-run variation. The trial was restored instead of promoting an unverified FPS gain. [The Intel diagnosis](PERFORMANCE_OPTIMIZATIONS.md#november-10-intel-full-scene-diagnosis) retains the separate storage experiment and contact-shadow evidence. Repeating only the startup-heavy exact alias scan is also unsupported by the earlier measurements.
+Grass and flowers now reuse byte-identical vertices within each root. The November 18 storage optimization saves 611 MB of upload at the logged Visual Ultra population. The November 10 timing for the original compaction trial remained within baseline variation. [Foliage memory measurements](PERFORMANCE_OPTIMIZATIONS.md#november-18-cached-loading-and-foliage-memory)
 
 Very large ordinary meshes and GPU-skinned geometry still follow their existing conservative culling exclusions. Replacing those guards requires proven shader/animation envelopes and native silhouette tests. Geometry subdivision budgets, authored LOD selection and cascade-shadow caching are separate changes; they are not silently changed in this audit.
 

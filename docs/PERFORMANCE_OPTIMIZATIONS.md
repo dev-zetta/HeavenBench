@@ -725,6 +725,72 @@ Retained renderer SHA-256 is e71e6f543661e7a5e002ec77864c69b985b31b774da0b5dfacb
 
 Evidence stays under ignored build/intel-register-pressure/20261117-monitored-optimization/: the prospective plan, all rejected C1/C2 prototype and failed transport artifacts, source/compiled-material proofs, exact native/visual receipts and benchmark/cohort-01/store. Its recursively verified analysis record is c4c963dcca35427c3800772278eab078a4152619992744b0533cebb5c703ac6e; the protocol UUID is ae940f8e-7683-4cef-86e0-ca8d009033c3. No historical timing is imported, failed run discarded, result retried, other GPU qualified, version bumped or release published.
 
+## November 18 cached loading and foliage memory
+
+Closed-seam height bounds now reuse each contributing mip interval and share wrapped row and column indices across the lower and upper envelope samples. The sampler visits the same filtering positions with the same interpolation order. This work runs during CPU scene preparation and uses the existing neutral tessellation archive.
+
+| Warm CPU scene preparation | Baseline | Optimized | Reduction |
+|---|---:|---:|---:|
+| Static tessellation stage | 19.379 s | 14.732 s | 24.0% |
+| Material build and scene staging | 19.494 s | 14.828 s | 23.9% |
+
+The A/B/B/A replay on Ryzen 9 7945HX3D uses the real Heaven ZIP inputs, generated 4K texture selection, the fixed Visual Ultra configuration and independent copies of the same warm archive. Each launch loads 500 of 500 cached static surfaces and stages 64 meshes, 321 instances, 10,394,693 vertices and 19,355,485 triangles. All per-surface displacement magnitudes and counts match byte-for-byte. The fixture executes the production CPU stage without creating a graphics device. A second experiment with an equal-fade triangle shortcut showed no repeatable improvement and was reverted.
+
+Grass and flower meshes now reuse byte-identical vertices within each root after spatial partitioning. The compacted buffer retains each ordered triangle, its attributes and packed tangent frame, and the original index ranges for color, depth and motion. In the 640×360 Radeon 610M Vulkan foliage fixture, uploads fall from 2,318,400 to 1,093,120 bytes (52.9%) with 38,640 indices in both builds. Applying the same measured layout to the logged full-scene Visual Ultra population gives 1,146,270,240 to 535,216,832 bytes (611 MB saved). These are vertex and index upload sizes. The CPU generator still creates the expanded intermediate stream.
+
+Both captured frames from the original Heaven island foliage fixture are pixel-identical. The two synthetic foliage frames have a maximum absolute difference of two RGB8 levels and a mean absolute difference of 0.464 levels per channel. The repeated synthetic baseline is pixel-identical. Four scoped Radeon Vulkan cases pass for height sampling, foliage resource sharing and color/depth culling, shadow receivers, and scene culling. Logs retain the three full-scene RADV device-loss failures, including the 4K command-submission memory error. This trial ended before a successful full-scene Vulkan capture. See the follow-up below for the Radeon 610M trace.
+
+Reproduce the warm CPU comparison with `bash build/portable-perf/20261118/run-startup-cohort.sh replay-new A1 B1 B2 A2` using the archived A/B binaries. The separate `--build-tessellation-cache` command also validated archive reuse in the optimized executable. The experiment directory contains the compile and link commands, original logs, matching per-vertex outputs and Radeon image captures.
+
+## November 18 Radeon Vulkan device loss and pass profile
+
+The full Heaven scene reset the Radeon 610M graphics ring with RADV 26.0.8-1ubuntu0.3 on both X11 and Wayland. The scene and first-frame uploads completed with a separate diagnostic fence before the graphics reset. Submitting after native render passes at least 640 pixels wide allowed the same scene to complete on both window systems. Splitting only high-index-count passes still reset on X11. This isolates a render-submission sensitivity. The kernel's internal failure mechanism remains unconfirmed, and the earlier uncompacted run that reported allocation failure remains a separate observation.
+
+The final Linux workaround is scoped to Radeon 610M `1002:164e` and RADV 26.0.8. The normal X11 profile measured 24 frames over 86.281 seconds, averaging 0.278 FPS. It uses 1920×1080 Visual Ultra, High contact shadows, 4× MSAA, generated 4K texture selection, rendering scale 1.0, and the same fixed village camera and assets. The Wayland microprofile uses the same scene and visual settings. Both runs exited normally with no new Radeon kernel errors.
+
+| GPU pass | Mean per frame |
+| --- | ---: |
+| Opaque color | 1,816.0 ms |
+| Four directional shadow cascades combined | 746.0 ms |
+| SSR | 305.2 ms |
+| Structure depth | 218.7 ms |
+| Auxiliary depth | 217.5 ms |
+
+The microprofile has nine full sets of 61 available GPU pass intervals. The opaque pass's 1,717 commands submit approximately 54.52 million primitives per frame. It accounts for 52.0% of the frame-relative timestamp extent, which averages 3,490.2 ms. CPU history overflow limits cross-track comparisons. The clean X11 FPS comes from its separate wall-clock profile. Logs, reports, binaries, and source reconstruction are under `build/radeon-vulkan/20261118/`.
+
+Two fixed-camera sequences per executable compare the final policy with the working asynchronous split diagnostic. Effective settings, camera and simulation time match. Mean absolute cross-build difference is 0.4723–0.4736 RGB8 levels per channel, and same-build repeats are 0.4726–0.4735. Both groups peak at 30 RGB8 levels in individual channels. This covers two consecutive noon frames and the two working submission paths. The native Radeon Vulkan suite passes 59 cases with five skips. Host CTest passes 57 with the opt-in native suite skipped. A separate full-scene Khronos layer run saved its first frame after five presented frames and exceeded the timeout during the second capture. It logged no synchronization errors or Radeon resets before termination, and does not constitute a complete validation-layer pass.
+
+Same-sample opaque depth replay can reject hidden fragments before the costly opaque shader while retaining High contact-shadow sampling and 4× MSAA. Radeon native replay fixtures pass exact FLOAT output comparisons at 1× and 4× MSAA and confirm fewer fragment invocations when there is overdraw. The additional geometry traversal is included in the full-scene comparison below.
+
+## November 18 Radeon same-sample opaque depth replay trial
+
+One trial executable toggles the existing replay path at startup on Radeon 610M `1002:164e` with RADV 26.0.8-1ubuntu0.3. Both states use Vulkan/X11, the same submission workaround, 1920×1080 Visual Ultra, generated 4K textures, High contact shadows, 4× MSAA, and rendering scale 1.0. The existing Filament view and material safety checks remain active. Input settings, driver identity, and logged tessellation and foliage workload counts match. The temporary application change and exact executable are archived under `build/radeon-opaque-replay/20261118/subjects/`.
+
+The diagnostic GPU timings below use five completed frames per state and view with fixed animation and readback active. Each replay interval has nonzero draws and precedes opaque color in the same frame and view. Opaque color workload is identical within each pair. The two intervals in the enabled column are disjoint.
+
+| Fixed camera | Opaque with replay off | Replay + opaque with replay on | Savings |
+| --- | ---: | ---: | ---: |
+| Noon village | 1,804.44 ms | 194.51 + 1,533.44 ms | 76.49 ms (4.24%) |
+| Morning displaced roof | 845.33 ms | 88.78 + 489.28 ms | 267.26 ms (31.62%) |
+
+The full-resolution A/B/A image checks cover two consecutive fixed 60 Hz frames at each pose. Cross-state mean absolute differences are 0.4731–0.4737 RGB8 levels per channel at the village and 0.4665–0.4668 at the roof. Same-state repeat means are about 0.4732 and 0.4665, respectively. All global, 32-pixel tile, and connected-region gates pass against both reference runs. Visual inspection agrees, including the displaced tiles, silhouettes, and contact shadows. These are repeat-relative results for the fixed views.
+
+The separate X11 throughput quartet uses the same fixed village camera, ordinary animation, the same primed shader cache seed, and no screenshot or profiler capture. Each launch runs for at least 130 seconds and the analysis uses the shortest final whole-frame window of at least 85 seconds after at least 30 seconds of warmup. The off runs average 3,959.83 and 3,493.35 ms, while the on runs average 3,382.93 and 3,511.20 ms. The pooled mean is 3,707.15 to 3,445.80 ms (0.270 to 0.290 FPS), a 7.05% reduction. The 12.52% off-run range is larger than that reduction. Complete wall intervals, including alternating long and short intervals, remain in the results. All four runs complete with no Radeon kernel errors.
+
+The follow-up replay-off launch hits an AMDGPU graphics-ring timeout and Vulkan device loss after 99.92 seconds of process wall time, with the submission workaround active. It produces no complete profile and ends the confirmation pair. The successful captures establish repeat-relative image agreement and lower measured opaque-plus-replay cost at both views. The whole-scene throughput gain remains unconfirmed. The temporary application admission change was removed and the pre-trial renderer binary was restored byte for byte. The complete quartet, failed follow-up, fixed-camera comparisons and pass traces are retained under `build/radeon-opaque-replay/20261118/`.
+
+## November 18 Radeon opaque submission split trial
+
+The host's AMDGPU module reports a 2,000 ms graphics scheduler default with an empty timeout override. The archived replay-off village pass took about 1,800 ms, so a slow opaque submission is one explanation for the intermittent timeout. The unchanged renderer completed a process-local RADV `noibchaining` diagnostic. A separate normal-chaining run with submission labels and nonblocking fence polling also completed. These runs leave the failing submission unconfirmed. Their CPU submit-to-observation intervals include time spent queued.
+
+The trial renderer divides the ordinary opaque draw sequence of the Vulkan refraction path into two contiguous ranges. The second pass loads the first pass's stored 4× color and depth samples. SSR and transparency read the final opaque output. Both variants issue the same 1,717 opaque draws and 54,523,679 primitives with the same effective 1080p Visual Ultra settings and High contact shadows.
+
+Across five native timestamp samples per state, the longest opaque pass falls from 1,829.52 ms to 1,208.22 ms. Summed opaque time averages 1,818.23 ms with one pass and 1,801.96 ms with two. These are pass measurements from fixed-camera readbacks. The shorter maximum increases the observed margin to the driver timeout. Both full-resolution A/B/A frames pass the repeat-relative image gates. The process-local prototype, original source snapshots, executable, launch commands, traces and image comparisons are under `build/radeon-ring/20261118/`.
+
+An additional full-scene X11 A/B/B/A kept the split active in both modes and toggled only same-sample depth replay. It used the same scene, fixed village camera, effective settings, shader cache seed, and no screenshots or tracing during timing. Each requested runtime was 130 seconds. The final whole-frame suffix was at least 85 seconds after at least 30 seconds excluded. Replay off and on measured 3,705.05 and 3,459.26 ms per frame (0.270 and 0.289 FPS), a 6.63% reduction. The off repeats range by 0.14% and the on repeats by 3.93%. The entire post-warmup interval gives the same direction at 7.48%. All four runs exited normally with no new Radeon kernel messages. This qualifies the measured comparison for the trial workload. It leaves the intermittent reset mechanism open.
+
+With replay and the split active together, two further fixed frames pass the same complete image comparison against split-only references. The separately timestamped five-frame diagnostic confirms the replay before both opaque draws. The opaque segments plus replay average 1,800.33 ms, close to the split-only 1,801.96 ms from readback captures. These intervals do not account for the full-scene wall-clock difference. The original sources and renderer executable were restored, and the test implementation remains in the experiment directory.
+
 ## Validation
 
 The renderer is validated with:

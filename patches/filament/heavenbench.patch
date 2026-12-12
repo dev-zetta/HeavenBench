@@ -1097,7 +1097,7 @@ index 01618c64ba900052b280f213e23a60fb45d58ce9..96b3bbaaff53cb8955423d4190d1318c
      std::vector<PushConstantInfo> mQueuedPushConstants;
  };
 diff --git a/filament/backend/src/vulkan/VulkanCommands.cpp b/filament/backend/src/vulkan/VulkanCommands.cpp
-index d366a1067cb5ccaf02afcd8d289d4a447c7b737e..a520d0a5d9c13dfcae7566e6f1b3b3710152d929 100644
+index d366a1067cb5ccaf02afcd8d289d4a447c7b737e..bc36d0b95e8cf38f68ef66f339113cc51fd9b058 100644
 --- a/filament/backend/src/vulkan/VulkanCommands.cpp
 +++ b/filament/backend/src/vulkan/VulkanCommands.cpp
 @@ -29,6 +29,8 @@
@@ -1224,6 +1224,16 @@ index d366a1067cb5ccaf02afcd8d289d4a447c7b737e..a520d0a5d9c13dfcae7566e6f1b3b371
      // It's possible to call flush and wait at "terminate", in which case, we'll just return.
      if (!mPool && !mProtectedPool) {
          return false;
+@@ -446,6 +491,9 @@ bool VulkanCommands::flush() {
+             // vertex/fragment work).
+             pool->waitFor(mLastSubmit->getVkSemaphore(),
+                     VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT | VK_PIPELINE_STAGE_TRANSFER_BIT);
++            // The producer fence may retire before this wait executes. Keep
++            // the semaphore alive through the consumer's fence as well.
++            pool->getRecording().acquire(mLastSubmit);
+             mLastSubmit = {};
+         }
+         flushedFenceStatus = pool->getRecording().getFenceStatus();
 diff --git a/filament/backend/src/vulkan/VulkanCommands.h b/filament/backend/src/vulkan/VulkanCommands.h
 index 535382b4be01a7cb3af84b0008aac8133e05e5a6..dca2f593e8274e34d9b06ae0ca31da3773e57819 100644
 --- a/filament/backend/src/vulkan/VulkanCommands.h
@@ -1439,7 +1449,7 @@ index 7155b0e105ed6832ec76c1a44b21328c07d5f436..6f43dad402a755cd483b878887901254
      // VK_GOOGLE_display_timing device extension
      bool mGoogleDisplayTimingEnabled = false;
 diff --git a/filament/backend/src/vulkan/VulkanDriver.cpp b/filament/backend/src/vulkan/VulkanDriver.cpp
-index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..209602b6211bde8fdf4bc090adeec7c33d6d1ded 100644
+index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..f7985ba963860061723d3c9c9a713f6d7e9ac8f1 100644
 --- a/filament/backend/src/vulkan/VulkanDriver.cpp
 +++ b/filament/backend/src/vulkan/VulkanDriver.cpp
 @@ -24,6 +24,7 @@
@@ -1458,7 +1468,15 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..209602b6211bde8fdf4bc090adeec7c3
  
  #include <private/utils/FeatureFlagManager.h>
  
-@@ -64,6 +66,12 @@ using namespace bluevk;
+@@ -48,6 +50,7 @@
+ #include <algorithm>
+ #include <chrono>
+ #include <mutex>
++#include <string_view>
+ #ifndef NDEBUG
+ #include <set>  // For VulkanDriver::debugCommandBegin
+ #endif
+@@ -64,9 +67,33 @@ using namespace bluevk;
  
  namespace filament::backend {
  
@@ -1471,7 +1489,47 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..209602b6211bde8fdf4bc090adeec7c3
  namespace {
  
  static constexpr uint8_t MAX_TICKS_BETWEEN_GC = 3;
-@@ -387,6 +395,7 @@ void VulkanDriver::terminate() {
++
++// Keep the verified device workaround narrow. Several large passes in one
++// submission reset the graphics ring on this RADV combination.
++bool needsRenderPassSubmissionSplit(VulkanContext const& context) noexcept {
++#if defined(__linux__) && !defined(__ANDROID__)
++    auto const& device = context.getPhysicalDeviceProperties();
++    return device.vendorID == 0x1002 && device.deviceID == 0x164e &&
++            device.driverVersion == VK_MAKE_API_VERSION(0, 26, 0, 8) &&
++            std::string_view(context.getDriverName()) == "radv";
++#else
++    return false;
++#endif
++}
++
++// Keep small reductions and mip levels batched. Splitting only geometry-heavy
++// passes still reproduced the reset with X11 presentation.
++constexpr uint32_t MIN_SPLIT_RENDER_PASS_WIDTH = 640;
++
+ void updateYUVStagingTexture(VulkanPlatform* platform, VulkanCommandBuffer& commands,
+         resource_ptr<VulkanTexture> texture) {
+     Platform::ExternalImageHandle externalHandle = texture->getYUVStagingHandle();
+@@ -249,6 +276,7 @@ VulkanDriver::VulkanDriver(VulkanPlatform* platform, VulkanContext& context,
+           // createDefaultRenderTarget() from being ordered with makeCurrent().
+           mDefaultRenderTarget(
+                   fvkmemory::resource_ptr<VulkanRenderTarget>::construct(&mResourceManager)),
++          mSplitLargeRenderPasses(needsRenderPassSubmissionSplit(context)),
+           mAllocator(createAllocator(mPlatform->getInstance(), mPlatform->getPhysicalDevice(),
+                   mPlatform->getDevice())),
+           mContext(context),
+@@ -286,6 +314,10 @@ VulkanDriver::VulkanDriver(VulkanPlatform* platform, VulkanContext& context,
+           mStereoscopicEyeCount(driverConfig.stereoscopicEyeCount),
+           mAsynchronousMode(driverConfig.asynchronousMode) {
+ 
++    if (mSplitLargeRenderPasses) {
++        FVK_LOGI << "RADV 610M: submitting wide render passes separately.";
++    }
++
+     if (mAsynchronousMode != AsynchronousMode::NONE) {
+         mJobQueue = JobQueue::create();
+         // In Phase 1, always use AmortizationWorker for Vulkan, until Phase 2 is implemented, even
+@@ -387,6 +419,7 @@ void VulkanDriver::terminate() {
      // Flush and wait here to make sure all queued commands are executed and resources that are tied
      // to those commands are no longer referenced.
      finish(0);
@@ -1479,7 +1537,7 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..209602b6211bde8fdf4bc090adeec7c3
  
      mCurrentSwapChain = {};
      mDefaultRenderTarget = {};
-@@ -454,6 +463,10 @@ void VulkanDriver::terminate() {
+@@ -454,6 +487,10 @@ void VulkanDriver::terminate() {
  
  void VulkanDriver::tick(int) {
      mCommands.updateFences();
@@ -1490,7 +1548,7 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..209602b6211bde8fdf4bc090adeec7c3
  
      // Destroy the resources of the readbacks that completed on the readPixels thread.
      mReadPixels.gc();
-@@ -493,6 +506,11 @@ void VulkanDriver::collectGarbage() {
+@@ -493,6 +530,11 @@ void VulkanDriver::collectGarbage() {
  void VulkanDriver::beginFrame(int64_t monotonic_clock_ns,
          int64_t refreshIntervalNs, uint32_t frameId) {
      FVK_PROFILE_MARKER(PROFILE_NAME_BEGINFRAME);
@@ -1502,7 +1560,7 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..209602b6211bde8fdf4bc090adeec7c3
  
      // if frameId is 0, it means we're not associated to a particular frame, which is the case
      // for standalone views. And in this case we skip the frame info timing collection.
-@@ -638,6 +656,7 @@ void VulkanDriver::finish(int dummy) {
+@@ -638,6 +680,7 @@ void VulkanDriver::finish(int dummy) {
  
      // This wait() is still necessary to update the fence status.
      mCommands.wait();
@@ -1510,7 +1568,7 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..209602b6211bde8fdf4bc090adeec7c3
  
      mReadPixels.runUntilComplete();
  }
-@@ -1216,6 +1235,8 @@ void VulkanDriver::createSyncR(Handle<HwSync> sh, utils::ImmutableCString&& tag)
+@@ -1216,6 +1259,8 @@ void VulkanDriver::createSyncR(Handle<HwSync> sh, utils::ImmutableCString&& tag)
          fenceStatus = cmdBuff->getFenceStatus();
          // If we're currently recording, flush so that the fence only applies
          // to commands already issued.
@@ -1519,7 +1577,18 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..209602b6211bde8fdf4bc090adeec7c3
          mCommands.flush();
      } else {
          fenceStatus = mCommands.getMostRecentFenceStatus();
-@@ -2826,6 +2847,7 @@ void VulkanDriver::bindPipelineImpl(PipelineState const& pipelineState,
+@@ -2476,6 +2521,10 @@ void VulkanDriver::endRenderPass(int) {
+     mCurrentRenderPass.commandBuffer = nullptr;
+ 
+     mPipelineCache.resetBoundDynamicState();
++    if (mSplitLargeRenderPasses &&
++            mCurrentRenderPass.params.viewport.width >= MIN_SPLIT_RENDER_PASS_WIDTH) {
++        endCommandRecording();
++    }
+ }
+ 
+ void VulkanDriver::nextSubpass(int) {
+@@ -2826,6 +2875,7 @@ void VulkanDriver::bindPipelineImpl(PipelineState const& pipelineState,
      auto vbi = resource_ptr<VulkanVertexBufferInfo>::cast(&mResourceManager,
              pipelineState.vertexBufferInfo);
  
@@ -1527,7 +1596,7 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..209602b6211bde8fdf4bc090adeec7c3
      RasterState const& rasterState = pipelineState.rasterState;
      PolygonOffset const& depthOffset = pipelineState.polygonOffset;
  
-@@ -2834,6 +2856,11 @@ void VulkanDriver::bindPipelineImpl(PipelineState const& pipelineState,
+@@ -2834,6 +2884,11 @@ void VulkanDriver::bindPipelineImpl(PipelineState const& pipelineState,
  
      // Update the VK raster state.
      auto rt = mCurrentRenderPass.renderTarget;
@@ -1539,7 +1608,7 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..209602b6211bde8fdf4bc090adeec7c3
  
      VulkanPipelineCache::RasterState const vulkanRasterState{
          .cullMode = fvkutils::getCullMode(rasterState.culling),
-@@ -2849,6 +2876,8 @@ void VulkanDriver::bindPipelineImpl(PipelineState const& pipelineState,
+@@ -2849,6 +2904,8 @@ void VulkanDriver::bindPipelineImpl(PipelineState const& pipelineState,
          .colorWriteMask = (VkColorComponentFlags) (rasterState.colorWrite ? 0xf : 0x0),
          .rasterizationSamples = rt->getSamples(),
          .depthClamp = rasterState.depthClamp,
@@ -1548,7 +1617,7 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..209602b6211bde8fdf4bc090adeec7c3
          .colorTargetCount = rt->getColorTargetCount(mCurrentRenderPass),
          .colorBlendOp = rasterState.blendEquationRGB,
          .alphaBlendOp = rasterState.blendEquationAlpha,
-@@ -2866,7 +2895,13 @@ void VulkanDriver::bindPipelineImpl(PipelineState const& pipelineState,
+@@ -2866,7 +2923,13 @@ void VulkanDriver::bindPipelineImpl(PipelineState const& pipelineState,
      VkVertexInputBindingDescription const* bufferDesc =  vbi->getBufferDescriptions();
  
      // Push state changes to the VulkanPipelineCache instance. This is fast and does not make VK calls.
@@ -1563,7 +1632,7 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..209602b6211bde8fdf4bc090adeec7c3
      mPipelineCache.bindRasterState(vulkanRasterState);
      mPipelineCache.bindStencilState(pipelineState.stencilState);
      mPipelineCache.bindPrimitiveTopology(topology);
-@@ -3012,6 +3047,9 @@ void VulkanDriver::draw2(uint32_t indexOffset, uint32_t indexCount, uint32_t ins
+@@ -3012,6 +3075,9 @@ void VulkanDriver::draw2(uint32_t indexOffset, uint32_t indexCount, uint32_t ins
      VkCommandBuffer cmdbuffer = mCurrentRenderPass.commandBuffer->buffer();
  
      vkCmdDrawIndexed(cmdbuffer, indexCount, instanceCount, firstIndex, vertexOffset, firstInstId);
@@ -1573,7 +1642,7 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..209602b6211bde8fdf4bc090adeec7c3
  }
  
  void VulkanDriver::drawArrays(uint32_t vertexOffset, uint32_t vertexCount,
-@@ -3023,6 +3061,9 @@ void VulkanDriver::drawArrays(uint32_t vertexOffset, uint32_t vertexCount,
+@@ -3023,6 +3089,9 @@ void VulkanDriver::drawArrays(uint32_t vertexOffset, uint32_t vertexCount,
      VkCommandBuffer cmdbuffer = mCurrentRenderPass.commandBuffer->buffer();
  
      vkCmdDraw(cmdbuffer, vertexCount, instanceCount, vertexOffset, firstInstId);
@@ -1583,7 +1652,7 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..209602b6211bde8fdf4bc090adeec7c3
  }
  
  void VulkanDriver::draw(PipelineState state, Handle<HwRenderPrimitive> rph,
-@@ -3035,6 +3076,73 @@ void VulkanDriver::draw(PipelineState state, Handle<HwRenderPrimitive> rph,
+@@ -3035,6 +3104,73 @@ void VulkanDriver::draw(PipelineState state, Handle<HwRenderPrimitive> rph,
      draw2(indexOffset, indexCount, instanceCount);
  }
  
@@ -1657,7 +1726,7 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..209602b6211bde8fdf4bc090adeec7c3
  void VulkanDriver::dispatchCompute(Handle<HwProgram> program, math::uint3 workGroupCount) {
      // FIXME: implement me
  }
-@@ -3134,6 +3242,8 @@ void VulkanDriver::resetState(int) {
+@@ -3134,6 +3270,8 @@ void VulkanDriver::resetState(int) {
  }
  
  void VulkanDriver::endCommandRecording() {
@@ -1667,7 +1736,7 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..209602b6211bde8fdf4bc090adeec7c3
      invalidateBoundState();
  }
 diff --git a/filament/backend/src/vulkan/VulkanDriver.h b/filament/backend/src/vulkan/VulkanDriver.h
-index 8b513e4ea8f03f22260d85d1489eeecd0da47c69..4abe357cabcfe84f9fedec03beee03db8c46553c 100644
+index 8b513e4ea8f03f22260d85d1489eeecd0da47c69..134f152ab7adea22ad82c3560c2b51d348e33be3 100644
 --- a/filament/backend/src/vulkan/VulkanDriver.h
 +++ b/filament/backend/src/vulkan/VulkanDriver.h
 @@ -50,8 +50,12 @@
@@ -1683,7 +1752,7 @@ index 8b513e4ea8f03f22260d85d1489eeecd0da47c69..4abe357cabcfe84f9fedec03beee03db
  class VulkanPlatform;
  
  // The maximum number of attachments for any renderpass (color + resolve + depth)
-@@ -156,6 +160,7 @@ private:
+@@ -156,11 +160,13 @@ private:
      JobWorker* getJobWorker() const noexcept { return mJobWorker.get(); }
  
      VulkanPlatform* mPlatform = nullptr;
@@ -1691,7 +1760,13 @@ index 8b513e4ea8f03f22260d85d1489eeecd0da47c69..4abe357cabcfe84f9fedec03beee03db
      fvkmemory::ResourceManager mResourceManager;
  
      resource_ptr<VulkanSwapChain> mCurrentSwapChain;
-@@ -210,6 +215,7 @@ private:
+     resource_ptr<VulkanRenderTarget> mDefaultRenderTarget;
+     VulkanRenderPassContext mCurrentRenderPass = {};
++    bool mSplitLargeRenderPasses = false;
+     VmaAllocator mAllocator = VK_NULL_HANDLE;
+     VkDebugReportCallbackEXT mDebugCallback = VK_NULL_HANDLE;
+ 
+@@ -210,6 +216,7 @@ private:
          fvkutils::DescriptorSetMask descriptorSetMask = {};
  
          std::pair<bool, BindInDrawBundle> bindInDraw = {false, {}};
@@ -1699,7 +1774,7 @@ index 8b513e4ea8f03f22260d85d1489eeecd0da47c69..4abe357cabcfe84f9fedec03beee03db
      } mPipelineState {};
  
      struct {
-@@ -226,6 +232,7 @@ private:
+@@ -226,6 +233,7 @@ private:
      struct {
          // Indicates whether a render primitive has been bound for draw.
          bool bound = false;
