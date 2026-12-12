@@ -48,8 +48,11 @@ struct VulkanCmdFence {
 };
 struct ProgramToken {};
 enum class CompilerPriorityQueue { LOW };
+enum class PipelineCacheEvictionPolicy { TTL_ONLY, COUNT, SIZE };
 struct FixtureContext {
+    PipelineCacheEvictionPolicy evictionPolicy = PipelineCacheEvictionPolicy::TTL_ONLY;
     bool isPipelineCachePersistenceEnabled() const { return false; }
+    PipelineCacheEvictionPolicy getPipelineCacheEvictionPolicy() const { return evictionPolicy; }
 };
 struct FixtureCompilerPool {
     template<class Callback>
@@ -75,7 +78,7 @@ MIDDLE = r'''
             PipelineHashFn, PipelineEqual>;
     PipelineMap mPipelines;
     Timestamp mCurrentTime = 0;
-    bool mPipelineCacheThresholdEvictionEnabled = false;
+    size_t mTotalPipelineBinarySize = 0;
     FixtureContext mContext;
     FixtureCompilerPool mCompilerThreadPool;
     std::atomic<uint32_t> mPipelinesCreated{0};
@@ -117,7 +120,9 @@ void fillYoung(Cache& cache, size_t total) {
 }
 void queueFences(bool threshold) {
     Cache cache;
-    cache.mPipelineCacheThresholdEvictionEnabled = threshold;
+    cache.mContext.evictionPolicy = threshold
+            ? PipelineCacheEvictionPolicy::COUNT
+            : PipelineCacheEvictionPolicy::TTL_ONLY;
     cache.mCurrentTime = NOW - 1;
     auto ordinary = fence(VK_NOT_READY);
     auto protectedUse = fence(VK_NOT_READY);
@@ -147,7 +152,9 @@ void queueFences(bool threshold) {
 }
 void fenceRelease(bool threshold) {
     Cache cache;
-    cache.mPipelineCacheThresholdEvictionEnabled = threshold;
+    cache.mContext.evictionPolicy = threshold
+            ? PipelineCacheEvictionPolicy::COUNT
+            : PipelineCacheEvictionPolicy::TTL_ONLY;
     cache.mCurrentTime = NOW - 1;
     auto ordinary = fence(VK_SUCCESS), protectedUse = fence(VK_SUCCESS);
     std::weak_ptr<Fence> ordinaryWeak = ordinary, protectedWeak = protectedUse;
@@ -162,7 +169,7 @@ void fenceRelease(bool threshold) {
 }
 void oldestEligible() {
     Cache cache;
-    cache.mPipelineCacheThresholdEvictionEnabled = true;
+    cache.mContext.evictionPolicy = PipelineCacheEvictionPolicy::COUNT;
     cache.mCurrentTime = NOW - 1;
     auto pending = fence(VK_NOT_READY);
     add(cache, 1, 1, pending);
@@ -181,7 +188,7 @@ void oldestEligible() {
 }
 void insufficientEligible() {
     Cache cache;
-    cache.mPipelineCacheThresholdEvictionEnabled = true;
+    cache.mContext.evictionPolicy = PipelineCacheEvictionPolicy::COUNT;
     cache.mCurrentTime = NOW - 1;
     fillYoung(cache, FVK_MAX_PIPELINE_COUNT + 7);
     cache.gc();
@@ -261,21 +268,33 @@ def variants(gc):
     if len(re.findall(pattern, gc)) != 2:
         raise ValueError("Both actual GC fence gates must be present; source review required")
     missing = re.sub(pattern, "(mCurrentTime > cacheEntry.lastUsed + FVK_MAX_PIPELINE_AGE)", gc)
-    early = replace_once(gc, "if (mPipelineCacheThresholdEvictionEnabled) {",
-                         "if (mPipelineCacheThresholdEvictionEnabled) {\n"
+    early = replace_once(gc, "if (policy != PipelineCacheEvictionPolicy::TTL_ONLY) {",
+                         "if (policy != PipelineCacheEvictionPolicy::TTL_ONLY) {\n"
                          "        if (mPipelines.size() <= FVK_MAX_PIPELINE_COUNT) return;")
     reverse = replace_once(gc, "return a.lastUsed < b.lastUsed;", "return a.lastUsed > b.lastUsed;")
-    unsafe = replace_once(gc, "std::vector<ExpiredPipeline> expiredCandidates;",
-                          "using PipeIterator = decltype(mPipelines)::iterator;\n"
-                          "        std::vector<PipeIterator> expiredCandidates;")
-    unsafe = replace_once(unsafe, "expiredCandidates.push_back({ iter.key(), cacheEntry.lastUsed });",
-                          "expiredCandidates.push_back(iter);")
-    unsafe = replace_once(unsafe, "[](ExpiredPipeline const& a, ExpiredPipeline const& b) {\n"
-                          "                    return a.lastUsed < b.lastUsed;",
-                          "[](PipeIterator const& a, PipeIterator const& b) {\n"
-                          "                    return a.value().lastUsed < b.value().lastUsed;")
-    unsafe = replace_once(unsafe, "auto const iter = mPipelines.find(expiredCandidates[i].key);",
-                          "auto const iter = expiredCandidates[i];")
+    unsafe = replace_once(gc, "struct ExpiredCandidate {\n"
+                          "            Timestamp lastUsed;\n"
+                          "            size_t binarySize;\n"
+                          "            PipelineKey key;\n"
+                          "        };",
+                          "struct ExpiredCandidate {\n"
+                          "            Timestamp lastUsed;\n"
+                          "            size_t binarySize;\n"
+                          "            decltype(mPipelines)::iterator iter;\n"
+                          "        };")
+    unsafe = replace_once(unsafe, "expiredCandidates.push_back({\n"
+                          "                    cacheEntry.lastUsed,\n"
+                          "                    cacheEntry.binarySize,\n"
+                          "                    iter->first,\n"
+                          "                });",
+                          "expiredCandidates.push_back({\n"
+                          "                    cacheEntry.lastUsed,\n"
+                          "                    cacheEntry.binarySize,\n"
+                          "                    iter,\n"
+                          "                });")
+    unsafe = replace_once(unsafe, "auto const iter = mPipelines.find(candidate.key);\n"
+                          "            assert_invariant(iter != mPipelines.end());",
+                          "auto const iter = candidate.iter;")
     return {
         "production": (gc, ("ordinary-fences", "capacity-fences", "ordinary-release",
                             "capacity-release", "oldest-eligible", "insufficient-eligible", "repeated-use")),
@@ -303,7 +322,8 @@ def main():
     gc = actual_declaration(source, "void VulkanPipelineCache::gc() noexcept")
     entry = actual_declaration(paths[1].read_text(), "struct PipelineCacheEntry {", True)
     constants = []
-    for name in ("FVK_MAX_COMMAND_BUFFERS", "FVK_MAX_PIPELINE_AGE", "FVK_MAX_PIPELINE_COUNT"):
+    for name in ("FVK_MAX_COMMAND_BUFFERS", "FVK_MAX_PIPELINE_AGE",
+                 "FVK_MAX_PIPELINE_COUNT", "FVK_MAX_PIPELINE_CACHE_SIZE"):
         found = re.findall(r"(?:constexpr static const int|static constexpr size_t) " + name + r" = [^;]+;",
                            paths[3].read_text())
         if len(found) != 1:

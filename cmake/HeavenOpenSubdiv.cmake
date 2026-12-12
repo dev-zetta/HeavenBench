@@ -1,6 +1,6 @@
 include_guard(GLOBAL)
 
-# Unmodified pinned OpenSubdiv v3_6_1 CPU topology and patch evaluation only.
+# Unmodified pinned OpenSubdiv v3_8_0 CPU topology and patch evaluation only.
 add_library(heaven_opensubdiv_cpu STATIC
     ${CMAKE_CURRENT_LIST_DIR}/../lib/OpenSubdiv/opensubdiv/far/bilinearPatchBuilder.cpp
     ${CMAKE_CURRENT_LIST_DIR}/../lib/OpenSubdiv/opensubdiv/far/catmarkPatchBuilder.cpp

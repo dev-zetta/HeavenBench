@@ -56,7 +56,7 @@ bool run_contract() {
         const bool expected_ssr = (key & 0x3b) == 0x39;
         const bool expected_motion = (key & 0x3b) == 0x38;
         const bool expected_depth = dep && !(key & 0x02) && !expected_ssr;
-        const bool expected_standard = !dep && (!(key & 0x20) || (key & 0x02));
+        const bool expected_standard = !dep && !(key & 0x10) && (!(key & 0x20) || (key & 0x02));
         const bool expected_valid = expected_standard || expected_depth || expected_ssr;
         check(Variant::isSSRVariant(v) == expected_ssr, "SSR classification", key);
         check(Variant::isMotionVectorsVariant(v) == expected_motion,
@@ -69,7 +69,7 @@ bool run_contract() {
         ssr_count += expected_ssr;
         motion_count += expected_motion;
     }
-    check(valid_count == 40 && depth_count == 14 && ssr_count == 2 && motion_count == 2,
+    check(valid_count == 28 && depth_count == 14 && ssr_count == 2 && motion_count == 2,
             "complete variant partition", 0);
 
     const auto lit = filament::VariantUtils::getLitVariants();
@@ -92,15 +92,14 @@ bool run_contract() {
         check(!Variant::isPickingVariant(v) && !Variant::isDepthMomentsVariant(v) &&
                 !Variant::isMotionVectorsVariant(v),
                 "SSR does not alias picking, shadow moments or motion vectors", key);
-        check(!Variant::isFogVariant(v) && !Variant::isShadowSampler2DVariant(v),
-                "SSR does not alias fog or shadow sampling", key);
+        check(!Variant::isShadowSampler2DVariant(v),
+                "SSR does not alias shadow sampling", key);
 
         // Match the reflection RenderPass: start at the SSR sentinel, then mutate the
         // per-renderable skinning/shadow-receiver state. The pass does not set stereo.
         Variant from_pass(Variant::SPECIAL_SSR_VARIANT);
         from_pass.setSkinning((geometry & 0x04) != 0);
         from_pass.setShadowReceiver(false);
-        from_pass.setFog(false);
         check(Variant::filterVariant(from_pass, true).key == key,
                 "RenderPass mutation retains SSR identity", key);
 
@@ -169,12 +168,12 @@ bool run_contract() {
         }
     }
 
-    // Fog is a color specialization now. It must neither duplicate packaged standard
-    // variants nor be removed from the aliased picking/SSR sentinel bits.
+    // Fog is a color specialization now (the old standard variant bit 0x10 was
+    // removed in Filament 1.81). Verify standard filtering and fog specialization.
     for (bool is_lit : {false, true}) {
-        Variant standard(static_cast<Variant::type_t>(0x12));
+        Variant standard(static_cast<Variant::type_t>(0x02));
         check(Variant::filterVariant(standard, is_lit).key == (is_lit ? 0x02 : 0x00),
-                "material filter removes standard fog bit", standard.key);
+                "material filter preserves standard lit bit", standard.key);
         filament::DynamicSpecConstKey all(0x0f);
         check(filament::DynamicSpecConstKey::filterProgramSpecKey(standard, all,
                 filament::MaterialDomain::SURFACE, is_lit).key == (is_lit ? 0x0f : 0x08),

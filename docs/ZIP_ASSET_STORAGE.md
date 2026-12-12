@@ -2,7 +2,7 @@
 
 HeavenBench can load the extracted scene from a loose `Data_Root` directory, a
 single asset ZIP, or a directory containing multiple `*.zip` packs. ZIP support
-is provided by pinned libzip 1.11.4; the runtime builds one indexed,
+is provided by pinned libzip 1.12.1; the runtime builds one indexed,
 case-sensitive logical view across all archives and exposes the same paths to
 all loaders.
 

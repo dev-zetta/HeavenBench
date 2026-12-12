@@ -36,10 +36,14 @@ template<typename T> struct Handle {
 };
 struct Program { using SpecializationConstant = unsigned; };
 struct ProgramSpecialization {
-    unsigned materialCrc32;
+    uint64_t definitionId = 0;
     Variant variant;
     DynamicSpecConstKey specKey;
     Slice<const Program::SpecializationConstant> specializationConstants;
+};
+struct ProgramSlotMap {
+    size_t size() const { return 64; }
+    size_t map(Variant v, DynamicSpecConstKey) const { return v.key; }
 };
 struct FEngine;
 struct MaterialCache {
@@ -82,13 +86,16 @@ struct MaterialParser {
     bool operator==(MaterialParser const&) const = default;
 };
 struct MaterialDefinition {
+    uint64_t uniqueId = 1;
     bool hasCustomDepthShader = false;
     bool isVariantLit = true;
     MaterialDomain materialDomain = MaterialDomain::SURFACE;
     bool omit_geometry = false;
     MaterialParser parser;
     MaterialParser const* mMaterialParser = &parser;
+    ProgramSlotMap slotMap;
     MaterialParser const& getMaterialParser() const { return parser; }
+    ProgramSlotMap const& getProgramSlotMap() const { return slotMap; }
     Slice<const Variant> getVariants() const { return {}; }
     Slice<const Variant> getDepthVariants() const { return VariantUtils::getDepthVariants(); }
     bool isValidProgram(Variant v, DynamicSpecConstKey, ShaderModel, bool) const {

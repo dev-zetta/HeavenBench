@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index f0c34661487bc5b6b0efde415f8e5791a48cfabd..4b1e815f5052869decdb44624d023dadbac0e849 100644
+index a3a50a60710cf8e92d676d12fce3a9c905dd5fbb..9e72b5b5b2283a753a8af76be3425493db8362d0 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -247,9 +247,29 @@ if (NOT FILAMENT_OSMESA_PATH STREQUAL "")
@@ -34,7 +34,7 @@ index f0c34661487bc5b6b0efde415f8e5791a48cfabd..4b1e815f5052869decdb44624d023dad
          add_definitions(-DFILAMENT_SUPPORTS_EGL_ON_LINUX)
          set(FILAMENT_SUPPORTS_X11 FALSE)
 diff --git a/filament/backend/include/backend/DriverEnums.h b/filament/backend/include/backend/DriverEnums.h
-index b3e267428940bdfb3fb102ba72fa7262aaff62e9..03944a27d07a006a002fb64c32b04f43bf4ec26c 100644
+index f9c98f540404e18eea9bb1b342f59a292fa70c79..226c1b2db051872fc607bc2dd833fa85832f7ff9 100644
 --- a/filament/backend/include/backend/DriverEnums.h
 +++ b/filament/backend/include/backend/DriverEnums.h
 @@ -23,6 +23,7 @@
@@ -66,7 +66,7 @@ index b3e267428940bdfb3fb102ba72fa7262aaff62e9..03944a27d07a006a002fb64c32b04f43
  static constexpr size_t MAX_VERTEX_ATTRIBUTE_COUNT  = 16;   // This is guaranteed by OpenGL ES.
  static constexpr size_t MAX_SAMPLER_COUNT           = 62;   // Maximum needed at feature level 3.
  static constexpr size_t MAX_VERTEX_BUFFER_COUNT     = 16;   // Max number of bound buffer objects.
-@@ -671,6 +686,13 @@ constexpr std::string_view to_string(ShaderModel model) noexcept {
+@@ -672,6 +687,13 @@ constexpr std::string_view to_string(ShaderModel model) noexcept {
      }
  }
  
@@ -611,10 +611,10 @@ index 0000000000000000000000000000000000000000..46da382824776adee2b61248d0dc9306
 +} // namespace filament::backend
 +#endif
 diff --git a/filament/backend/src/metal/MetalDriver.mm b/filament/backend/src/metal/MetalDriver.mm
-index 6d65f4f918ecd2c040de9a3fb43124104f70e149..0d7b6c05f21f4056c158b481a685d7cc9a11c7ee 100644
+index 6c05fad4e2e757e11ab462dc4ceff19febbb22e4..3d372b016522315159eedf1d8ce8c99706ae1f4b 100644
 --- a/filament/backend/src/metal/MetalDriver.mm
 +++ b/filament/backend/src/metal/MetalDriver.mm
-@@ -2703,6 +2703,10 @@ void MetalDriver::draw(PipelineState ps, Handle<HwRenderPrimitive> rph,
+@@ -2745,6 +2745,10 @@ void MetalDriver::draw(PipelineState ps, Handle<HwRenderPrimitive> rph,
      draw2(indexOffset, indexCount, instanceCount);
  }
  
@@ -641,7 +641,7 @@ index 6f695081b9e8d2556ee5c98ed2c2821b4cc5c46d..8911e0ccb54d8371a518ed9ffdb0d2ce
  }
  
 diff --git a/filament/backend/src/opengl/OpenGLContext.cpp b/filament/backend/src/opengl/OpenGLContext.cpp
-index 1740bb7f835fe496ab8255366d75b904b6ef9342..1fa15478a67b5d0ed24bae662d75725c5ffa794c 100644
+index 4b5a4765c8ffc6231626ae738dc2e45bda0522de..5ebbf30b89b3344eb3803eef837857b90b769246 100644
 --- a/filament/backend/src/opengl/OpenGLContext.cpp
 +++ b/filament/backend/src/opengl/OpenGLContext.cpp
 @@ -300,9 +300,13 @@ void OpenGLContext::initProcs(Procs* procs,
@@ -667,8 +667,8 @@ index 1740bb7f835fe496ab8255366d75b904b6ef9342..1fa15478a67b5d0ed24bae662d75725c
  
          procs->invalidateFramebuffer = glDiscardFramebufferEXT;
  
-@@ -507,7 +513,7 @@ void OpenGLContext::initBugs(Bugs* bugs, Extensions const& exts,
-             bugs->dont_use_timer_query = true;
+@@ -523,7 +529,7 @@ void OpenGLContext::initBugs(Bugs* bugs, Extensions const& exts,
+             bugs->disable_invalidate_framebuffer = true;
          }
  
 -        if (strstr(vendor, "Mesa")) {
@@ -677,10 +677,10 @@ index 1740bb7f835fe496ab8255366d75b904b6ef9342..1fa15478a67b5d0ed24bae662d75725c
              //  [Mesa],
              //  [Intel(R) HD Graphics 505 (APL 3)],
 diff --git a/filament/backend/src/opengl/OpenGLContext.h b/filament/backend/src/opengl/OpenGLContext.h
-index 762aea310cb5e84689e2aeb3d1b5931a2432fd61..53ce87fc0a9432d9a238b5177803b372192c4e75 100644
+index 2ba9899917c27ef2a0c8640c4279168cd0910987..a69b68f2e7c7dd88311ab654469e4b8a8ff606e9 100644
 --- a/filament/backend/src/opengl/OpenGLContext.h
 +++ b/filament/backend/src/opengl/OpenGLContext.h
-@@ -316,6 +316,8 @@ public:
+@@ -323,6 +323,8 @@ public:
          void (FILAMENT_GL_APIENTRYP genQueries)(GLsizei n, GLuint* ids);
          void (FILAMENT_GL_APIENTRYP deleteQueries)(GLsizei n, const GLuint* ids);
          void (FILAMENT_GL_APIENTRYP beginQuery)(GLenum target, GLuint id);
@@ -690,7 +690,7 @@ index 762aea310cb5e84689e2aeb3d1b5931a2432fd61..53ce87fc0a9432d9a238b5177803b372
          void (FILAMENT_GL_APIENTRYP getQueryObjectuiv)(GLuint id, GLenum pname, GLuint* params);
          void (FILAMENT_GL_APIENTRYP getQueryObjectui64v)(GLuint id, GLenum pname, GLuint64* params);
 diff --git a/filament/backend/src/opengl/OpenGLDriver.cpp b/filament/backend/src/opengl/OpenGLDriver.cpp
-index 5edf26f2869b816d8dc0158da8c314ea6590bc0e..4704954946fe3501530de35b91f9ec11b44c768a 100644
+index 1d1d06783bbfbe220c76df415f5a0999145cbde2..ba3242f06d7a6b4423bfe52567d2d949219ad5c7 100644
 --- a/filament/backend/src/opengl/OpenGLDriver.cpp
 +++ b/filament/backend/src/opengl/OpenGLDriver.cpp
 @@ -23,6 +23,7 @@
@@ -743,7 +743,7 @@ index 5edf26f2869b816d8dc0158da8c314ea6590bc0e..4704954946fe3501530de35b91f9ec11
          mPlatform.destroySwapChain(sc->swapChain);
          destruct(sch, sc);
      }
-@@ -4182,6 +4197,7 @@ void OpenGLDriver::insertEventMarker(char const* string) {
+@@ -4211,6 +4226,7 @@ void OpenGLDriver::insertEventMarker(char const* string) {
  }
  
  void OpenGLDriver::pushGroupMarker(char const* string) {
@@ -751,7 +751,7 @@ index 5edf26f2869b816d8dc0158da8c314ea6590bc0e..4704954946fe3501530de35b91f9ec11
  #ifndef __EMSCRIPTEN__
  #ifdef GL_EXT_debug_marker
  #if DEBUG_GROUP_MARKER_LEVEL & DEBUG_GROUP_MARKER_OPENGL
-@@ -4193,12 +4209,13 @@ void OpenGLDriver::pushGroupMarker(char const* string) {
+@@ -4222,12 +4238,13 @@ void OpenGLDriver::pushGroupMarker(char const* string) {
  
  #if DEBUG_GROUP_MARKER_LEVEL & DEBUG_GROUP_MARKER_BACKEND
      FILAMENT_TRACING_CONTEXT(FILAMENT_TRACING_CATEGORY_FILAMENT);
@@ -766,7 +766,7 @@ index 5edf26f2869b816d8dc0158da8c314ea6590bc0e..4704954946fe3501530de35b91f9ec11
  #ifndef __EMSCRIPTEN__
  #ifdef GL_EXT_debug_marker
  #if DEBUG_GROUP_MARKER_LEVEL & DEBUG_GROUP_MARKER_OPENGL
-@@ -4210,7 +4227,7 @@ void OpenGLDriver::popGroupMarker(int) {
+@@ -4239,7 +4256,7 @@ void OpenGLDriver::popGroupMarker(int) {
  
  #if DEBUG_GROUP_MARKER_LEVEL & DEBUG_GROUP_MARKER_BACKEND
      FILAMENT_TRACING_CONTEXT(FILAMENT_TRACING_CATEGORY_FILAMENT);
@@ -775,7 +775,7 @@ index 5edf26f2869b816d8dc0158da8c314ea6590bc0e..4704954946fe3501530de35b91f9ec11
  #endif
  #endif
  }
-@@ -4542,6 +4559,7 @@ void OpenGLDriver::executeGpuCommandsCompleteOps(bool const afterFinish) noexcep
+@@ -4571,6 +4588,7 @@ void OpenGLDriver::executeGpuCommandsCompleteOps(bool const afterFinish) noexcep
  // ------------------------------------------------------------------------------------------------
  
  void OpenGLDriver::tick(int) {
@@ -783,7 +783,7 @@ index 5edf26f2869b816d8dc0158da8c314ea6590bc0e..4704954946fe3501530de35b91f9ec11
      DEBUG_MARKER()
  #ifndef FILAMENT_SILENCE_NOT_SUPPORTED_BY_ES2
      executeGpuCommandsCompleteOps();
-@@ -4558,6 +4576,11 @@ void OpenGLDriver::beginFrame(
+@@ -4587,6 +4605,11 @@ void OpenGLDriver::beginFrame(
      auto& gl = getBackendState();
      insertEventMarker("beginFrame");
      mPlatform.beginFrame(monotonic_clock_ns, refreshIntervalNs, frameId);
@@ -795,7 +795,7 @@ index 5edf26f2869b816d8dc0158da8c314ea6590bc0e..4704954946fe3501530de35b91f9ec11
      if (UTILS_UNLIKELY(!mTexturesWithStreamsAttached.empty())) {
          OpenGLPlatform& platform = mPlatform;
          for (GLTexture const* t : mTexturesWithStreamsAttached) {
-@@ -4672,6 +4695,7 @@ void OpenGLDriver::finish(int) {
+@@ -4701,6 +4724,7 @@ void OpenGLDriver::finish(int) {
          getJobWorker()->drain();
      }
      glFinish();
@@ -803,7 +803,7 @@ index 5edf26f2869b816d8dc0158da8c314ea6590bc0e..4704954946fe3501530de35b91f9ec11
  #ifndef FILAMENT_SILENCE_NOT_SUPPORTED_BY_ES2
      executeGpuCommandsCompleteOps(true);
      assert_invariant(mGpuCommandCompleteOps.empty());
-@@ -5130,6 +5154,7 @@ void OpenGLDriver::draw2(uint32_t const indexOffset, uint32_t const indexCount,
+@@ -5159,6 +5183,7 @@ void OpenGLDriver::draw2(uint32_t const indexOffset, uint32_t const indexCount,
              rp->gl.getIndicesType(),
              reinterpret_cast<const void*>(indexOffset << rp->gl.indicesShift),
              GLsizei(instanceCount));
@@ -811,7 +811,7 @@ index 5edf26f2869b816d8dc0158da8c314ea6590bc0e..4704954946fe3501530de35b91f9ec11
  #endif
  
  #if FILAMENT_ENABLE_MATDBG
-@@ -5165,6 +5190,7 @@ void OpenGLDriver::drawArrays(uint32_t const vertexOffset, uint32_t const vertex
+@@ -5194,6 +5219,7 @@ void OpenGLDriver::drawArrays(uint32_t const vertexOffset, uint32_t const vertex
      GLRenderPrimitive const* const rp = mBoundRenderPrimitive;
      glDrawArraysInstanced(GLenum(rp->type), GLint(vertexOffset), GLsizei(vertexCount),
              GLsizei(instanceCount));
@@ -819,7 +819,7 @@ index 5edf26f2869b816d8dc0158da8c314ea6590bc0e..4704954946fe3501530de35b91f9ec11
  #endif
  
  #if FILAMENT_ENABLE_MATDBG
-@@ -5198,6 +5224,7 @@ void OpenGLDriver::draw2GLES2(uint32_t const indexOffset, uint32_t const indexCo
+@@ -5227,6 +5253,7 @@ void OpenGLDriver::draw2GLES2(uint32_t const indexOffset, uint32_t const indexCo
      assert_invariant(instanceCount == 1);
      glDrawElements(GLenum(rp->type), GLsizei(indexCount), rp->gl.getIndicesType(),
              reinterpret_cast<const void*>(indexOffset << rp->gl.indicesShift));
@@ -827,7 +827,7 @@ index 5edf26f2869b816d8dc0158da8c314ea6590bc0e..4704954946fe3501530de35b91f9ec11
  
  #if FILAMENT_ENABLE_MATDBG
      CHECK_GL_ERROR_NON_FATAL()
-@@ -5226,6 +5253,10 @@ void OpenGLDriver::draw(PipelineState state, Handle<HwRenderPrimitive> rph,
+@@ -5255,6 +5282,10 @@ void OpenGLDriver::draw(PipelineState state, Handle<HwRenderPrimitive> rph,
      }
  }
  
@@ -969,7 +969,7 @@ index 4a99a1f72f9827e3af3a13ee60ae577105fa442a..7af1d8b18112f89b43dacc8e7f82e6bd
      getProcAddress(glGetQueryObjectuivEXT, "glGetQueryObjectuivEXT");
      getProcAddress(glGetQueryObjectui64vEXT, "glGetQueryObjectui64vEXT");
 diff --git a/filament/backend/src/opengl/gl_headers.h b/filament/backend/src/opengl/gl_headers.h
-index 3bc7eff166241f81462e890ff5502ddc9ce80900..9dd674d06fdd6ef0738c98efab859355b99561f4 100644
+index 18d83d60a9a58a71303911afc47761e3f1a13b4a..f9573fc1211190bc6b2bd3601f75f550c973df7e 100644
 --- a/filament/backend/src/opengl/gl_headers.h
 +++ b/filament/backend/src/opengl/gl_headers.h
 @@ -168,6 +168,8 @@ extern PFNGLCLIPCONTROLEXTPROC glClipControlEXT;
@@ -1032,7 +1032,7 @@ index 25dc3bf37f470d620f153843cc75ddce6690a4e4..8d05a548b456c8b6769f3f7a2c7bb80d
          mPBuffers.erase(it);
      }
 diff --git a/filament/backend/src/vulkan/VulkanAsyncHandles.cpp b/filament/backend/src/vulkan/VulkanAsyncHandles.cpp
-index a3499dfdba6e37cb2f20734d6929c5cea3dc1b4b..199c2c6de0ee444acb196e68910eab4d0babb629 100644
+index a7f0877edd962d479187f385f4630f3a1ad13872..781934f5cb12420e4e4e8e105f4423991ea8ebad 100644
 --- a/filament/backend/src/vulkan/VulkanAsyncHandles.cpp
 +++ b/filament/backend/src/vulkan/VulkanAsyncHandles.cpp
 @@ -20,6 +20,7 @@
@@ -1068,7 +1068,7 @@ index a3499dfdba6e37cb2f20734d6929c5cea3dc1b4b..199c2c6de0ee444acb196e68910eab4d
          VkShaderModuleCreateInfo moduleInfo = {
              .sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
 diff --git a/filament/backend/src/vulkan/VulkanAsyncHandles.h b/filament/backend/src/vulkan/VulkanAsyncHandles.h
-index 01618c64ba900052b280f213e23a60fb45d58ce9..96b3bbaaff53cb8955423d4190d1318cb4b25062 100644
+index 0f7221fd38eb1a485b6f9e693d8805da80cda23a..9aad00d2d704fa9535443312b8b83a04855bd325 100644
 --- a/filament/backend/src/vulkan/VulkanAsyncHandles.h
 +++ b/filament/backend/src/vulkan/VulkanAsyncHandles.h
 @@ -84,6 +84,7 @@ struct VulkanProgram : public HwProgram, fvkmemory::ThreadSafeResource {
@@ -1097,36 +1097,35 @@ index 01618c64ba900052b280f213e23a60fb45d58ce9..96b3bbaaff53cb8955423d4190d1318c
      std::vector<PushConstantInfo> mQueuedPushConstants;
  };
 diff --git a/filament/backend/src/vulkan/VulkanCommands.cpp b/filament/backend/src/vulkan/VulkanCommands.cpp
-index d366a1067cb5ccaf02afcd8d289d4a447c7b737e..bc36d0b95e8cf38f68ef66f339113cc51fd9b058 100644
+index 3a5273a19ba5edc88631595f1b516acb317b1eca..b8b54dc8143180bc8fa6a6d521b0d545e9f44c5f 100644
 --- a/filament/backend/src/vulkan/VulkanCommands.cpp
 +++ b/filament/backend/src/vulkan/VulkanCommands.cpp
-@@ -29,6 +29,8 @@
+@@ -30,6 +30,7 @@
  #include <utils/Log.h>
  #include <utils/Panic.h>
  
 +#include <cstdlib>
-+
- using namespace bluevk;
- using namespace utils;
+ #include <functional>
+ #include <utility>
  
-@@ -102,6 +104,8 @@ VulkanCommandBuffer::VulkanCommandBuffer(VulkanContext const& context,
+@@ -104,6 +105,8 @@ VulkanCommandBuffer::VulkanCommandBuffer(VulkanContext const& context,
        mQueue(queue),
        mSemaphoreManager(semaphoreManager),
        mBuffer(createCommandBuffer(device, pool)),
 +      mDevice(device),
 +      mPool(pool),
        mSubmission(semaphoreManager->acquire()),
-       mAge(++sAgeCounter) {
+       mAge(0) {
      mFenceStatus = mFencePool.acquireFenceStatus();
-@@ -110,6 +114,7 @@ VulkanCommandBuffer::VulkanCommandBuffer(VulkanContext const& context,
+@@ -112,6 +115,7 @@ VulkanCommandBuffer::VulkanCommandBuffer(VulkanContext const& context,
  void VulkanCommandBuffer::reset() noexcept {
      mMarkerCount = 0;
      mResources.clear();
 +    mNativeUsed = 0;
      mWaitSemaphores.clear();
      mWaitSemaphoreStages.clear();
-     mAge = ++sAgeCounter;
-@@ -123,6 +128,34 @@ void VulkanCommandBuffer::reset() noexcept {
+     mAge = 0; // 0 is an invalid age
+@@ -125,6 +129,34 @@ void VulkanCommandBuffer::reset() noexcept {
      mFenceStatus = mFencePool.acquireFenceStatus();
  }
  
@@ -1161,7 +1160,7 @@ index d366a1067cb5ccaf02afcd8d289d4a447c7b737e..bc36d0b95e8cf38f68ef66f339113cc5
  void VulkanCommandBuffer::pushMarker(char const* marker) noexcept {
      if (mContext.isDebugUtilsEnabled()) {
          VkDebugUtilsLabelEXT labelInfo = {
-@@ -184,7 +217,12 @@ fvkmemory::resource_ptr<VulkanSemaphore> VulkanCommandBuffer::submit() {
+@@ -187,7 +219,12 @@ fvkmemory::resource_ptr<VulkanSemaphore> VulkanCommandBuffer::submit() {
          popMarker();
      }
  
@@ -1175,48 +1174,68 @@ index d366a1067cb5ccaf02afcd8d289d4a447c7b737e..bc36d0b95e8cf38f68ef66f339113cc5
  
      VkSemaphore submissionSemaphore = mSubmission->getVkSemaphore();
      VkSubmitInfo submitInfo{
-@@ -220,16 +258,15 @@ fvkmemory::resource_ptr<VulkanSemaphore> VulkanCommandBuffer::submit() {
+@@ -223,28 +260,17 @@ fvkmemory::resource_ptr<VulkanSemaphore> VulkanCommandBuffer::submit() {
               << " fence=" << getVkFence();
  #endif
  
--    UTILS_UNUSED_IN_RELEASE VkResult result =
+-    VkResult const result =
 -        vkQueueSubmit(mQueue, 1, &submitInfo, getVkFence());
--    mFenceStatus->markSubmitted();
 -
 -#if FVK_ENABLED(FVK_DEBUG_COMMAND_BUFFER)
 -    if (result != VK_SUCCESS) {
 -        FVK_LOGD << "Failed command buffer submission result: " << result;
+-    }
+-#endif
+-    assert_invariant(result == VK_SUCCESS);
+-    mWaitSemaphores.clear();
+-    mWaitSemaphoreStages.clear();
 +    VkResult const result = vkQueueSubmit(mQueue, 1, &submitInfo, getVkFence());
-+    if (UTILS_UNLIKELY(result != VK_SUCCESS)) {
+     if (UTILS_UNLIKELY(result != VK_SUCCESS)) {
+-        static bool sLoggedSubmitError = false;
+-        if (!sLoggedSubmitError) {
+-            sLoggedSubmitError = true;
+-            FVK_LOGE << "vkQueueSubmit failed with error=" << static_cast<int32_t>(result)
+-                     << "; dropping command buffer.";
+-        }
+-        mFenceStatus->fail(result < 0 ? result : VK_ERROR_UNKNOWN);
+-        return {};
 +        FVK_LOGE << "VulkanCommandBuffer vkQueueSubmit failed. VkResult="
 +                 << static_cast<int32_t>(result);
 +        // Never mark an unsignaled, unsubmitted fence submitted, or keep recording after device
 +        // loss. In-flight state may be unknown, so terminate before any pool/resource recycling.
 +        std::abort();
      }
--#endif
--    assert_invariant(result == VK_SUCCESS);
-+    mFenceStatus->markSubmitted();
-     mWaitSemaphores.clear();
+     mFenceStatus->markSubmitted();
++    mWaitSemaphores.clear();
++    mWaitSemaphoreStages.clear();
      return mSubmission;
  }
-@@ -339,7 +376,14 @@ void CommandBufferPool::wait() {
-         fences[count++] = mBuffers[index]->getVkFence();
+ 
+@@ -370,18 +396,12 @@ void CommandBufferPool::wait() {
      });
      if (count) {
--        vkWaitForFences(mDevice, count, fences, VK_TRUE, UINT64_MAX);
-+        VkResult const result = vkWaitForFences(mDevice, count, fences, VK_TRUE, UINT64_MAX);
-+        if (UTILS_UNLIKELY(result != VK_SUCCESS)) {
+         VkResult const result = vkWaitForFences(mDevice, count, fences, VK_TRUE, UINT64_MAX);
+-        assert_invariant(result == VK_SUCCESS);
+         if (UTILS_UNLIKELY(result != VK_SUCCESS)) {
+-            static bool sLoggedWaitError = false;
+-            if (!sLoggedWaitError) {
+-                sLoggedWaitError = true;
+-                FVK_LOGE << "vkWaitForFences failed with error=" << static_cast<int32_t>(result);
+-            }
+-            VkResult const err = result < 0 ? result : VK_ERROR_UNKNOWN;
+-            mSubmitted.forEachSetBit([this, err](size_t index) {
+-                mBuffers[index]->getFenceStatus()->fail(err);
+-            });
+-            return;
 +            FVK_LOGE << "CommandBufferPool vkWaitForFences failed. VkResult="
 +                     << static_cast<int32_t>(result);
 +            // refreshStatus only marks successful fences complete. Ignoring loss here leaves every
 +            // submitted slot occupied and getRecording() spins forever instead of reporting it.
 +            std::abort();
-+        }
+         }
      }
      update();
- }
-@@ -416,6 +460,7 @@ VulkanCommandBuffer& VulkanCommands::getProtected() {
+@@ -467,6 +487,7 @@ VulkanCommandBuffer& VulkanCommands::getProtected() {
  }
  
  bool VulkanCommands::flush() {
@@ -1224,21 +1243,19 @@ index d366a1067cb5ccaf02afcd8d289d4a447c7b737e..bc36d0b95e8cf38f68ef66f339113cc5
      // It's possible to call flush and wait at "terminate", in which case, we'll just return.
      if (!mPool && !mProtectedPool) {
          return false;
-@@ -446,6 +491,9 @@ bool VulkanCommands::flush() {
-             // vertex/fragment work).
+@@ -497,6 +518,7 @@ bool VulkanCommands::flush() {
+             pool->getRecording().acquire(mLastSubmit);
              pool->waitFor(mLastSubmit->getVkSemaphore(),
                      VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT | VK_PIPELINE_STAGE_TRANSFER_BIT);
-+            // The producer fence may retire before this wait executes. Keep
-+            // the semaphore alive through the consumer's fence as well.
-+            pool->getRecording().acquire(mLastSubmit);
-             mLastSubmit = {};
++            mLastSubmit = {};
          }
          flushedFenceStatus = pool->getRecording().getFenceStatus();
+         auto dependency = pool->flush();
 diff --git a/filament/backend/src/vulkan/VulkanCommands.h b/filament/backend/src/vulkan/VulkanCommands.h
-index 535382b4be01a7cb3af84b0008aac8133e05e5a6..dca2f593e8274e34d9b06ae0ca31da3773e57819 100644
+index 656a3b4024e19a1d76620d459b1317f012a98d6c..a91d21b67ca9158dd6ff123d101e9a9a40b845d1 100644
 --- a/filament/backend/src/vulkan/VulkanCommands.h
 +++ b/filament/backend/src/vulkan/VulkanCommands.h
-@@ -78,6 +78,9 @@ struct VulkanCommandBuffer {
+@@ -82,6 +82,9 @@ struct VulkanCommandBuffer {
      }
  
      void reset() noexcept;
@@ -1248,7 +1265,7 @@ index 535382b4be01a7cb3af84b0008aac8133e05e5a6..dca2f593e8274e34d9b06ae0ca31da37
  
      inline void insertWait(VkSemaphore sem, VkPipelineStageFlags waitStage) {
          mWaitSemaphores.push_back(sem);
-@@ -119,6 +122,10 @@ struct VulkanCommandBuffer {
+@@ -124,6 +127,10 @@ struct VulkanCommandBuffer {
          return mIsProtected;
      }
  
@@ -1259,7 +1276,7 @@ index 535382b4be01a7cb3af84b0008aac8133e05e5a6..dca2f593e8274e34d9b06ae0ca31da37
  private:
      using HeldResource = std::variant<fvkmemory::resource_ptr<Resource>,
                                        fvkmemory::resource_ptr<ThreadSafeResource>>;
-@@ -134,6 +141,10 @@ private:
+@@ -137,6 +144,10 @@ private:
      fvkutils::StaticVector<VkSemaphore, 2> mWaitSemaphores;
      fvkutils::StaticVector<VkPipelineStageFlags, 2> mWaitSemaphoreStages;
      VkCommandBuffer mBuffer;
@@ -1270,7 +1287,7 @@ index 535382b4be01a7cb3af84b0008aac8133e05e5a6..dca2f593e8274e34d9b06ae0ca31da37
      fvkmemory::resource_ptr<VulkanSemaphore> mSubmission;
      std::shared_ptr<VulkanCmdFence> mFenceStatus;
      std::vector<HeldResource> mResources;
-@@ -224,6 +235,11 @@ public:
+@@ -239,6 +250,11 @@ public:
      // Submits the current command buffer if it exists, then sets "current" to null.
      // If there are no outstanding commands then nothing happens and this returns false.
      bool flush();
@@ -1282,17 +1299,17 @@ index 535382b4be01a7cb3af84b0008aac8133e05e5a6..dca2f593e8274e34d9b06ae0ca31da37
  
      // Returns the "rendering finished" semaphore for the most recent flush and removes
      // it from the existing dependency chain. This is especially useful for setting up
-@@ -261,6 +277,8 @@ public:
-     utils::CString getTopGroupMarker() const;
+@@ -280,6 +296,8 @@ private:
+     // shared age counter has no room for a new age (see CommandBufferAgeCounter).
+     void drainAllPools();
  
- private:
 +    void* mBeforeFlushUser = nullptr;
 +    void (*mBeforeFlush)(void*) noexcept = nullptr;
      VkDevice const mDevice;
      VkQueue const mProtectedQueue;
      // For defered initialization if/when we need protected content
 diff --git a/filament/backend/src/vulkan/VulkanConstants.h b/filament/backend/src/vulkan/VulkanConstants.h
-index a3b8416ec70f00d11790274cac31d9b2b2e5af21..c57358cf8655aa5b089f60435bcaf3446fd04378 100644
+index df4ce2c5c17932bfde17ad750eb11de6c8947d04..90de79265f5b385219b1e8afadcdf7e6baf77c97 100644
 --- a/filament/backend/src/vulkan/VulkanConstants.h
 +++ b/filament/backend/src/vulkan/VulkanConstants.h
 @@ -204,16 +204,14 @@ constexpr static const int FVK_REQUIRED_VERSION_MINOR = 1;
@@ -1349,7 +1366,7 @@ index 7a47c14f8b096b3fd1099a49ba1c9f57be97b8a1..48ddfefd926e42d12b6d82df4c09633b
      if (!enabled) {
          return;
 diff --git a/filament/backend/src/vulkan/VulkanContext.h b/filament/backend/src/vulkan/VulkanContext.h
-index 7155b0e105ed6832ec76c1a44b21328c07d5f436..6f43dad402a755cd483b87888790125471c11717 100644
+index afc261e281f39644104ec3e1164b732a3de176c2..24404d4337a963b8c3be94ea91503c9a1135f559 100644
 --- a/filament/backend/src/vulkan/VulkanContext.h
 +++ b/filament/backend/src/vulkan/VulkanContext.h
 @@ -25,8 +25,10 @@
@@ -1363,7 +1380,7 @@ index 7155b0e105ed6832ec76c1a44b21328c07d5f436..6f43dad402a755cd483b878887901254
  #include <vector>
  
  VK_DEFINE_HANDLE(VmaAllocator)
-@@ -282,10 +284,49 @@ public:
+@@ -313,10 +315,49 @@ public:
  
      inline bool isDriverPropertiesSupported() const noexcept { return mDriverPropertiesSupported; }
  
@@ -1413,7 +1430,7 @@ index 7155b0e105ed6832ec76c1a44b21328c07d5f436..6f43dad402a755cd483b878887901254
  private:
      VkPhysicalDeviceMemoryProperties mMemoryProperties = {};
      VkPhysicalDeviceProperties2 mPhysicalDeviceProperties = {
-@@ -294,6 +335,9 @@ private:
+@@ -325,6 +366,9 @@ private:
      VkPhysicalDeviceDriverProperties mDriverProperties = {
          .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES,
      };
@@ -1423,9 +1440,9 @@ index 7155b0e105ed6832ec76c1a44b21328c07d5f436..6f43dad402a755cd483b878887901254
      VkPhysicalDeviceVulkan11Features mPhysicalDeviceVk11Features = {
          .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_FEATURES,
      };
-@@ -325,6 +369,15 @@ private:
-     VkPhysicalDeviceHostQueryResetFeaturesEXT mHostQueryResetFeatures = {
-         .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HOST_QUERY_RESET_FEATURES_EXT,
+@@ -362,6 +406,15 @@ private:
+     VkPhysicalDeviceMaintenance5FeaturesKHR mMaintenance5 = {
+         .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_5_FEATURES_KHR,
      };
 +    VkPhysicalDeviceFragmentShadingRateFeaturesKHR mFragmentShadingRateFeatures = {
 +        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_SHADING_RATE_FEATURES_KHR,
@@ -1439,7 +1456,7 @@ index 7155b0e105ed6832ec76c1a44b21328c07d5f436..6f43dad402a755cd483b878887901254
      VkExternalFenceHandleTypeFlags mFenceExportFlags = {};
  
      // These are options that are either supported or not supported in the current
-@@ -340,6 +393,8 @@ private:
+@@ -377,6 +430,8 @@ private:
      bool mPipelineProtectedAccessSupported = false;
      bool mGlobalPrioritySupported = false;
      bool mDriverPropertiesSupported = false;
@@ -1449,7 +1466,7 @@ index 7155b0e105ed6832ec76c1a44b21328c07d5f436..6f43dad402a755cd483b878887901254
      // VK_GOOGLE_display_timing device extension
      bool mGoogleDisplayTimingEnabled = false;
 diff --git a/filament/backend/src/vulkan/VulkanDriver.cpp b/filament/backend/src/vulkan/VulkanDriver.cpp
-index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..f7985ba963860061723d3c9c9a713f6d7e9ac8f1 100644
+index 86cf3c240192da1552261ef1305cf275b60d22d4..76872329a27770a9332f09136ca6b997d911f621 100644
 --- a/filament/backend/src/vulkan/VulkanDriver.cpp
 +++ b/filament/backend/src/vulkan/VulkanDriver.cpp
 @@ -24,6 +24,7 @@
@@ -1510,7 +1527,7 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..f7985ba963860061723d3c9c9a713f6d
  void updateYUVStagingTexture(VulkanPlatform* platform, VulkanCommandBuffer& commands,
          resource_ptr<VulkanTexture> texture) {
      Platform::ExternalImageHandle externalHandle = texture->getYUVStagingHandle();
-@@ -249,6 +276,7 @@ VulkanDriver::VulkanDriver(VulkanPlatform* platform, VulkanContext& context,
+@@ -265,6 +292,7 @@ VulkanDriver::VulkanDriver(VulkanPlatform* platform, VulkanContext& context,
            // createDefaultRenderTarget() from being ordered with makeCurrent().
            mDefaultRenderTarget(
                    fvkmemory::resource_ptr<VulkanRenderTarget>::construct(&mResourceManager)),
@@ -1518,7 +1535,7 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..f7985ba963860061723d3c9c9a713f6d
            mAllocator(createAllocator(mPlatform->getInstance(), mPlatform->getPhysicalDevice(),
                    mPlatform->getDevice())),
            mContext(context),
-@@ -286,6 +314,10 @@ VulkanDriver::VulkanDriver(VulkanPlatform* platform, VulkanContext& context,
+@@ -304,6 +332,10 @@ VulkanDriver::VulkanDriver(VulkanPlatform* platform, VulkanContext& context,
            mStereoscopicEyeCount(driverConfig.stereoscopicEyeCount),
            mAsynchronousMode(driverConfig.asynchronousMode) {
  
@@ -1529,7 +1546,7 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..f7985ba963860061723d3c9c9a713f6d
      if (mAsynchronousMode != AsynchronousMode::NONE) {
          mJobQueue = JobQueue::create();
          // In Phase 1, always use AmortizationWorker for Vulkan, until Phase 2 is implemented, even
-@@ -387,6 +419,7 @@ void VulkanDriver::terminate() {
+@@ -405,6 +437,7 @@ void VulkanDriver::terminate() {
      // Flush and wait here to make sure all queued commands are executed and resources that are tied
      // to those commands are no longer referenced.
      finish(0);
@@ -1537,7 +1554,7 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..f7985ba963860061723d3c9c9a713f6d
  
      mCurrentSwapChain = {};
      mDefaultRenderTarget = {};
-@@ -454,6 +487,10 @@ void VulkanDriver::terminate() {
+@@ -476,6 +509,10 @@ void VulkanDriver::terminate() {
  
  void VulkanDriver::tick(int) {
      mCommands.updateFences();
@@ -1548,7 +1565,7 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..f7985ba963860061723d3c9c9a713f6d
  
      // Destroy the resources of the readbacks that completed on the readPixels thread.
      mReadPixels.gc();
-@@ -493,6 +530,11 @@ void VulkanDriver::collectGarbage() {
+@@ -520,6 +557,11 @@ void VulkanDriver::collectGarbage() {
  void VulkanDriver::beginFrame(int64_t monotonic_clock_ns,
          int64_t refreshIntervalNs, uint32_t frameId) {
      FVK_PROFILE_MARKER(PROFILE_NAME_BEGINFRAME);
@@ -1560,15 +1577,15 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..f7985ba963860061723d3c9c9a713f6d
  
      // if frameId is 0, it means we're not associated to a particular frame, which is the case
      // for standalone views. And in this case we skip the frame info timing collection.
-@@ -638,6 +680,7 @@ void VulkanDriver::finish(int dummy) {
+@@ -665,6 +707,7 @@ void VulkanDriver::finish(int dummy) {
  
      // This wait() is still necessary to update the fence status.
      mCommands.wait();
 +    if (mGpuProfiler) mGpuProfiler->poll();
  
-     mReadPixels.runUntilComplete();
- }
-@@ -1216,6 +1259,8 @@ void VulkanDriver::createSyncR(Handle<HwSync> sh, utils::ImmutableCString&& tag)
+     // Every command buffer has completed, so reclaim them now. This releases their ages, which
+     // lets the buffer updates that follow finish() take the staging buffer bypass.
+@@ -1248,6 +1291,8 @@ void VulkanDriver::createSyncR(Handle<HwSync> sh, utils::ImmutableCString&& tag)
          fenceStatus = cmdBuff->getFenceStatus();
          // If we're currently recording, flush so that the fence only applies
          // to commands already issued.
@@ -1577,7 +1594,7 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..f7985ba963860061723d3c9c9a713f6d
          mCommands.flush();
      } else {
          fenceStatus = mCommands.getMostRecentFenceStatus();
-@@ -2476,6 +2521,10 @@ void VulkanDriver::endRenderPass(int) {
+@@ -2536,6 +2581,10 @@ void VulkanDriver::endRenderPass(int) {
      mCurrentRenderPass.commandBuffer = nullptr;
  
      mPipelineCache.resetBoundDynamicState();
@@ -1588,7 +1605,7 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..f7985ba963860061723d3c9c9a713f6d
  }
  
  void VulkanDriver::nextSubpass(int) {
-@@ -2826,6 +2875,7 @@ void VulkanDriver::bindPipelineImpl(PipelineState const& pipelineState,
+@@ -2887,6 +2936,7 @@ void VulkanDriver::bindPipelineImpl(PipelineState const& pipelineState,
      auto vbi = resource_ptr<VulkanVertexBufferInfo>::cast(&mResourceManager,
              pipelineState.vertexBufferInfo);
  
@@ -1596,7 +1613,7 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..f7985ba963860061723d3c9c9a713f6d
      RasterState const& rasterState = pipelineState.rasterState;
      PolygonOffset const& depthOffset = pipelineState.polygonOffset;
  
-@@ -2834,6 +2884,11 @@ void VulkanDriver::bindPipelineImpl(PipelineState const& pipelineState,
+@@ -2895,6 +2945,11 @@ void VulkanDriver::bindPipelineImpl(PipelineState const& pipelineState,
  
      // Update the VK raster state.
      auto rt = mCurrentRenderPass.renderTarget;
@@ -1608,7 +1625,7 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..f7985ba963860061723d3c9c9a713f6d
  
      VulkanPipelineCache::RasterState const vulkanRasterState{
          .cullMode = fvkutils::getCullMode(rasterState.culling),
-@@ -2849,6 +2904,8 @@ void VulkanDriver::bindPipelineImpl(PipelineState const& pipelineState,
+@@ -2910,6 +2965,8 @@ void VulkanDriver::bindPipelineImpl(PipelineState const& pipelineState,
          .colorWriteMask = (VkColorComponentFlags) (rasterState.colorWrite ? 0xf : 0x0),
          .rasterizationSamples = rt->getSamples(),
          .depthClamp = rasterState.depthClamp,
@@ -1617,7 +1634,7 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..f7985ba963860061723d3c9c9a713f6d
          .colorTargetCount = rt->getColorTargetCount(mCurrentRenderPass),
          .colorBlendOp = rasterState.blendEquationRGB,
          .alphaBlendOp = rasterState.blendEquationAlpha,
-@@ -2866,7 +2923,13 @@ void VulkanDriver::bindPipelineImpl(PipelineState const& pipelineState,
+@@ -2927,7 +2984,13 @@ void VulkanDriver::bindPipelineImpl(PipelineState const& pipelineState,
      VkVertexInputBindingDescription const* bufferDesc =  vbi->getBufferDescriptions();
  
      // Push state changes to the VulkanPipelineCache instance. This is fast and does not make VK calls.
@@ -1632,7 +1649,7 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..f7985ba963860061723d3c9c9a713f6d
      mPipelineCache.bindRasterState(vulkanRasterState);
      mPipelineCache.bindStencilState(pipelineState.stencilState);
      mPipelineCache.bindPrimitiveTopology(topology);
-@@ -3012,6 +3075,9 @@ void VulkanDriver::draw2(uint32_t indexOffset, uint32_t indexCount, uint32_t ins
+@@ -3084,6 +3147,9 @@ void VulkanDriver::draw2(uint32_t indexOffset, uint32_t indexCount, uint32_t ins
      VkCommandBuffer cmdbuffer = mCurrentRenderPass.commandBuffer->buffer();
  
      vkCmdDrawIndexed(cmdbuffer, indexCount, instanceCount, firstIndex, vertexOffset, firstInstId);
@@ -1642,7 +1659,7 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..f7985ba963860061723d3c9c9a713f6d
  }
  
  void VulkanDriver::drawArrays(uint32_t vertexOffset, uint32_t vertexCount,
-@@ -3023,6 +3089,9 @@ void VulkanDriver::drawArrays(uint32_t vertexOffset, uint32_t vertexCount,
+@@ -3095,6 +3161,9 @@ void VulkanDriver::drawArrays(uint32_t vertexOffset, uint32_t vertexCount,
      VkCommandBuffer cmdbuffer = mCurrentRenderPass.commandBuffer->buffer();
  
      vkCmdDraw(cmdbuffer, vertexCount, instanceCount, vertexOffset, firstInstId);
@@ -1652,7 +1669,7 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..f7985ba963860061723d3c9c9a713f6d
  }
  
  void VulkanDriver::draw(PipelineState state, Handle<HwRenderPrimitive> rph,
-@@ -3035,6 +3104,73 @@ void VulkanDriver::draw(PipelineState state, Handle<HwRenderPrimitive> rph,
+@@ -3107,6 +3176,73 @@ void VulkanDriver::draw(PipelineState state, Handle<HwRenderPrimitive> rph,
      draw2(indexOffset, indexCount, instanceCount);
  }
  
@@ -1726,7 +1743,7 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..f7985ba963860061723d3c9c9a713f6d
  void VulkanDriver::dispatchCompute(Handle<HwProgram> program, math::uint3 workGroupCount) {
      // FIXME: implement me
  }
-@@ -3134,6 +3270,8 @@ void VulkanDriver::resetState(int) {
+@@ -3206,6 +3342,8 @@ void VulkanDriver::resetState(int) {
  }
  
  void VulkanDriver::endCommandRecording() {
@@ -1736,10 +1753,10 @@ index 6aa0d90130e867e055203d1c3c7954f2706a8a5b..f7985ba963860061723d3c9c9a713f6d
      invalidateBoundState();
  }
 diff --git a/filament/backend/src/vulkan/VulkanDriver.h b/filament/backend/src/vulkan/VulkanDriver.h
-index 8b513e4ea8f03f22260d85d1489eeecd0da47c69..134f152ab7adea22ad82c3560c2b51d348e33be3 100644
+index 7e46d48e9742d1fa0f496f6145f7094e6dace161..b338df1d9be4e13b5b5409709b6e4a1292e83f02 100644
 --- a/filament/backend/src/vulkan/VulkanDriver.h
 +++ b/filament/backend/src/vulkan/VulkanDriver.h
-@@ -50,8 +50,12 @@
+@@ -51,8 +51,12 @@
  #include <utils/Allocator.h>
  #include <utils/compiler.h>
  
@@ -1752,7 +1769,7 @@ index 8b513e4ea8f03f22260d85d1489eeecd0da47c69..134f152ab7adea22ad82c3560c2b51d3
  class VulkanPlatform;
  
  // The maximum number of attachments for any renderpass (color + resolve + depth)
-@@ -156,11 +160,13 @@ private:
+@@ -157,11 +161,13 @@ private:
      JobWorker* getJobWorker() const noexcept { return mJobWorker.get(); }
  
      VulkanPlatform* mPlatform = nullptr;
@@ -1766,7 +1783,7 @@ index 8b513e4ea8f03f22260d85d1489eeecd0da47c69..134f152ab7adea22ad82c3560c2b51d3
      VmaAllocator mAllocator = VK_NULL_HANDLE;
      VkDebugReportCallbackEXT mDebugCallback = VK_NULL_HANDLE;
  
-@@ -210,6 +216,7 @@ private:
+@@ -212,6 +218,7 @@ private:
          fvkutils::DescriptorSetMask descriptorSetMask = {};
  
          std::pair<bool, BindInDrawBundle> bindInDraw = {false, {}};
@@ -1774,7 +1791,7 @@ index 8b513e4ea8f03f22260d85d1489eeecd0da47c69..134f152ab7adea22ad82c3560c2b51d3
      } mPipelineState {};
  
      struct {
-@@ -226,6 +233,7 @@ private:
+@@ -228,6 +235,7 @@ private:
      struct {
          // Indicates whether a render primitive has been bound for draw.
          bool bound = false;
@@ -1968,10 +1985,10 @@ index 0000000000000000000000000000000000000000..1dcd3f7829a97f9f6bc7adcda01a9965
 +} // namespace filament::backend
 +#endif
 diff --git a/filament/backend/src/vulkan/VulkanPipelineCache.cpp b/filament/backend/src/vulkan/VulkanPipelineCache.cpp
-index 1d045fd8c4abbe463032c54b269d5b47c1bd3a4f..a7c1350bdf91c7b8669775870c9dd4f6df7db1f7 100644
+index c5c9cc17d708921a6c36f3528692f5c43439c594..7f7c74b64c54e6ed7fd9454d7835d5c746f6e91e 100644
 --- a/filament/backend/src/vulkan/VulkanPipelineCache.cpp
 +++ b/filament/backend/src/vulkan/VulkanPipelineCache.cpp
-@@ -197,6 +197,11 @@ VulkanPipelineCache::VulkanPipelineCache(DriverBase& driver, VulkanPlatform& pla
+@@ -289,6 +289,11 @@ VulkanPipelineCache::VulkanPipelineCache(DriverBase& driver, VulkanPlatform& pla
              initialData.clear();
          }
      }
@@ -1983,21 +2000,22 @@ index 1d045fd8c4abbe463032c54b269d5b47c1bd3a4f..a7c1350bdf91c7b8669775870c9dd4f6
      VkPipelineCacheCreateInfo createInfo = {
          .sType = VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO,
          .initialDataSize = initialData.size(),
-@@ -247,7 +252,6 @@ VulkanPipelineCache::PipelineCacheEntry* VulkanPipelineCache::getOrCreatePipelin
+@@ -339,7 +344,6 @@ VulkanPipelineCache::PipelineCacheEntry* VulkanPipelineCache::getOrCreatePipelin
      if (PipelineMap::iterator pipelineIter = mPipelines.find(mStaticPipelineKey);
              pipelineIter != mPipelines.end()) {
          auto& pipeline = pipelineIter.value();
 -        pipeline.lastUsed = mCurrentTime;
          FILAMENT_TRACING_EVENT(FILAMENT_TRACING_CATEGORY_FILAMENT,
                  "Pipeline(Hit)", "program", mBoundProgram.c_str_safe());
-         return &pipeline;
-@@ -256,9 +260,13 @@ VulkanPipelineCache::PipelineCacheEntry* VulkanPipelineCache::getOrCreatePipelin
-             "Pipeline(Miss)", "program", mBoundProgram.c_str_safe());
+         
+@@ -357,10 +361,15 @@ VulkanPipelineCache::PipelineCacheEntry* VulkanPipelineCache::getOrCreatePipelin
      PipelineCacheEntry cacheEntry {
-         .handle = createPipeline(mStaticPipelineKey),
--        .lastUsed = mCurrentTime,
+         .handle = VK_NULL_HANDLE,
+         .lastUsed = mCurrentTime,
 +        .lifetime = {},
      };
+     cacheEntry.handle = createPipeline(mStaticPipelineKey, &cacheEntry.binarySize);
+ 
      assert_invariant(cacheEntry.handle != VK_NULL_HANDLE && "Pipeline handle is VK_NULL_HANDLE");
 +    if (mDiagnostics) {
 +        cacheEntry.diagnosticId = mDiagnostics->capture(cacheEntry.handle, mBoundProgramId,
@@ -2006,7 +2024,7 @@ index 1d045fd8c4abbe463032c54b269d5b47c1bd3a4f..a7c1350bdf91c7b8669775870c9dd4f6
      return &mPipelines.emplace(mStaticPipelineKey, cacheEntry).first.value();
  }
  
-@@ -281,9 +289,34 @@ void VulkanPipelineCache::bindPipeline(VulkanCommandBuffer* commands) {
+@@ -392,9 +401,34 @@ void VulkanPipelineCache::bindPipeline(VulkanCommandBuffer* commands) {
          PipelineCacheEntry* cacheEntry = getOrCreatePipeline();
          assert_invariant(cacheEntry != nullptr && "Failed to create/find pipeline");
          mBoundPipeline = mStaticPipelineKey;
@@ -2041,7 +2059,7 @@ index 1d045fd8c4abbe463032c54b269d5b47c1bd3a4f..a7c1350bdf91c7b8669775870c9dd4f6
      uint16_t const dirtyMask = computeDirtyDynamicState();
      if (dirtyMask == DIRTY_NONE) {
          return;
-@@ -570,6 +603,28 @@ VkPipeline VulkanPipelineCache::createPipeline(
+@@ -682,6 +716,28 @@ VkPipeline VulkanPipelineCache::createPipeline(
          .renderPass = key.renderPass,
          .subpass = key.subpassIndex,
      };
@@ -2070,7 +2088,7 @@ index 1d045fd8c4abbe463032c54b269d5b47c1bd3a4f..a7c1350bdf91c7b8669775870c9dd4f6
  
      // Restrict the pipeline to protected or unprotected command buffers if possible. This allows
      // drivers to avoid the overhead of protected memory support in unprotected pipelines.
-@@ -662,15 +717,18 @@ VkPipeline VulkanPipelineCache::createPipeline(
+@@ -784,15 +840,18 @@ VkPipeline VulkanPipelineCache::createPipeline(
      return pipeline;
  }
  
@@ -2092,7 +2110,7 @@ index 1d045fd8c4abbe463032c54b269d5b47c1bd3a4f..a7c1350bdf91c7b8669775870c9dd4f6
          FVK_LOGE << "Binding missing shader: " << program->name.c_str();
      }
  #endif
-@@ -708,6 +766,8 @@ void VulkanPipelineCache::bindRasterState(RasterState const& rasterState) noexce
+@@ -830,6 +889,8 @@ void VulkanPipelineCache::bindRasterState(RasterState const& rasterState) noexce
      mStaticPipelineKey.rasterState.dstAlphaBlendFactor = rasterState.dstAlphaBlendFactor;
      mStaticPipelineKey.rasterState.rasterizationSamples = rasterState.rasterizationSamples;
      mStaticPipelineKey.rasterState.depthClamp = rasterState.depthClamp;
@@ -2101,7 +2119,7 @@ index 1d045fd8c4abbe463032c54b269d5b47c1bd3a4f..a7c1350bdf91c7b8669775870c9dd4f6
      mStaticPipelineKey.rasterState.colorTargetCount = rasterState.colorTargetCount;
      mStaticPipelineKey.rasterState.colorBlendOp = rasterState.colorBlendOp;
      mStaticPipelineKey.rasterState.alphaBlendOp = rasterState.alphaBlendOp;
-@@ -775,6 +835,7 @@ void VulkanPipelineCache::resetBoundDynamicState() noexcept {
+@@ -897,6 +958,7 @@ void VulkanPipelineCache::resetBoundDynamicState() noexcept {
  
  void VulkanPipelineCache::resetBoundPipeline() {
      mBoundPipeline = {};
@@ -2109,7 +2127,7 @@ index 1d045fd8c4abbe463032c54b269d5b47c1bd3a4f..a7c1350bdf91c7b8669775870c9dd4f6
      mBoundDynamicState = {};
      mForceDirtyDynamicState = true;
      mBoundVertexHash = 0;
-@@ -822,10 +883,8 @@ bool VulkanPipelineCache::savePipelineCache() noexcept {
+@@ -944,10 +1006,8 @@ bool VulkanPipelineCache::savePipelineCache() noexcept {
  }
  
  void VulkanPipelineCache::gc() noexcept {
@@ -2122,43 +2140,54 @@ index 1d045fd8c4abbe463032c54b269d5b47c1bd3a4f..a7c1350bdf91c7b8669775870c9dd4f6
      ++mCurrentTime;
  
      if (mContext.isPipelineCachePersistenceEnabled()) {
-@@ -853,50 +912,50 @@ void VulkanPipelineCache::gc() noexcept {
+@@ -975,19 +1035,16 @@ void VulkanPipelineCache::gc() noexcept {
      // buffer is undefined." Therefore, we need to clear all bindings at this time.
      resetBoundPipeline();
  
 +    auto const isComplete = [](VulkanCmdFence& fence) {
 +        return fence.getStatus() == VK_SUCCESS;
 +    };
-     if (mPipelineCacheThresholdEvictionEnabled) {
--        // Capacity based eviction
--        if (mPipelines.size() <= FVK_MAX_PIPELINE_COUNT) {
--            return;
-+        struct ExpiredPipeline {
-+            PipelineKey key;
-+            Timestamp lastUsed;
-+        };
-+        std::vector<ExpiredPipeline> expiredCandidates;
-+        bool const overCapacity = mPipelines.size() > FVK_MAX_PIPELINE_COUNT;
+     auto policy = mContext.getPipelineCacheEvictionPolicy();
+ 
+     if (policy != PipelineCacheEvictionPolicy::TTL_ONLY) {
+         // Capacity based eviction (SIZE or COUNT)
+-        if (policy == PipelineCacheEvictionPolicy::SIZE) {
+-            if (mTotalPipelineBinarySize <= FVK_MAX_PIPELINE_CACHE_SIZE) {
+-                return;
+-            }
+-        } else {
+-            if (mPipelines.size() <= FVK_MAX_PIPELINE_COUNT) {
+-                return;
+-            }
+-        }
++        bool const overCapacity = (policy == PipelineCacheEvictionPolicy::SIZE)
++                ? (mTotalPipelineBinarySize > FVK_MAX_PIPELINE_CACHE_SIZE)
++                : (mPipelines.size() > FVK_MAX_PIPELINE_COUNT);
+ 
+         // Figure out which pipelines have exceeded their time to live. Their keys are stored rather
+         // than iterators because tsl::robin_map::erase() invalidates every iterator.
+@@ -998,11 +1055,16 @@ void VulkanPipelineCache::gc() noexcept {
+         };
+         using PipeIterator = decltype(mPipelines)::iterator;
+         std::vector<ExpiredCandidate> expiredCandidates;
+-        expiredCandidates.reserve(mPipelines.size());
 +        if (overCapacity) {
 +            expiredCandidates.reserve(mPipelines.size());
-         }
--
--        // figure out which pipelines have exceeded their time to live.
--        using PipeIterator = decltype(mPipelines)::iterator;
--        std::vector<PipeIterator> expiredCandidates;
--        expiredCandidates.reserve(mPipelines.size());
--
--        for (PipeIterator iter = mPipelines.begin(); iter != mPipelines.end(); ++iter) {
++        }
+ 
++        // Poll every entry even below capacity, releasing completed fence holders promptly.
+         for (PipeIterator iter = mPipelines.begin(); iter != mPipelines.end(); ++iter) {
 -            const PipelineCacheEntry& cacheEntry = iter.value();
 -            if (cacheEntry.lastUsed + FVK_MAX_PIPELINE_AGE < mCurrentTime) {
--                expiredCandidates.push_back(iter);
-+        // Poll every entry even below capacity, releasing completed fence holders promptly.
-+        for (auto iter = mPipelines.begin(); iter != mPipelines.end(); ++iter) {
 +            PipelineCacheEntry& cacheEntry = iter.value();
 +            bool const canEvict = cacheEntry.lifetime.canEvict(
 +                    mCurrentTime, FVK_MAX_PIPELINE_AGE, isComplete);
 +            if (overCapacity && canEvict) {
-+                expiredCandidates.push_back({ iter.key(), cacheEntry.lastUsed });
+                 expiredCandidates.push_back({
+                     cacheEntry.lastUsed,
+                     cacheEntry.binarySize,
+@@ -1010,9 +1072,7 @@ void VulkanPipelineCache::gc() noexcept {
+                 });
              }
          }
 -
@@ -2167,31 +2196,49 @@ index 1d045fd8c4abbe463032c54b269d5b47c1bd3a4f..a7c1350bdf91c7b8669775870c9dd4f6
 +        if (!overCapacity || expiredCandidates.empty()) {
              return;
          }
--
--        // Sort expired piplines oldest first
-         std::sort(expiredCandidates.begin(), expiredCandidates.end(),
--                [](const PipeIterator& a, const PipeIterator& b) {
--                    return a.value().lastUsed < b.value().lastUsed;
-+                [](ExpiredPipeline const& a, ExpiredPipeline const& b) {
-+                    return a.lastUsed < b.lastUsed;
-                 });
--
--        // Compute how many expired pipelines to evict to meet capacity requirements
--        const size_t excessCount = mPipelines.size() - FVK_MAX_PIPELINE_COUNT;
--        const size_t evictCount = std::min(excessCount, expiredCandidates.size());
--
-+        size_t const excessCount = mPipelines.size() - FVK_MAX_PIPELINE_COUNT;
-+        size_t const evictCount = std::min(excessCount, expiredCandidates.size());
-         for (size_t i = 0; i < evictCount; ++i) {
--            PipeIterator iter = expiredCandidates[i];
-+            // robin_map erasure can invalidate other iterators, so retain keys instead.
-+            auto const iter = mPipelines.find(expiredCandidates[i].key);
+ 
+@@ -1021,7 +1081,7 @@ void VulkanPipelineCache::gc() noexcept {
+         };
+ 
+         if (policy == PipelineCacheEvictionPolicy::SIZE) {
+-            // Sort expired candidates oldest-first and evict enough to get back to 
++            // Sort expired candidates oldest-first and evict enough to get back to
+             // below FVK_MAX_PIPELINE_CACHE_SIZE
+             std::sort(expiredCandidates.begin(), expiredCandidates.end(), oldestFirst);
+ 
+@@ -1047,19 +1107,10 @@ void VulkanPipelineCache::gc() noexcept {
+             expiredCandidates.erase(expiredCandidates.begin() + evictCount, expiredCandidates.end());
+         }
+ 
+-        // Erase in place: the iterator returned by erase() is the only one that stays valid. It
+-        // refers to the entry that was shifted back into the erased bucket, so nothing is skipped.
+-        PipelineEqual const equal;
+-        for (PipeIterator iter = mPipelines.begin();
+-                iter != mPipelines.end() && !expiredCandidates.empty();) {
+-            auto const candidate = std::find_if(expiredCandidates.begin(), expiredCandidates.end(),
+-                    [&](const ExpiredCandidate& c) { return equal(c.key, iter->first); });
+-            if (candidate == expiredCandidates.end()) {
+-                ++iter;
+-                continue;
+-            }
+-            *candidate = expiredCandidates.back();
+-            expiredCandidates.pop_back();
++        // robin_map erasure can invalidate other iterators, so look up retained keys in oldest-first order.
++        for (const ExpiredCandidate& candidate : expiredCandidates) {
++            auto const iter = mPipelines.find(candidate.key);
 +            assert_invariant(iter != mPipelines.end());
+ 
+             const size_t evictedSize = iter.value().binarySize;
+             mTotalPipelineBinarySize = (mTotalPipelineBinarySize >= evictedSize)
+@@ -1067,14 +1118,14 @@ void VulkanPipelineCache::gc() noexcept {
+                     : 0;
+ 
              vkDestroyPipeline(mDevice, iter.value().handle, VKALLOC);
-             mPipelines.erase(iter);
+-            iter = mPipelines.erase(iter);
++            mPipelines.erase(iter);
          }
      } else {
--        // Revert back to the previous behavior
+-        // Revert back to the previous behavior (TTL_ONLY)
 -        using ConstPipeIterator = decltype(mPipelines)::const_iterator;
 -        for (ConstPipeIterator iter = mPipelines.begin(); iter != mPipelines.end();) {
 -            const PipelineCacheEntry& cacheEntry = iter.value();
@@ -2201,11 +2248,11 @@ index 1d045fd8c4abbe463032c54b269d5b47c1bd3a4f..a7c1350bdf91c7b8669775870c9dd4f6
 +        for (PipeIterator iter = mPipelines.begin(); iter != mPipelines.end();) {
 +            PipelineCacheEntry& cacheEntry = iter.value();
 +            if (cacheEntry.lifetime.canEvict(mCurrentTime, FVK_MAX_PIPELINE_AGE, isComplete)) {
-                 vkDestroyPipeline(mDevice, iter->second.handle, VKALLOC);
-                 iter = mPipelines.erase(iter);
-             } else {
+                 const size_t evictedSize = cacheEntry.binarySize;
+                 mTotalPipelineBinarySize = (mTotalPipelineBinarySize >= evictedSize)
+                         ? (mTotalPipelineBinarySize - evictedSize)
 diff --git a/filament/backend/src/vulkan/VulkanPipelineCache.h b/filament/backend/src/vulkan/VulkanPipelineCache.h
-index 8f1a49c17dcbf01e05eb3172b598b95c64f664a8..43f6200f133a107dc6a5025e1ca507eea698f5fd 100644
+index 70e5f6df292d94d0cefc75484430b26b0bcb8675..acd6ef6c923dc377b38dbaeeefa93cf7a5559553 100644
 --- a/filament/backend/src/vulkan/VulkanPipelineCache.h
 +++ b/filament/backend/src/vulkan/VulkanPipelineCache.h
 @@ -20,6 +20,8 @@
@@ -2248,7 +2295,7 @@ index 8f1a49c17dcbf01e05eb3172b598b95c64f664a8..43f6200f133a107dc6a5025e1ca507ee
  
  private:
      // PIPELINE CACHE KEY
-@@ -234,16 +242,16 @@ private:
+@@ -234,17 +242,17 @@ private:
      #pragma clang diagnostic pop
  #endif
  
@@ -2265,12 +2312,13 @@ index 8f1a49c17dcbf01e05eb3172b598b95c64f664a8..43f6200f133a107dc6a5025e1ca507ee
          VkPipeline handle;
 -        Timestamp lastUsed;
 +        Timestamp lastUsed = 0;
+         size_t binarySize = 0;
 +        VulkanPipelineLifetime<VulkanCmdFence> lifetime;
 +        uint64_t diagnosticId = 0;
      };
  
      using PipelineMap = tsl::robin_map<PipelineKey, PipelineCacheEntry,
-@@ -303,6 +311,9 @@ private:
+@@ -305,6 +313,9 @@ private:
  
      // Current bindings for the pipeline.
      PipelineKey mBoundPipeline = {};
@@ -2280,7 +2328,7 @@ index 8f1a49c17dcbf01e05eb3172b598b95c64f664a8..43f6200f133a107dc6a5025e1ca507ee
  
      // Dynamic state currently recorded in the active command buffer.
      PipelineKey mBoundDynamicState = {};
-@@ -336,6 +347,10 @@ private:
+@@ -344,6 +355,10 @@ private:
  
      // Name of the bound program, used for perfetto tracing.
      utils::CString mBoundProgram;
@@ -3148,7 +3196,7 @@ index c45deb68ea4232c3c515a3760a4c3ce78125d1d1..ac64ad2e9497631bf16464683c0854d1
              uint32_t width, uint32_t height);
  
 diff --git a/filament/backend/src/vulkan/VulkanTexture.cpp b/filament/backend/src/vulkan/VulkanTexture.cpp
-index f75f2600d5e5aeb0c7c0a570c2b2d66d64525659..bb251eef237af54273963fcce51b31f943780754 100644
+index 93f428ceff21fc9c16a76126ba7fd12111355bdd..4cda03897c54e64e6cd1526cb3aa0375804c7b5e 100644
 --- a/filament/backend/src/vulkan/VulkanTexture.cpp
 +++ b/filament/backend/src/vulkan/VulkanTexture.cpp
 @@ -32,6 +32,8 @@
@@ -3160,7 +3208,7 @@ index f75f2600d5e5aeb0c7c0a570c2b2d66d64525659..bb251eef237af54273963fcce51b31f9
  using namespace bluevk;
  
  namespace filament::backend {
-@@ -287,6 +289,38 @@ void adjustedMemcpy(void* mapped, PixelBufferDescriptor const& p, size_t width,
+@@ -293,6 +295,38 @@ void adjustedMemcpy(void* mapped, PixelBufferDescriptor const& p, size_t width,
      }
  }
  
@@ -3199,7 +3247,7 @@ index f75f2600d5e5aeb0c7c0a570c2b2d66d64525659..bb251eef237af54273963fcce51b31f9
  uint8_t getAlignmentForBufferToImageCopy(VkFormat format) {
      // VUID-vkCmdCopyBufferToImage-dstImage-07978
      if(fvkutils::isVkDepthFormat(format) || fvkutils::isVkStencilFormat(format)) {
-@@ -464,6 +498,33 @@ VulkanTexture::VulkanTexture(VkDevice device, VkPhysicalDevice physicalDevice,
+@@ -479,6 +513,33 @@ VulkanTexture::VulkanTexture(VkDevice device, VkPhysicalDevice physicalDevice,
      this->samples = samples;
      imageInfo.samples = (VkSampleCountFlagBits) samples;
  
@@ -3233,7 +3281,7 @@ index f75f2600d5e5aeb0c7c0a570c2b2d66d64525659..bb251eef237af54273963fcce51b31f9
      VkImage textureImage;
      VkResult result = vkCreateImage(device, &imageInfo, VKALLOC, &textureImage);
      if (result != VK_SUCCESS || FVK_ENABLED(FVK_DEBUG_TEXTURE)) {
-@@ -677,9 +738,9 @@ void VulkanTexture::updateImageWithBlit(const PixelBufferDescriptor& data, uint3
+@@ -716,9 +777,9 @@ void VulkanTexture::updateImageWithBlit(const PixelBufferDescriptor& data, uint3
      // This is because Vulkan staging images with VK_IMAGE_TILING_LINEAR strictly require
      // arrayLayers == 1 and depth == 1. Rather than complicating VulkanStagePool to handle
      // 3D staging allocations (which violates the linear tiling spec), we allocate a simple
@@ -3246,7 +3294,7 @@ index f75f2600d5e5aeb0c7c0a570c2b2d66d64525659..bb251eef237af54273963fcce51b31f9
      // When the staging image uses optimal tiling (see VulkanStageImage::tiling()), the same
      // layout is kept so that the tightly packed host data can be filled with a single
      // vkCmdCopyBufferToImage before blitting.
-@@ -693,14 +754,28 @@ void VulkanTexture::updateImageWithBlit(const PixelBufferDescriptor& data, uint3
+@@ -732,14 +793,28 @@ void VulkanTexture::updateImageWithBlit(const PixelBufferDescriptor& data, uint3
      VkCommandBuffer const cmdbuf = commands.buffer();
      commands.acquire(stage);
      commands.acquire(fvkmemory::resource_ptr<VulkanTexture>::cast(this));
@@ -3280,7 +3328,7 @@ index f75f2600d5e5aeb0c7c0a570c2b2d66d64525659..bb251eef237af54273963fcce51b31f9
      } else {
          // The device does not support blitting from a linear image of this format, so the
          // staging image uses optimal tiling. Fill it with a buffer-to-image copy instead.
-@@ -709,8 +784,13 @@ void VulkanTexture::updateImageWithBlit(const PixelBufferDescriptor& data, uint3
+@@ -748,8 +823,13 @@ void VulkanTexture::updateImageWithBlit(const PixelBufferDescriptor& data, uint3
                  mState->mStagePool.acquireStage(writeSize, alignment);
          assert_invariant(stageSegment->memory());
          adjustedMemcpy(stageSegment->mapping(), data, width, height, depth);
@@ -3296,7 +3344,7 @@ index f75f2600d5e5aeb0c7c0a570c2b2d66d64525659..bb251eef237af54273963fcce51b31f9
          commands.acquire(stageSegment);
  
          VkImageAspectFlags const stageAspect = fvkutils::getImageAspect(stage->format());
-@@ -748,7 +828,10 @@ void VulkanTexture::updateImageWithBlit(const PixelBufferDescriptor& data, uint3
+@@ -787,7 +867,10 @@ void VulkanTexture::updateImageWithBlit(const PixelBufferDescriptor& data, uint3
      VkImageSubresourceRange const range = { aspect, miplevel, 1, layer, layerCount };
  
      VulkanLayout const newLayout = VulkanLayout::TRANSFER_DST;
@@ -3308,7 +3356,7 @@ index f75f2600d5e5aeb0c7c0a570c2b2d66d64525659..bb251eef237af54273963fcce51b31f9
      transitionLayout(&commands, range, newLayout);
  
      utils::FixedCapacityVector<VkImageBlit> blitRegions(numSlices);
-@@ -773,11 +856,14 @@ void VulkanTexture::updateImageWithBlit(const PixelBufferDescriptor& data, uint3
+@@ -812,11 +895,14 @@ void VulkanTexture::updateImageWithBlit(const PixelBufferDescriptor& data, uint3
          };
      }
  
@@ -3326,10 +3374,10 @@ index f75f2600d5e5aeb0c7c0a570c2b2d66d64525659..bb251eef237af54273963fcce51b31f9
  
  VulkanLayout VulkanTexture::getDefaultLayout() const {
 diff --git a/filament/backend/src/vulkan/VulkanTexture.h b/filament/backend/src/vulkan/VulkanTexture.h
-index 611eb2fd085ab1cec3b942802f75e99ed8289919..60c5ab9072b57fced029aded02845d00447bdfa3 100644
+index 9d85c082866f94e114cd0c436df5756fb823a4d2..d1bfcb07e6765621939f13e475b91ef86178b8a2 100644
 --- a/filament/backend/src/vulkan/VulkanTexture.h
 +++ b/filament/backend/src/vulkan/VulkanTexture.h
-@@ -224,6 +224,8 @@ struct VulkanTexture : public HwTexture, fvkmemory::Resource {
+@@ -231,6 +231,8 @@ struct VulkanTexture : public HwTexture, fvkmemory::Resource {
      VkImage getVkImage() const {
          return mState->mTextureImage;
      }
@@ -3339,7 +3387,7 @@ index 611eb2fd085ab1cec3b942802f75e99ed8289919..60c5ab9072b57fced029aded02845d00
      VulkanLayout getLayout(uint32_t layer, uint32_t level) const;
  
 diff --git a/filament/backend/src/vulkan/platform/VulkanPlatform.cpp b/filament/backend/src/vulkan/platform/VulkanPlatform.cpp
-index 8c21ed01fcd180bd4dbad981a832713a265aacd6..1ef0332d87a356b0dff0c9e340ba52142feda6e7 100644
+index 9bf08e108882fd5b3742139c9a3053b6adb6d84a..91f9475575a748e4d5c6594c9ac7ce8b97c01e44 100644
 --- a/filament/backend/src/vulkan/platform/VulkanPlatform.cpp
 +++ b/filament/backend/src/vulkan/platform/VulkanPlatform.cpp
 @@ -35,6 +35,8 @@
@@ -3351,7 +3399,7 @@ index 8c21ed01fcd180bd4dbad981a832713a265aacd6..1ef0332d87a356b0dff0c9e340ba5214
  #include <iterator>
  
  using namespace utils;
-@@ -61,6 +63,8 @@ struct VulkanPlatformPrivate {
+@@ -62,6 +64,8 @@ struct VulkanPlatformPrivate {
  
      bool mSharedContext = false;
      bool mForceXCBSwapchain = false;
@@ -3360,7 +3408,7 @@ index 8c21ed01fcd180bd4dbad981a832713a265aacd6..1ef0332d87a356b0dff0c9e340ba5214
  
      int64_t mPresentationTime = 0;
  };
-@@ -272,7 +276,15 @@ ExtensionSet getInstanceExtensions(ExtensionSet const& externallyRequiredExts,
+@@ -274,7 +278,15 @@ ExtensionSet getInstanceExtensions(ExtensionSet const& externallyRequiredExts,
          // Request all cross-platform extensions.
          VK_KHR_SURFACE_EXTENSION_NAME,
  
@@ -3377,33 +3425,35 @@ index 8c21ed01fcd180bd4dbad981a832713a265aacd6..1ef0332d87a356b0dff0c9e340ba5214
  #if defined(__APPLE__)
          VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME,
  #endif
-@@ -305,7 +317,9 @@ ExtensionSet getInstanceExtensions(ExtensionSet const& externallyRequiredExts,
-     return exts;
+@@ -308,7 +320,9 @@ ExtensionSet getInstanceExtensions(ExtensionSet const& externallyRequiredExts,
  }
  
--ExtensionSet getDeviceExtensions(VkPhysicalDevice device, bool enableDebugUtils = false) {
-+ExtensionSet getDeviceExtensions(VkPhysicalDevice device, bool enableDebugUtils = false,
+ ExtensionSet getDeviceExtensions(VkPhysicalDevice device, bool enableDebugUtils = false,
+-        ExtensionSet const& enabledLayers = {}) {
++        ExtensionSet const& enabledLayers = {},
 +        bool requestFragmentShadingRate = false, bool* fragmentShadingRateSupported = nullptr,
 +        utils::profiling::GpuCapabilities* diagnostics = nullptr) {
      ExtensionSet const TARGET_EXTS = {
      // We only support external image for Android for now, but nothing bars us from
      // supporting other platforms.
-@@ -374,11 +388,24 @@ ExtensionSet getDeviceExtensions(VkPhysicalDevice device, bool enableDebugUtils
-             continue;
-         }
+@@ -377,6 +391,14 @@ ExtensionSet getDeviceExtensions(VkPhysicalDevice device, bool enableDebugUtils
+                 continue;
+             }
  
-+        if (name == VK_KHR_FRAGMENT_SHADING_RATE_EXTENSION_NAME) {
-+            if (fragmentShadingRateSupported) *fragmentShadingRateSupported = true;
-+            if (requestFragmentShadingRate) setInsert(exts, name);
-+        }
-+        if (name == VK_KHR_PIPELINE_EXECUTABLE_PROPERTIES_EXTENSION_NAME && diagnostics) {
-+            diagnostics->executable_properties_supported = true;
-+            if (diagnostics->diagnostics_requested) setInsert(exts, name);
-+        }
-         if (setContains(TARGET_EXTS, name) ||
-                 (enableDebugUtils && name == VK_EXT_DEBUG_MARKER_EXTENSION_NAME)) {
-             setInsert(exts, name);
-         }
++            if (name == VK_KHR_FRAGMENT_SHADING_RATE_EXTENSION_NAME) {
++                if (fragmentShadingRateSupported) *fragmentShadingRateSupported = true;
++                if (requestFragmentShadingRate) setInsert(exts, name);
++            }
++            if (name == VK_KHR_PIPELINE_EXECUTABLE_PROPERTIES_EXTENSION_NAME && diagnostics) {
++                diagnostics->executable_properties_supported = true;
++                if (diagnostics->diagnostics_requested) setInsert(exts, name);
++            }
+             if (setContains(TARGET_EXTS, name) ||
+                     (enableDebugUtils && name == VK_EXT_DEBUG_MARKER_EXTENSION_NAME)) {
+                 setInsert(exts, name);
+@@ -390,6 +412,11 @@ ExtensionSet getDeviceExtensions(VkPhysicalDevice device, bool enableDebugUtils
+         collectExtensions(
+                 fvkutils::enumerate(vkEnumerateDeviceExtensionProperties, device, layer.c_str()));
      }
 +    // The instance uses Vulkan 1.1, so create_renderpass2 must be enabled explicitly even on
 +    // physical devices advertising a newer core version. Its remaining dependencies are core 1.1.
@@ -3413,7 +3463,7 @@ index 8c21ed01fcd180bd4dbad981a832713a265aacd6..1ef0332d87a356b0dff0c9e340ba5214
      return exts;
  }
  
-@@ -627,6 +654,41 @@ VkQueueGlobalPriorityKHR getVkQueueGlobalPriority(
+@@ -644,6 +671,41 @@ VkQueueGlobalPriorityKHR getVkQueueGlobalPriority(
  
  using SwapChainPtr = VulkanPlatform::SwapChainPtr;
  
@@ -3454,8 +3504,8 @@ index 8c21ed01fcd180bd4dbad981a832713a265aacd6..1ef0332d87a356b0dff0c9e340ba5214
 +
  void VulkanPlatform::terminate() {
      if (!mImpl->mSharedContext) {
-         vkDestroyDevice(mImpl->mDevice, VKALLOC);
-@@ -725,14 +787,22 @@ Driver* VulkanPlatform::createDriver(void* sharedContext,
+         if (mImpl->mDevice != VK_NULL_HANDLE) {
+@@ -801,15 +863,23 @@ Driver* VulkanPlatform::createDriver(void* sharedContext,
      printDeviceInfo(mImpl->mInstance, mImpl->mPhysicalDevice);
  
      ExtensionSet deviceExts;
@@ -3464,8 +3514,9 @@ index 8c21ed01fcd180bd4dbad981a832713a265aacd6..1ef0332d87a356b0dff0c9e340ba5214
      // If a shared context is not used, we will use our own provided list; otherwise, we do not
      // assume any extensions.
      if (!mImpl->mSharedContext) {
--        deviceExts = getDeviceExtensions(mImpl->mPhysicalDevice, enableDebugUtils);
-+        deviceExts = getDeviceExtensions(mImpl->mPhysicalDevice, enableDebugUtils,
+         deviceExts = getDeviceExtensions(mImpl->mPhysicalDevice, enableDebugUtils,
+-                mImpl->mEnabledLayers);
++                mImpl->mEnabledLayers,
 +                rateCaps.requested, &rateCaps.extensionSupported,
 +                &mImpl->mContext.mGpuDiagnosticsCapabilities);
          auto [prunedInstExts, prunedDeviceExts] =
@@ -3474,12 +3525,12 @@ index 8c21ed01fcd180bd4dbad981a832713a265aacd6..1ef0332d87a356b0dff0c9e340ba5214
          deviceExts = prunedDeviceExts;
 +    } else {
 +        // Physical capability is safe to query; it does not attest the external device's features.
-+        getDeviceExtensions(mImpl->mPhysicalDevice, false, false, &rateCaps.extensionSupported,
++        getDeviceExtensions(mImpl->mPhysicalDevice, false, {}, false, &rateCaps.extensionSupported,
 +                &mImpl->mContext.mGpuDiagnosticsCapabilities);
      }
  
      // Query all the supported physical device features and enable/disable any feature as needed
-@@ -868,6 +938,13 @@ VkResult VulkanPlatform::present(SwapChainPtr handle, uint32_t index, VkSemaphor
+@@ -955,6 +1025,13 @@ VkResult VulkanPlatform::present(SwapChainPtr handle, uint32_t index, VkSemaphor
      return sw->present(index, finishedDrawing);
  }
  
@@ -3493,7 +3544,7 @@ index 8c21ed01fcd180bd4dbad981a832713a265aacd6..1ef0332d87a356b0dff0c9e340ba5214
  bool VulkanPlatform::hasResized(SwapChainPtr handle) {
      return static_cast<VulkanPlatformSwapChainBase*>(handle)->hasResized();
  }
-@@ -1100,6 +1177,12 @@ void VulkanPlatform::queryAndSetDeviceFeatures(Platform::DriverConfig const& dri
+@@ -1192,6 +1269,12 @@ void VulkanPlatform::queryAndSetDeviceFeatures(Platform::DriverConfig const& dri
          ExtensionSet const& instExts, ExtensionSet const& deviceExts,
          void* sharedContext) noexcept {
      VulkanContext& context = mImpl->mContext;
@@ -3506,7 +3557,7 @@ index 8c21ed01fcd180bd4dbad981a832713a265aacd6..1ef0332d87a356b0dff0c9e340ba5214
  
      VkPhysicalDeviceProtectedMemoryFeatures queryProtectedMemoryFeatures = {
          .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROTECTED_MEMORY_FEATURES,
-@@ -1154,8 +1237,15 @@ void VulkanPlatform::queryAndSetDeviceFeatures(Platform::DriverConfig const& dri
+@@ -1253,8 +1336,15 @@ void VulkanPlatform::queryAndSetDeviceFeatures(Platform::DriverConfig const& dri
          chainStruct(&context.mPhysicalDeviceFeatures, &pipelineProtectedAccessFeatures);
      }
  
@@ -3522,7 +3573,7 @@ index 8c21ed01fcd180bd4dbad981a832713a265aacd6..1ef0332d87a356b0dff0c9e340ba5214
          context.mDriverPropertiesSupported = true;
      }
  
-@@ -1175,6 +1265,72 @@ void VulkanPlatform::queryAndSetDeviceFeatures(Platform::DriverConfig const& dri
+@@ -1274,6 +1364,72 @@ void VulkanPlatform::queryAndSetDeviceFeatures(Platform::DriverConfig const& dri
                  &context.mPhysicalDeviceFeatures.features);
      }
  
@@ -3595,7 +3646,7 @@ index 8c21ed01fcd180bd4dbad981a832713a265aacd6..1ef0332d87a356b0dff0c9e340ba5214
      vkGetPhysicalDeviceMemoryProperties(mImpl->mPhysicalDevice, &context.mMemoryProperties);
  
      // Store the extension support in the context
-@@ -1461,6 +1617,14 @@ void VulkanPlatform::createLogicalDeviceAndQueues(
+@@ -1555,6 +1711,14 @@ void VulkanPlatform::createLogicalDeviceAndQueues(
          .textureCompressionBC = features.textureCompressionBC,
          .shaderClipDistance = features.shaderClipDistance,
      };
@@ -3610,7 +3661,7 @@ index 8c21ed01fcd180bd4dbad981a832713a265aacd6..1ef0332d87a356b0dff0c9e340ba5214
  
      VkPhysicalDeviceFeatures2 enabledFeatures2 = {
          .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2,
-@@ -1559,7 +1723,50 @@ void VulkanPlatform::createLogicalDeviceAndQueues(
+@@ -1676,7 +1840,50 @@ void VulkanPlatform::createLogicalDeviceAndQueues(
          chainStruct(&deviceCreateInfo, &hostQueryReset);
      }
  
@@ -3825,7 +3876,7 @@ index 8874e079def3fd55f59b675c1a464242d0768f3c..1aed885a7f5796ec6bd8fdd27430013c
          extent.width = ptrval->width;
          extent.height = ptrval->height;
 diff --git a/filament/backend/src/vulkan/platform/VulkanPlatformSwapChainImpl.cpp b/filament/backend/src/vulkan/platform/VulkanPlatformSwapChainImpl.cpp
-index 7c1e075eed4a9c5c60f47133cd017f8a79a3206b..71bf3504176e76cd7ac7c5887a3673f2808e3015 100644
+index a1eb364d7cf833499d83ce5089c4051fc93f6651..904be9b2fbd0a01d78e2c26381c5a2205d337532 100644
 --- a/filament/backend/src/vulkan/platform/VulkanPlatformSwapChainImpl.cpp
 +++ b/filament/backend/src/vulkan/platform/VulkanPlatformSwapChainImpl.cpp
 @@ -28,7 +28,7 @@
@@ -3877,7 +3928,7 @@ index 7c1e075eed4a9c5c60f47133cd017f8a79a3206b..71bf3504176e76cd7ac7c5887a3673f2
        mHasStencil((flags & backend::SWAP_CHAIN_HAS_STENCIL_BUFFER) != 0),
        mIsProtected((flags & backend::SWAP_CHAIN_CONFIG_PROTECTED_CONTENT) != 0),
        mNativeWindow(nativeWindow) {
-@@ -215,6 +241,21 @@ VkResult VulkanPlatformSurfaceSwapChain::create() {
+@@ -220,6 +246,21 @@ VkResult VulkanPlatformSurfaceSwapChain::create() {
          return VK_ERROR_SURFACE_LOST_KHR;
      }
  
@@ -3899,7 +3950,7 @@ index 7c1e075eed4a9c5c60f47133cd017f8a79a3206b..71bf3504176e76cd7ac7c5887a3673f2
      std::array<VkFormat, 2> expectedFormats = {
          VK_FORMAT_R8G8B8A8_UNORM,
          VK_FORMAT_B8G8R8A8_UNORM,
-@@ -225,19 +266,54 @@ VkResult VulkanPlatformSurfaceSwapChain::create() {
+@@ -230,19 +271,54 @@ VkResult VulkanPlatformSurfaceSwapChain::create() {
              VK_FORMAT_B8G8R8A8_SRGB,
          };
      }
@@ -3962,7 +4013,7 @@ index 7c1e075eed4a9c5c60f47133cd017f8a79a3206b..71bf3504176e76cd7ac7c5887a3673f2
      FixedCapacityVector<VkPresentModeKHR> presentModes = fvkutils::enumerate(
              vkGetPhysicalDeviceSurfacePresentModesKHR, mPhysicalDevice, mSurface);
  
-@@ -247,6 +323,15 @@ VkResult VulkanPlatformSurfaceSwapChain::create() {
+@@ -252,6 +328,15 @@ VkResult VulkanPlatformSurfaceSwapChain::create() {
          return VK_ERROR_SURFACE_LOST_KHR;
      }
  
@@ -3978,7 +4029,7 @@ index 7c1e075eed4a9c5c60f47133cd017f8a79a3206b..71bf3504176e76cd7ac7c5887a3673f2
      bool const foundSuitablePresentMode = std::find(presentModes.begin(), presentModes.end(),
                                              desiredPresentMode) != presentModes.end();
      FILAMENT_CHECK_POSTCONDITION(foundSuitablePresentMode)
-@@ -303,7 +388,9 @@ VkResult VulkanPlatformSurfaceSwapChain::create() {
+@@ -308,7 +393,9 @@ VkResult VulkanPlatformSurfaceSwapChain::create() {
      }
  
      mSwapChainBundle.colors = fvkutils::enumerate(vkGetSwapchainImagesKHR, mDevice, mSwapchain);
@@ -3988,7 +4039,7 @@ index 7c1e075eed4a9c5c60f47133cd017f8a79a3206b..71bf3504176e76cd7ac7c5887a3673f2
      mSwapChainBundle.depthFormat =
              selectDepthFormat(mContext.getAttachmentDepthStencilFormats(), mHasStencil);
      mSwapChainBundle.depth = createImage(mSwapChainBundle.extent,
-@@ -358,6 +445,11 @@ VkResult VulkanPlatformSurfaceSwapChain::acquire(VulkanPlatform::ImageSyncData*
+@@ -363,6 +450,11 @@ VkResult VulkanPlatformSurfaceSwapChain::acquire(VulkanPlatform::ImageSyncData*
  }
  
  VkResult VulkanPlatformSurfaceSwapChain::present(uint32_t index, VkSemaphore finished) {
@@ -4000,7 +4051,7 @@ index 7c1e075eed4a9c5c60f47133cd017f8a79a3206b..71bf3504176e76cd7ac7c5887a3673f2
      if (UTILS_VERY_UNLIKELY(mSurfaceLost)) {
          return VK_ERROR_SURFACE_LOST_KHR;
      }
-@@ -372,12 +464,14 @@ VkResult VulkanPlatformSurfaceSwapChain::present(uint32_t index, VkSemaphore fin
+@@ -377,12 +469,14 @@ VkResult VulkanPlatformSurfaceSwapChain::present(uint32_t index, VkSemaphore fin
  
      VkPresentTimesInfoGOOGLE presentTimeInfoGoogle = {
          .sType = VK_STRUCTURE_TYPE_PRESENT_TIMES_INFO_GOOGLE,
@@ -4015,7 +4066,7 @@ index 7c1e075eed4a9c5c60f47133cd017f8a79a3206b..71bf3504176e76cd7ac7c5887a3673f2
          .waitSemaphoreCount = 1,
          .pWaitSemaphores = &finishedDrawing,
          .swapchainCount = 1,
-@@ -534,6 +628,7 @@ void VulkanPlatformSurfaceSwapChain::destroy() {
+@@ -539,6 +633,7 @@ void VulkanPlatformSurfaceSwapChain::destroy() {
          vkDestroySwapchainKHR(mDevice, mSwapchain, VKALLOC);
          mSwapchain = VK_NULL_HANDLE;
      }
@@ -4305,10 +4356,10 @@ index 0000000000000000000000000000000000000000..4f6ccf438f9cd2297970c8f1615d0f6a
 +} // namespace filament::backend::fvkutils
 +#endif
 diff --git a/filament/backend/src/webgpu/WebGPUDriver.cpp b/filament/backend/src/webgpu/WebGPUDriver.cpp
-index d256f00a9ee212f67063325fbb0d9a52704f17c1..24c8e353203f6cffe4ab538155fa3a8e676da09c 100644
+index 3ce10991e4e5b928b2e0f13e1b59b29b017bdfba..13396bb66e998bd7a5da6d3532bdeaa8843e1180 100644
 --- a/filament/backend/src/webgpu/WebGPUDriver.cpp
 +++ b/filament/backend/src/webgpu/WebGPUDriver.cpp
-@@ -2366,6 +2366,10 @@ void WebGPUDriver::draw(PipelineState pipelineState,
+@@ -2407,6 +2407,10 @@ void WebGPUDriver::draw(PipelineState pipelineState,
      draw2(indexOffset, indexCount, instanceCount);
  }
  
@@ -5325,7 +5376,7 @@ index 0000000000000000000000000000000000000000..188a6a36a43451da59a1bc3cdb658eff
 +    }
 +}
 diff --git a/filament/include/filament/Renderer.h b/filament/include/filament/Renderer.h
-index 2125a9a8c7513a413515f25b1bcfbaa708681b4f..1db34fbb7b99c11f472b442658f1cdd8f9b90211 100644
+index 269ca839eca5ab4b74384aad7c75df59d37d6309..e74c3c41b98bd7c45231cdf81b8b73da7d7ca7fc 100644
 --- a/filament/include/filament/Renderer.h
 +++ b/filament/include/filament/Renderer.h
 @@ -20,9 +20,11 @@
@@ -5404,7 +5455,7 @@ index 653e00303687b4c9500294d0491bd56627da2602..3b6fb30e2e83055ef131f6bdcbdab752
       * Return whether createSwapChain supports the CONFIG_PROTECTED_CONTENT flag.
       * The default implementation returns false.
 diff --git a/filament/include/filament/View.h b/filament/include/filament/View.h
-index 91ee26ef840e3c83378ec874022c8e6efd959c80..098116b5ab6f15215e04511f9226d78ecf612812 100644
+index 131bab2e193a90ef2892d20e96d1ca6ad7b10056..de8749a1d52040d9a368e06cc0b38d2902b1adc0 100644
 --- a/filament/include/filament/View.h
 +++ b/filament/include/filament/View.h
 @@ -38,6 +38,7 @@ namespace filament {
@@ -5415,7 +5466,7 @@ index 91ee26ef840e3c83378ec874022c8e6efd959c80..098116b5ab6f15215e04511f9226d78e
  } // namespace backend
  
  class Camera;
-@@ -348,6 +349,14 @@ public:
+@@ -370,6 +371,14 @@ public:
      UTILS_DEPRECATED
      uint8_t getSampleCount() const noexcept;
  
@@ -5430,7 +5481,7 @@ index 91ee26ef840e3c83378ec874022c8e6efd959c80..098116b5ab6f15215e04511f9226d78e
      /**
       * Enables or disables antialiasing in the post-processing stage. Enabled by default.
       * MSAA can be enabled in addition, see setSampleCount().
-@@ -770,6 +779,15 @@ public:
+@@ -792,6 +801,15 @@ public:
       */
      bool isTransparentPickingEnabled() const noexcept;
  
@@ -5447,10 +5498,10 @@ index 91ee26ef840e3c83378ec874022c8e6efd959c80..098116b5ab6f15215e04511f9226d78e
       * Enables use of the stencil buffer.
       *
 diff --git a/filament/src/Froxelizer.cpp b/filament/src/Froxelizer.cpp
-index 280cc8b02e016f5392a7290248e31fb1490f95f6..f23c151c9419b6f302396f23b2b662c8942e9578 100644
+index 061835a80a8cdbcaf495f0f8fd9f80f394e5183d..eaf1bd1da3d5f33e8cae8ff0d1151739b9ab6a5a 100644
 --- a/filament/src/Froxelizer.cpp
 +++ b/filament/src/Froxelizer.cpp
-@@ -236,18 +236,19 @@ bool Froxelizer::prepare(
+@@ -244,18 +244,19 @@ bool Froxelizer::prepare(
      }
  
      /*
@@ -5474,10 +5525,10 @@ index 280cc8b02e016f5392a7290248e31fb1490f95f6..f23c151c9419b6f302396f23b2b662c8
              mFroxelRecordBufferEntryCount);
  
      /*
-@@ -618,12 +619,20 @@ std::pair<size_t, size_t> Froxelizer::clipToIndices(float2 const& clip) const no
- 
+@@ -627,12 +628,20 @@ std::pair<size_t, size_t> Froxelizer::clipToIndices(float2 const& clip) const no
  
  void Froxelizer::commit(DriverApi& driverApi, LinearAllocatorArena& arena) {
+     assert_invariant(mFroxelsBuffer && mRecordsBuffer);
 -    // send data to GPU
 +    // The froxelization job is complete. Copy into command-stream storage only
 +    // immediately before each consumer command, after any shadow-pass flushes.
@@ -5499,10 +5550,10 @@ index 280cc8b02e016f5392a7290248e31fb1490f95f6..f23c151c9419b6f302396f23b2b662c8
      arena.free(mLightRecords.data(), mLightRecords.sizeInBytes());
  
 diff --git a/filament/src/MaterialParser.cpp b/filament/src/MaterialParser.cpp
-index 75c11f2a9210e54341fa834192d7dc7433882126..9e64e3c7a64c44e5da1f7578de6eec6a80fb4f1d 100644
+index b44136def4db20f4740f25086484a5b5405bdae4..2c1c4731ca27772f039d7dd27f6ba1d1d4f2e4f0 100644
 --- a/filament/src/MaterialParser.cpp
 +++ b/filament/src/MaterialParser.cpp
-@@ -526,7 +526,7 @@ bool MaterialParser::getReflectionMode(ReflectionMode* value) const noexcept {
+@@ -534,7 +534,7 @@ bool MaterialParser::getReflectionMode(ReflectionMode* value) const noexcept {
  }
  
  bool MaterialParser::getShader(ShaderContent& shader,
@@ -5512,10 +5563,10 @@ index 75c11f2a9210e54341fa834192d7dc7433882126..9e64e3c7a64c44e5da1f7578de6eec6a
              mImpl.mBlobDictionary, shaderModel, variant, stage);
  }
 diff --git a/filament/src/MaterialParser.h b/filament/src/MaterialParser.h
-index d4af3dd9ec5f6e3eb8a66b3f8666c1c445a09935..5c8c1136058f5a2866f835aafd3682a3a3531a38 100644
+index d66ff1e6d7523fd3f7f266989913e922ee18cac8..3ca1f5c746f591eb808fa488e969c284a4d365f6 100644
 --- a/filament/src/MaterialParser.h
 +++ b/filament/src/MaterialParser.h
-@@ -140,7 +140,7 @@ public:
+@@ -138,7 +138,7 @@ public:
      bool getMaterialCrc32(uint32_t* value) const noexcept;
  
      bool getShader(filaflat::ShaderContent& shader, backend::ShaderModel shaderModel,
@@ -6259,10 +6310,10 @@ index 0000000000000000000000000000000000000000..b6c8c3d1d480ecaf48b5a4dd492de98f
 +} // namespace filament::opaque_depth
 +#endif // TNT_FILAMENT_OPAQUE_DEPTH_PREPASS_SAFETY_H
 diff --git a/filament/src/PostProcessManager.cpp b/filament/src/PostProcessManager.cpp
-index cfdbd92380c86d69fc0784873cc37874c90e5f58..2cc59a670ac4f44476e575ca03728ad47204601c 100644
+index 30343e7167f3fa4a1aed110826a6eab009f11183..7b2745005adb38216123f92db212c6482b7582d3 100644
 --- a/filament/src/PostProcessManager.cpp
 +++ b/filament/src/PostProcessManager.cpp
-@@ -997,6 +997,7 @@ FrameGraphId<FrameGraphTexture> PostProcessManager::screenSpaceAmbientOcclusion(
+@@ -1040,6 +1040,7 @@ FrameGraphId<FrameGraphTexture> PostProcessManager::screenSpaceAmbientOcclusion(
      // More intuitively, 2q is the width of the filter in pixels.
      BilateralPassConfig config = {
              .bentNormals = options.bentNormals,
@@ -6270,7 +6321,7 @@ index cfdbd92380c86d69fc0784873cc37874c90e5f58..2cc59a670ac4f44476e575ca03728ad4
              .bilateralThreshold = options.bilateralThreshold,
      };
  
-@@ -1066,6 +1067,7 @@ FrameGraphId<FrameGraphTexture> PostProcessManager::screenSpaceAmbientOcclusion(
+@@ -1109,6 +1110,7 @@ FrameGraphId<FrameGraphTexture> PostProcessManager::screenSpaceAmbientOcclusion(
      };
  
      const bool computeBentNormals = options.bentNormals;
@@ -6278,7 +6329,7 @@ index cfdbd92380c86d69fc0784873cc37874c90e5f58..2cc59a670ac4f44476e575ca03728ad4
  
      const bool highQualityUpsampling =
              options.upsampling >= QualityLevel::HIGH && options.resolution < 1.0f;
-@@ -1096,7 +1098,8 @@ FrameGraphId<FrameGraphTexture> PostProcessManager::screenSpaceAmbientOcclusion(
+@@ -1139,7 +1141,8 @@ FrameGraphId<FrameGraphTexture> PostProcessManager::screenSpaceAmbientOcclusion(
                          .height = desc.height,
                          .depth = computeBentNormals ? 2u : 1u,
                          .type = Texture::Sampler::SAMPLER_2D_ARRAY,
@@ -6288,7 +6339,7 @@ index cfdbd92380c86d69fc0784873cc37874c90e5f58..2cc59a670ac4f44476e575ca03728ad4
                                  TextureFormat::RGB8 : TextureFormat::R8
                  });
  
-@@ -1121,7 +1124,8 @@ FrameGraphId<FrameGraphTexture> PostProcessManager::screenSpaceAmbientOcclusion(
+@@ -1164,7 +1167,8 @@ FrameGraphId<FrameGraphTexture> PostProcessManager::screenSpaceAmbientOcclusion(
                          FrameGraphTexture::Usage::DEPTH_ATTACHMENT);
                  builder.declareRenderPass("SSAO Target", {
                          .attachments = { .color = { data.ao, data.bn }, .depth = depthAttachment },
@@ -6298,7 +6349,7 @@ index cfdbd92380c86d69fc0784873cc37874c90e5f58..2cc59a670ac4f44476e575ca03728ad4
                          .clearFlags = TargetBufferFlags::COLOR0 | TargetBufferFlags::COLOR1
                  });
              },
-@@ -1262,12 +1266,13 @@ FrameGraphId<FrameGraphTexture> PostProcessManager::screenSpaceAmbientOcclusion(
+@@ -1305,12 +1309,13 @@ FrameGraphId<FrameGraphTexture> PostProcessManager::screenSpaceAmbientOcclusion(
      if (lowPassFilterEnabled) {
          ssao = bilateralBlurPass(fg, ssao, depth, { config.scale, 0 },
                  cameraInfo.zf,
@@ -6314,7 +6365,7 @@ index cfdbd92380c86d69fc0784873cc37874c90e5f58..2cc59a670ac4f44476e575ca03728ad4
                                                                : TextureFormat::R8,
                  config);
      }
-@@ -1321,7 +1326,8 @@ FrameGraphId<FrameGraphTexture> PostProcessManager::bilateralBlurPass(FrameGraph
+@@ -1364,7 +1369,8 @@ FrameGraphId<FrameGraphTexture> PostProcessManager::bilateralBlurPass(FrameGraph
  
                  builder.declareRenderPass("Blurred target", {
                          .attachments = { .color = { data.ao, data.bn }, .depth = depth },
@@ -6324,7 +6375,7 @@ index cfdbd92380c86d69fc0784873cc37874c90e5f58..2cc59a670ac4f44476e575ca03728ad4
                          .clearFlags = TargetBufferFlags::COLOR0 | TargetBufferFlags::COLOR1
                  });
              },
-@@ -1363,6 +1369,9 @@ FrameGraphId<FrameGraphTexture> PostProcessManager::bilateralBlurPass(FrameGraph
+@@ -1406,6 +1412,9 @@ FrameGraphId<FrameGraphTexture> PostProcessManager::bilateralBlurPass(FrameGraph
                  mi->setParameter("kernel", kGaussianSamples, kGaussianCount);
                  mi->setParameter("sampleCount", kGaussianCount);
                  mi->setParameter("farPlaneOverEdgeDistance", -zf / config.bilateralThreshold);
@@ -6335,10 +6386,10 @@ index cfdbd92380c86d69fc0784873cc37874c90e5f58..2cc59a670ac4f44476e575ca03728ad4
                  mi->commit(driver, getUboManager());
                  mi->use(driver);
 diff --git a/filament/src/PostProcessManager.h b/filament/src/PostProcessManager.h
-index fe34cdf276b8061212944e5c9c8f4e70db2a7ef1..546c942629dbda820924a1e927d2d801fa2439a6 100644
+index fce1c0cc951096bcb94b049dadcb9295489c925b..0cfe06a1b394a5e9beff9540e0ce8008756f30bd 100644
 --- a/filament/src/PostProcessManager.h
 +++ b/filament/src/PostProcessManager.h
-@@ -526,6 +526,7 @@ private:
+@@ -538,6 +538,7 @@ private:
      struct BilateralPassConfig {
          uint8_t kernelSize = 11;
          bool bentNormals = false;
@@ -6347,10 +6398,10 @@ index fe34cdf276b8061212944e5c9c8f4e70db2a7ef1..546c942629dbda820924a1e927d2d801
          float bilateralThreshold = 0.0625f;
          float scale = 1.0f;
 diff --git a/filament/src/RenderPass.cpp b/filament/src/RenderPass.cpp
-index d308c8d0889c9db57e23e21fce62f68f82f7d3b2..cd2760a339795d80b327236c67ff378f875d8149 100644
+index b17fc71c64734bfc6e34b47f77f78ce37b87b4bf..fb3ac831c3b9df9eba6e645a4d896fc84d1cf2c9 100644
 --- a/filament/src/RenderPass.cpp
 +++ b/filament/src/RenderPass.cpp
-@@ -108,7 +108,9 @@ void RenderPass::DescriptorSetHandleDeleter::operator()(DescriptorSetHandle hand
+@@ -109,7 +109,9 @@ void RenderPass::DescriptorSetHandleDeleter::operator()(DescriptorSetHandle hand
  RenderPass::RenderPass(FEngine const& engine, backend::DriverApi& driver,
          RenderPassBuilder const& builder) noexcept
          : mRenderableSoa(*builder.mRenderableSoa),
@@ -6361,7 +6412,7 @@ index d308c8d0889c9db57e23e21fce62f68f82f7d3b2..cd2760a339795d80b327236c67ff378f
  
      // compute the number of commands we need
      updateSummedPrimitiveCounts(
-@@ -917,6 +919,34 @@ void RenderPass::Executor::overrideScissor(backend::Viewport const& scissor) noe
+@@ -962,6 +964,34 @@ void RenderPass::Executor::overrideScissor(backend::Viewport const& scissor) noe
      mScissor = scissor;
  }
  
@@ -6396,7 +6447,7 @@ index d308c8d0889c9db57e23e21fce62f68f82f7d3b2..cd2760a339795d80b327236c67ff378f
  void RenderPass::Executor::execute(FEngine const& engine, DriverApi& driver) const noexcept {
      execute(engine, driver, mCommands.begin(), mCommands.end());
  }
-@@ -981,7 +1011,14 @@ void RenderPass::Executor::execute(FEngine const& engine, DriverApi& driver,
+@@ -1026,7 +1056,14 @@ void RenderPass::Executor::execute(FEngine const& engine, DriverApi& driver,
      CircularBuffer const& circularBuffer = driver.getCircularBuffer();
  
      // b/479079631: Log the number of commands in this render pass.
@@ -6412,7 +6463,7 @@ index d308c8d0889c9db57e23e21fce62f68f82f7d3b2..cd2760a339795d80b327236c67ff378f
      if (Platform* platform = engine.getPlatform(); platform->hasDebugUpdateStatFunc()) {
          platform->debugUpdateStat("filament.renderer.render_pass.command_count", commandCount);
      }
-@@ -1063,6 +1100,8 @@ void RenderPass::Executor::execute(FEngine const& engine, DriverApi& driver,
+@@ -1108,6 +1145,8 @@ void RenderPass::Executor::execute(FEngine const& engine, DriverApi& driver,
              first--;
              while (++first != batchLast) {
                  assert_invariant(first->key != uint64_t(Pass::SENTINEL));
@@ -6421,7 +6472,7 @@ index d308c8d0889c9db57e23e21fce62f68f82f7d3b2..cd2760a339795d80b327236c67ff378f
  
                  /*
                   * Be careful when changing code below, this is the hot inner-loop
-@@ -1091,6 +1130,15 @@ void RenderPass::Executor::execute(FEngine const& engine, DriverApi& driver,
+@@ -1136,6 +1175,15 @@ void RenderPass::Executor::execute(FEngine const& engine, DriverApi& driver,
                  // per-renderable uniform
                  PrimitiveInfo const info = first->info;
                  pipeline.rasterState = info.rasterState;
@@ -6437,7 +6488,7 @@ index d308c8d0889c9db57e23e21fce62f68f82f7d3b2..cd2760a339795d80b327236c67ff378f
                  pipeline.vertexBufferInfo = info.vbih;
                  pipeline.primitiveType = info.type;
                  assert_invariant(pipeline.vertexBufferInfo);
-@@ -1173,6 +1221,20 @@ void RenderPass::Executor::execute(FEngine const& engine, DriverApi& driver,
+@@ -1218,6 +1266,20 @@ void RenderPass::Executor::execute(FEngine const& engine, DriverApi& driver,
  
                  pipeline.program = mi->getProgram(info.materialVariant, info.dynamicSpecConstKey);
  
@@ -6458,7 +6509,7 @@ index d308c8d0889c9db57e23e21fce62f68f82f7d3b2..cd2760a339795d80b327236c67ff378f
                  if (UTILS_UNLIKELY(memcmp(&pipeline, &currentPipeline, sizeof(PipelineState)) != 0)) {
                      currentPipeline = pipeline;
                      driver.bindPipeline(pipeline);
-@@ -1221,10 +1283,12 @@ void RenderPass::Executor::execute(FEngine const& engine, DriverApi& driver,
+@@ -1269,10 +1331,12 @@ void RenderPass::Executor::execute(FEngine const& engine, DriverApi& driver,
  
  RenderPass::Executor::Executor(RenderPass const& pass, Command const* b, Command const* e) noexcept
          : mCommands(b, e),
@@ -6472,10 +6523,10 @@ index d308c8d0889c9db57e23e21fce62f68f82f7d3b2..cd2760a339795d80b327236c67ff378f
            mPolygonOffsetOverride(false),
            mScissorOverride(false) {
 diff --git a/filament/src/RenderPass.h b/filament/src/RenderPass.h
-index 13bf9e190af1e7ee1e8fd1f92f7aaf0c0a0f0e8c..25e540491c85f263483045e056bb4accc832aa78 100644
+index 343678089808f398cb1b2f45e697b9444d9c9d69..a9e24cc2e5fcaab90c90a11d6b20b0c5be3f910e 100644
 --- a/filament/src/RenderPass.h
 +++ b/filament/src/RenderPass.h
-@@ -384,10 +384,13 @@ public:
+@@ -385,10 +385,13 @@ public:
  
          // these fields are constant after creation
          utils::Slice<const Command> mCommands;
@@ -6489,7 +6540,7 @@ index 13bf9e190af1e7ee1e8fd1f92f7aaf0c0a0f0e8c..25e540491c85f263483045e056bb4acc
          // this stores either the scissor-viewport or the scissor override
          backend::Viewport mScissor{ 0, 0, INT32_MAX, INT32_MAX };
  
-@@ -405,6 +408,8 @@ public:
+@@ -406,6 +409,8 @@ public:
          void execute(FEngine const& engine, backend::DriverApi& driver,
                  Command const* first, Command const* last) const noexcept;
  
@@ -6498,7 +6549,7 @@ index 13bf9e190af1e7ee1e8fd1f92f7aaf0c0a0f0e8c..25e540491c85f263483045e056bb4acc
          static backend::Viewport applyScissorViewport(
                  backend::Viewport const& scissorViewport,
                  backend::Viewport const& scissor) noexcept;
-@@ -428,6 +433,11 @@ public:
+@@ -429,6 +434,11 @@ public:
  
          void overrideScissor(backend::Viewport const& scissor) noexcept;
  
@@ -6510,7 +6561,7 @@ index 13bf9e190af1e7ee1e8fd1f92f7aaf0c0a0f0e8c..25e540491c85f263483045e056bb4acc
          void execute(FEngine const& engine, backend::DriverApi& driver) const noexcept;
      };
  
-@@ -441,6 +451,7 @@ public:
+@@ -442,6 +452,7 @@ public:
      }
  
  private:
@@ -6518,7 +6569,7 @@ index 13bf9e190af1e7ee1e8fd1f92f7aaf0c0a0f0e8c..25e540491c85f263483045e056bb4acc
      friend class FRenderer;
      friend class RenderPassBuilder;
      friend class RenderPassBuilder;
-@@ -502,6 +513,7 @@ private:
+@@ -504,6 +515,7 @@ private:
  
      FScene::RenderableSoa const& mRenderableSoa;
      ColorPassDescriptorSet const* const mColorPassDescriptorSet;
@@ -6526,7 +6577,7 @@ index 13bf9e190af1e7ee1e8fd1f92f7aaf0c0a0f0e8c..25e540491c85f263483045e056bb4acc
      backend::Viewport mScissorViewport{ 0, 0, INT32_MAX, INT32_MAX };
      Command const* /* const */ mCommandBegin = nullptr;   // Pointer to the first command
      Command const* /* const */ mCommandEnd = nullptr;     // Pointer to one past the last command
-@@ -529,6 +541,7 @@ class RenderPassBuilder {
+@@ -531,6 +543,7 @@ class RenderPassBuilder {
      Variant mVariant{};
      DynamicSpecConstKey mDynamicSpecConstKey{};
      ColorPassDescriptorSet const* mColorPassDescriptorSet = nullptr;
@@ -6534,7 +6585,7 @@ index 13bf9e190af1e7ee1e8fd1f92f7aaf0c0a0f0e8c..25e540491c85f263483045e056bb4acc
      FScene::VisibleMaskType mVisibilityMask = std::numeric_limits<FScene::VisibleMaskType>::max();
  
      using CustomCommandRecord = std::tuple<
-@@ -556,6 +569,11 @@ public:
+@@ -558,6 +571,11 @@ public:
          return mCommandTypeFlags;
      }
  
@@ -6727,10 +6778,10 @@ index 42c8c0ad684c56b2f530cd26bdfb8f7c71acdc92..5fdf29deabc8bde5c4a97c4d324801aa
              FrameGraph& fg, const char* name, FEngine& engine, FView const& view,
              ColorPassInput const& colorPassInput,
 diff --git a/filament/src/ShadowMapManager.cpp b/filament/src/ShadowMapManager.cpp
-index fd0b62996bc5fd1d26af2c65ae2adf280f453d1c..908db52b550d3c9fa226377852ea962a1aa2ff0e 100644
+index 15c1e612c3db3c102410a93a8a3cc80c9370f5d4..5d383c7fa30de9ed1530e1ae214bf582770d9a1a 100644
 --- a/filament/src/ShadowMapManager.cpp
 +++ b/filament/src/ShadowMapManager.cpp
-@@ -45,6 +45,8 @@
+@@ -46,6 +46,8 @@
  #include <backend/DriverEnums.h>
  #include <backend/PipelineState.h>
  
@@ -6739,7 +6790,7 @@ index fd0b62996bc5fd1d26af2c65ae2adf280f453d1c..908db52b550d3c9fa226377852ea962a
  #include <utils/algorithm.h>
  #include <utils/BitmaskEnum.h>
  #include <utils/compiler.h>
-@@ -61,6 +63,7 @@
+@@ -62,6 +64,7 @@
  
  #include <algorithm>
  #include <array>
@@ -6747,7 +6798,7 @@ index fd0b62996bc5fd1d26af2c65ae2adf280f453d1c..908db52b550d3c9fa226377852ea962a
  #include <functional>
  #include <iterator>
  #include <limits>
-@@ -489,9 +492,70 @@ FrameGraphId<FrameGraphTexture> ShadowMapManager::render(FEngine& engine, FrameG
+@@ -490,9 +493,70 @@ FrameGraphId<FrameGraphTexture> ShadowMapManager::render(FEngine& engine, FrameG
                      // Note: the output of culling below is stored in view.getRenderableData()
  
                      switch (shadowMap.getShadowLightType()) {
@@ -6820,7 +6871,7 @@ index fd0b62996bc5fd1d26af2c65ae2adf280f453d1c..908db52b550d3c9fa226377852ea962a
                          case ShadowLightType::SPOT:
                              if (shadowMap.hasVisibleShadows()) {
                                  ShadowMapManager::cullSpotShadowMap(shadowMap, engine, view,
-@@ -553,6 +617,14 @@ FrameGraphId<FrameGraphTexture> ShadowMapManager::render(FEngine& engine, FrameG
+@@ -554,6 +618,14 @@ FrameGraphId<FrameGraphTexture> ShadowMapManager::render(FEngine& engine, FrameG
                      }
                  }
  
@@ -6836,10 +6887,10 @@ index fd0b62996bc5fd1d26af2c65ae2adf280f453d1c..908db52b550d3c9fa226377852ea962a
                  if (mShadowUb.isDirty()) {
                      mShadowUb.clean();
 diff --git a/filament/src/View.cpp b/filament/src/View.cpp
-index 2f9a01518cabe727ea659c5db3942d33f05d03b1..8289d65aa4a69bf6e14247839911417db0f4b0a3 100644
+index 6ef81be313435d7ff57e8f78276fd22dd9c65955..3a91bf757c4b5785974af55ceb58ef7e487397bd 100644
 --- a/filament/src/View.cpp
 +++ b/filament/src/View.cpp
-@@ -127,6 +127,14 @@ uint8_t View::getSampleCount() const noexcept {
+@@ -131,6 +131,14 @@ uint8_t View::getSampleCount() const noexcept {
      return downcast(this)->getSampleCount();
  }
  
@@ -6854,7 +6905,7 @@ index 2f9a01518cabe727ea659c5db3942d33f05d03b1..8289d65aa4a69bf6e14247839911417d
  void View::setAntiAliasing(AntiAliasing const type) noexcept {
      downcast(this)->setAntiAliasing(type);
  }
-@@ -335,6 +343,14 @@ bool View::isScreenSpaceRefractionEnabled() const noexcept {
+@@ -343,6 +351,14 @@ bool View::isScreenSpaceRefractionEnabled() const noexcept {
      return downcast(this)->isScreenSpaceRefractionEnabled();
  }
  
@@ -6870,7 +6921,7 @@ index 2f9a01518cabe727ea659c5db3942d33f05d03b1..8289d65aa4a69bf6e14247839911417d
      downcast(this)->setStencilBufferEnabled(enabled);
  }
 diff --git a/filament/src/details/Material.cpp b/filament/src/details/Material.cpp
-index 339e9bcd1b4a868c28ed5dfa4eb5b0732aed12c9..8bd44b525d7af1d68326273bc29bb48c7edc3456 100644
+index 938cdf4f8ea3700128cd296a1a9484fe5c7d66be..21155a4d7eb9b9376ab804afe55487ebe25ef3db 100644
 --- a/filament/src/details/Material.cpp
 +++ b/filament/src/details/Material.cpp
 @@ -20,6 +20,7 @@
@@ -6890,7 +6941,7 @@ index 339e9bcd1b4a868c28ed5dfa4eb5b0732aed12c9..8bd44b525d7af1d68326273bc29bb48c
  #include <new>
  #include <string_view>
  #include <unordered_map>
-@@ -177,6 +180,9 @@ FMaterial::FMaterial(FEngine& engine, const Builder& builder, MaterialDefinition
+@@ -182,6 +185,9 @@ FMaterial::FMaterial(FEngine& engine, const Builder& builder, MaterialDefinition
              driver.isWorkaroundNeeded(Workaround::DISABLE_DEPTH_PRECACHE_FOR_DEFAULT_MATERIAL);
  
      mHasMotionVectorsVariant = computeHasMotionVectorsVariant();
@@ -6900,7 +6951,7 @@ index 339e9bcd1b4a868c28ed5dfa4eb5b0732aed12c9..8bd44b525d7af1d68326273bc29bb48c
  
      mPrograms.initializeForMaterial(engine, *this, processSpecializationConstants(builder));
  
-@@ -248,6 +254,120 @@ bool FMaterial::isValidProgram(Variant const variant, DynamicSpecConstKey const
+@@ -253,6 +259,120 @@ bool FMaterial::isValidProgram(Variant const variant, DynamicSpecConstKey const
      return mDefinition.isValidProgram(variant, specKey, shaderModel, isStereoSupported);
  }
  
@@ -7021,7 +7072,7 @@ index 339e9bcd1b4a868c28ed5dfa4eb5b0732aed12c9..8bd44b525d7af1d68326273bc29bb48c
  bool FMaterial::computeHasMotionVectorsVariant() const noexcept {
      // The SKN permutation isn't checked separately: it can only be missing with the `skinning`
      // variant filter, and such materials already can't render skinned geometry in any pass.
-@@ -459,6 +579,11 @@ void FMaterial::applyPendingEdits() noexcept {
+@@ -464,6 +584,11 @@ void FMaterial::applyPendingEdits() noexcept {
  }
  
  void FMaterial::setPendingEdits(std::unique_ptr<MaterialParser> pendingEdits) noexcept {
@@ -7034,10 +7085,10 @@ index 339e9bcd1b4a868c28ed5dfa4eb5b0732aed12c9..8bd44b525d7af1d68326273bc29bb48c
      std::swap(pendingEdits, mPendingEdits);
  }
 diff --git a/filament/src/details/Material.h b/filament/src/details/Material.h
-index 21bf7b33c67abe8a1e783df640e07a5f35e0ab65..2b5c28f8c2597fed359aca0a6d00f5473ab0f220 100644
+index 9dd74cf647bb15a090534ae9384fe5046f03b9cf..22cd3c8a0cbe39ba9b24233f437f117fa12e8689 100644
 --- a/filament/src/details/Material.h
 +++ b/filament/src/details/Material.h
-@@ -191,6 +191,16 @@ public:
+@@ -196,6 +196,16 @@ public:
      // motion vectors pass, i.e. with a motion vector of zero.
      bool hasMotionVectorsVariant() const noexcept { return mHasMotionVectorsVariant; }
  
@@ -7054,7 +7105,7 @@ index 21bf7b33c67abe8a1e783df640e07a5f35e0ab65..2b5c28f8c2597fed359aca0a6d00f547
      backend::descriptor_binding_t getSamplerBinding(
              std::string_view const& name) const;
  
-@@ -295,6 +305,9 @@ private:
+@@ -300,6 +310,9 @@ private:
          utils::Invocable<void(Material*)>&& callback) noexcept;
  
      bool computeHasMotionVectorsVariant() const noexcept;
@@ -7064,7 +7115,7 @@ index 21bf7b33c67abe8a1e783df640e07a5f35e0ab65..2b5c28f8c2597fed359aca0a6d00f547
  
      MaterialDefinition const& mDefinition;
  
-@@ -303,6 +316,9 @@ private:
+@@ -308,6 +321,9 @@ private:
      bool mUseUboBatching = false;
      bool mDepthPrecacheDisabled = false;
      bool mHasMotionVectorsVariant = false;
@@ -7075,7 +7126,7 @@ index 21bf7b33c67abe8a1e783df640e07a5f35e0ab65..2b5c28f8c2597fed359aca0a6d00f547
      // reserve some space to construct the default material instance
      FMaterialInstance* mDefaultMaterialInstance = nullptr;
 diff --git a/filament/src/details/Renderer.cpp b/filament/src/details/Renderer.cpp
-index 5fcde1b0fb11f9088aee7a6c535868e56c794343..d48f54b991e8d7c6b8b381061c6566efca87c482 100644
+index dfa3b661842aec0500e084ff5f419d82b83e8d1e..1e0c3c36b3801479b0ff6fad5ac71526cf503781 100644
 --- a/filament/src/details/Renderer.cpp
 +++ b/filament/src/details/Renderer.cpp
 @@ -27,6 +27,8 @@
@@ -7194,7 +7245,7 @@ index 5fcde1b0fb11f9088aee7a6c535868e56c794343..d48f54b991e8d7c6b8b381061c6566ef
  
      FILAMENT_CHECK_PRECONDITION(!view->hasPostProcessPass() ||
              engine.hasFeatureLevel(FeatureLevel::FEATURE_LEVEL_1))
-@@ -1347,6 +1394,7 @@ void FRenderer::renderJob(DriverApi& driver, LinearAllocatorArena& arena, FView&
+@@ -1352,6 +1399,7 @@ void FRenderer::renderJob(DriverApi& driver, LinearAllocatorArena& arena, FView&
      // This one doesn't need to be a FrameGraph pass because it always happens by construction
      // (i.e. it won't be culled, unless everything is culled), so no need to complexify things.
      passBuilder.variant(variant);
@@ -7202,7 +7253,7 @@ index 5fcde1b0fb11f9088aee7a6c535868e56c794343..d48f54b991e8d7c6b8b381061c6566ef
  
      // We need to specify the ColorPassDescriptorSet (which is in fact a collection of descriptor
      // sets) because the layout can change based on the material used, and that's only known
-@@ -1469,27 +1517,95 @@ void FRenderer::renderJob(DriverApi& driver, LinearAllocatorArena& arena, FView&
+@@ -1474,27 +1522,95 @@ void FRenderer::renderJob(DriverApi& driver, LinearAllocatorArena& arena, FView&
  
      const_cast<RenderPass&>(pass).finalize(engine, driver);
  
@@ -7339,10 +7390,10 @@ index 86b0c1c2a0c07f20b9a3bdf7b30bb92456073d63..b1de2681599fb24bb4d6f1223febb2cc
      uint32_t mLastSubmittedFrameId = 1;
      FrameInfoManager mFrameInfoManager;
 diff --git a/filament/src/details/Scene.cpp b/filament/src/details/Scene.cpp
-index 596d30c89cd061fd43d9a5c287d3516d1004f19f..df24ac77be112f3a2b80ec5b64f850d820894b12 100644
+index e10bcb6492d3a664659bf652303e3b04506fbfc4..5753d5079dfc119da80e13ae2955c2ee23312846 100644
 --- a/filament/src/details/Scene.cpp
 +++ b/filament/src/details/Scene.cpp
-@@ -284,7 +284,11 @@ static void updateRenderableCache(
+@@ -314,7 +314,11 @@ static void updateRenderableCache(
  #endif
  
      soa.elementAt<FScene::RENDERABLE_ENTITY>(index) = e;
@@ -7355,7 +7406,7 @@ index 596d30c89cd061fd43d9a5c287d3516d1004f19f..df24ac77be112f3a2b80ec5b64f850d8
      soa.elementAt<FScene::VISIBILITY_STATE>(index) = visibility;
      soa.elementAt<FScene::SKINNING_STATE>(index) = rcm.getSkinning(ri);
      soa.elementAt<FScene::SKINNING_BUFFER>(index) = rcm.getSkinningBufferInfo(ri);
-@@ -590,7 +594,10 @@ void FScene::prepare(JobSystem&,
+@@ -611,7 +615,10 @@ void FScene::prepare(JobSystem&,
      float* UTILS_RESTRICT const outCenterY = sceneData.data<WORLD_AABB_CENTER_Y>();
      float* UTILS_RESTRICT const outCenterZ = sceneData.data<WORLD_AABB_CENTER_Z>();
      for (size_t i = 0; i < renderableCount; ++i) {
@@ -7368,7 +7419,7 @@ index 596d30c89cd061fd43d9a5c287d3516d1004f19f..df24ac77be112f3a2b80ec5b64f850d8
          float3 const c = rAabbOffsets[i] + t;
          outCenters[i] = c;
 diff --git a/filament/src/details/View.cpp b/filament/src/details/View.cpp
-index 918b4743dcecb1b2a3e47d06c5f7bdc6722745d1..c61145e3123816e6dc8bc198fea1cfa05ce446f3 100644
+index 8332a2c9b17d3874e1d20a18ae8c4ebd8892d537..19e397511407c5f2bba2f9c5b4c492a5b36a6d8f 100644
 --- a/filament/src/details/View.cpp
 +++ b/filament/src/details/View.cpp
 @@ -40,6 +40,8 @@
@@ -7380,7 +7431,7 @@ index 918b4743dcecb1b2a3e47d06c5f7bdc6722745d1..c61145e3123816e6dc8bc198fea1cfa0
  #if FILAMENT_ENABLE_FGVIEWER
  #include "fg/FgviewerManager.h"
  #endif
-@@ -1248,7 +1250,9 @@ void FView::prepareSSAO(AmbientOcclusionOptions const& options) const noexcept {
+@@ -1246,7 +1248,9 @@ void FView::prepareSSAO(AmbientOcclusionOptions const& options) const noexcept {
      auto& s = mUniforms.edit();
      s.aoSamplingQualityAndEdgeDistance =
              options.enabled ? (highQualitySampling ? edgeDistance : 0.0f) : -1.0f;
@@ -7391,7 +7442,7 @@ index 918b4743dcecb1b2a3e47d06c5f7bdc6722745d1..c61145e3123816e6dc8bc198fea1cfa0
  }
  
  void FView::prepareSSR(Handle<HwTexture> ssr) const noexcept {
-@@ -1320,7 +1324,9 @@ void FView::prepareShadowMapping(FEngine const& engine, Handle<HwTexture> textur
+@@ -1318,7 +1322,9 @@ void FView::prepareShadowMapping(FEngine const& engine, Handle<HwTexture> textur
  void FView::prepareShadowMapping() const noexcept {
  
      ShadowMapManager::ShadowMappingUniforms uniforms{};
@@ -7403,10 +7454,10 @@ index 918b4743dcecb1b2a3e47d06c5f7bdc6722745d1..c61145e3123816e6dc8bc198fea1cfa0
      }
  
 diff --git a/filament/src/details/View.h b/filament/src/details/View.h
-index 06ac1a24364cdb4e0bbec79a3799c29c456d7aa7..01b500c97fb33b5fdcdcafe3d34bf529cda37ba9 100644
+index 7fd090e6b4bacdb9f5daaba8342628bdc586a753..281de0012a6d5ecfedf55297c94ffd7921bc1398 100644
 --- a/filament/src/details/View.h
 +++ b/filament/src/details/View.h
-@@ -267,6 +267,11 @@ public:
+@@ -275,6 +275,11 @@ public:
  
      bool isScreenSpaceReflectionEnabled() const noexcept { return mScreenSpaceReflectionsOptions.enabled; }
  
@@ -7418,7 +7469,7 @@ index 06ac1a24364cdb4e0bbec79a3799c29c456d7aa7..01b500c97fb33b5fdcdcafe3d34bf529
      void setStencilBufferEnabled(bool const enabled) noexcept { mStencilBufferEnabled = enabled; }
  
      bool isStencilBufferEnabled() const noexcept { return mStencilBufferEnabled; }
-@@ -307,6 +312,23 @@ public:
+@@ -315,6 +320,23 @@ public:
          return mMultiSampleAntiAliasingOptions.sampleCount;
      }
  
@@ -7442,13 +7493,14 @@ index 06ac1a24364cdb4e0bbec79a3799c29c456d7aa7..01b500c97fb33b5fdcdcafe3d34bf529
      void setAntiAliasing(AntiAliasing const type) noexcept {
          mAntiAliasing = type;
      }
-@@ -704,10 +726,12 @@ private:
+@@ -712,11 +734,13 @@ private:
  
      uint8_t mVisibleLayers = 0x1;
      AntiAliasing mAntiAliasing = AntiAliasing::FXAA;
 +    backend::FragmentShadingRate mFragmentShadingRate = backend::FragmentShadingRate::FULL;
      Dithering mDithering = Dithering::TEMPORAL;
      bool mShadowingEnabled = true;
+     bool mTighterShadowCasterCullingEnabled = false;
      bool mScreenSpaceRefractionEnabled = true;
      bool mHasPostProcessPass = true;
 +    bool mOpaqueDepthPrepassEnabled = false;
@@ -7841,10 +7893,10 @@ index c6b53d1ca798ee8f9bec518012a1d6dd1b5cb5b9..0d8f4cf29482feaa5070bf6c0dbb6624
  
  } // namespace filament
 diff --git a/filament/src/materials/ssao/ssaoUtils.fs b/filament/src/materials/ssao/ssaoUtils.fs
-index 43d3696f14d92ce962e0f60bfcd7a934cf3da537..a147148d67aadeffc26dac3d952919d56be6ebb4 100644
+index b290f5188f78b4a25b02153417cb16d8e87159f3..c8ce89ba69cf2f8cf07b1929c243e0091adbc2f6 100644
 --- a/filament/src/materials/ssao/ssaoUtils.fs
 +++ b/filament/src/materials/ssao/ssaoUtils.fs
-@@ -42,6 +42,10 @@ vec3 unpackBentNormal(vec3 bn) {
+@@ -54,6 +54,10 @@ vec3 unpackBentNormal(vec3 bn) {
      return bn * 2.0 - 1.0;
  }
  
@@ -8168,7 +8220,7 @@ index 94de7116cb10875f981be174ae12ca865879efc4..3dc703d589d0bd332b55c2864abfe34e
  
  #endif // FILAMENT_TRACING_MODE != FILAMENT_TRACING_MODE_DISABLED
 diff --git a/libs/utils/include/utils/JobSystem.h b/libs/utils/include/utils/JobSystem.h
-index b13f355e68e9b6b084a4dba1a759b6a13d8543c4..ae5ec81f583895704265afbd3c9c01c15e8dbac3 100644
+index 5288288cbf7e546a65da22081976562d17500fe2..77343ac4a0d3fd8f1c436e216ffd83cae51376e4 100644
 --- a/libs/utils/include/utils/JobSystem.h
 +++ b/libs/utils/include/utils/JobSystem.h
 @@ -26,6 +26,7 @@
@@ -8179,7 +8231,7 @@ index b13f355e68e9b6b084a4dba1a759b6a13d8543c4..ae5ec81f583895704265afbd3c9c01c1
  #include <utils/WorkStealingDequeue.h>
  
  #include <atomic>
-@@ -529,6 +530,10 @@ private:
+@@ -532,6 +533,10 @@ private:
      std::atomic<uint32_t> mAdoptableSlotsMask = { 0 };  // available slots for adoptable threads
      std::atomic<uint16_t> mActiveThreadCount = { 0 };   // high-water mark of active threads
      Job* const mJobStorageBase;                         // Base for conversion to indices
@@ -8346,10 +8398,10 @@ index 0000000000000000000000000000000000000000..036893dfa1d16a8ac30d2aa73978c825
 +} // namespace utils::profiling
 +#endif
 diff --git a/libs/utils/src/JobSystem.cpp b/libs/utils/src/JobSystem.cpp
-index 9ef0ccbdbcaf6cff85f6908d49f533a042d09c62..9a55729e6eb1494e5959026fc1c098baa44b92f8 100644
+index 1b085cd716bb0fd6d5cd398b29aeb86335d92791..5d3f1b9c4b2989003013cedd8df22b9f39353a05 100644
 --- a/libs/utils/src/JobSystem.cpp
 +++ b/libs/utils/src/JobSystem.cpp
-@@ -601,7 +601,13 @@ bool JobSystem::execute(ThreadState& state) noexcept {
+@@ -603,7 +603,13 @@ bool JobSystem::execute(ThreadState& state) noexcept {
          if (UTILS_LIKELY(job->function)) {
              HEAVY_FILAMENT_TRACING_NAME(FILAMENT_TRACING_CATEGORY_JOBSYSTEM, "job->function");
              job->id = std::distance(mThreadStates.data(), &state);
@@ -8364,7 +8416,7 @@ index 9ef0ccbdbcaf6cff85f6908d49f533a042d09c62..9a55729e6eb1494e5959026fc1c098ba
              job->id = invalidThreadId;
          }
          finish(job);
-@@ -700,6 +706,14 @@ JobSystem::Job* JobSystem::create(Job* parent, JobFunc const func) noexcept {
+@@ -702,6 +708,14 @@ JobSystem::Job* JobSystem::create(Job* parent, JobFunc const func) noexcept {
          }
          job->function = func;
          job->parent = uint16_t(index);
@@ -8539,7 +8591,7 @@ index 8d214efde6c79e50169602adab55d78a00e77b66..2e87727c5a78e95b3a08e65634d3ed7e
        vec3  shading_view;             // normalized vector from the fragment to the eye
  #if defined(HAS_ATTRIBUTE_TANGENTS)
 diff --git a/shaders/src/surface_ambient_occlusion.fs b/shaders/src/surface_ambient_occlusion.fs
-index 54acfd0f8b3f2d2ed716d0447c67661c9e76346e..d4a28aff3fac675560147fa798c7c2c5d24f092c 100644
+index b318ed20e7c4ba169d663b988900eb7377d39c49..d4a28aff3fac675560147fa798c7c2c5d24f092c 100644
 --- a/shaders/src/surface_ambient_occlusion.fs
 +++ b/shaders/src/surface_ambient_occlusion.fs
 @@ -18,12 +18,24 @@ float unpack(vec2 depth) {
@@ -8567,7 +8619,7 @@ index 54acfd0f8b3f2d2ed716d0447c67661c9e76346e..d4a28aff3fac675560147fa798c7c2c5
  #if defined(BLEND_MODE_OPAQUE) || defined(BLEND_MODE_MASKED)
  
      if (frameUniforms.aoSamplingQualityAndEdgeDistance < 0.0) {
-@@ -36,17 +48,19 @@ float evaluateSSAO(inout SSAOInterpolationCache cache) {
+@@ -36,10 +48,23 @@ float evaluateSSAO(inout SSAOInterpolationCache cache) {
  
      if (frameUniforms.aoSamplingQualityAndEdgeDistance > 0.0) {
          highp vec2 size = vec2(textureSize(sampler0_ssao, 0));
@@ -8575,26 +8627,25 @@ index 54acfd0f8b3f2d2ed716d0447c67661c9e76346e..d4a28aff3fac675560147fa798c7c2c5
 +        cache.gatherUV = (vec2(cache.footprint) + 1.0) / size;
  
          // Read four AO samples and their depths values
- #if defined(FILAMENT_HAS_FEATURE_TEXTURE_GATHER)
--        vec4 ao = textureGather(sampler0_ssao, vec3(cache.uv, 0.0), 0);
--        vec4 dg = textureGather(sampler0_ssao, vec3(cache.uv, 0.0), 1);
--        vec4 db = textureGather(sampler0_ssao, vec3(cache.uv, 0.0), 2);
+-        vec4 ao, dg, db;
+-        filament_textureGatherFetchRGB(sampler0_ssao, vec3(cache.uv, 0.0), ao, dg, db);
++#if defined(FILAMENT_HAS_FEATURE_TEXTURE_GATHER)
 +        vec4 ao = textureGather(sampler0_ssao, vec3(cache.gatherUV, 0.0), 0);
 +        vec4 dg = textureGather(sampler0_ssao, vec3(cache.gatherUV, 0.0), 1);
 +        vec4 db = textureGather(sampler0_ssao, vec3(cache.gatherUV, 0.0), 2);
- #else
--        vec3 s01 = textureLodOffset(sampler0_ssao, vec3(cache.uv, 0.0), 0.0, ivec2(0, 1)).rgb;
--        vec3 s11 = textureLodOffset(sampler0_ssao, vec3(cache.uv, 0.0), 0.0, ivec2(1, 1)).rgb;
--        vec3 s10 = textureLodOffset(sampler0_ssao, vec3(cache.uv, 0.0), 0.0, ivec2(1, 0)).rgb;
--        vec3 s00 = textureLodOffset(sampler0_ssao, vec3(cache.uv, 0.0), 0.0, ivec2(0, 0)).rgb;
++#else
 +        vec3 s01 = fetchSSAOTexel(cache.footprint + ivec2(0, 1), 0).rgb;
 +        vec3 s11 = fetchSSAOTexel(cache.footprint + ivec2(1, 1), 0).rgb;
 +        vec3 s10 = fetchSSAOTexel(cache.footprint + ivec2(1, 0), 0).rgb;
 +        vec3 s00 = fetchSSAOTexel(cache.footprint, 0).rgb;
-         vec4 ao = vec4(s01.r, s11.r, s10.r, s00.r);
-         vec4 dg = vec4(s01.g, s11.g, s10.g, s00.g);
-         vec4 db = vec4(s01.b, s11.b, s10.b, s00.b);
-@@ -72,9 +86,23 @@ float evaluateSSAO(inout SSAOInterpolationCache cache) {
++        vec4 ao = vec4(s01.r, s11.r, s10.r, s00.r);
++        vec4 dg = vec4(s01.g, s11.g, s10.g, s00.g);
++        vec4 db = vec4(s01.b, s11.b, s10.b, s00.b);
++#endif
+         // bilateral weights
+         vec4 depths;
+         depths.x = unpack(vec2(dg.x, db.x));
+@@ -61,9 +86,23 @@ float evaluateSSAO(inout SSAOInterpolationCache cache) {
          highp vec4 w = (vec4(d) - depths) * frameUniforms.aoSamplingQualityAndEdgeDistance;
          w = max(vec4(MEDIUMP_FLT_MIN), 1.0 - w * w) * b;
          cache.weights = w / (w.x + w.y + w.z + w.w);
@@ -8619,7 +8670,7 @@ index 54acfd0f8b3f2d2ed716d0447c67661c9e76346e..d4a28aff3fac675560147fa798c7c2c5
      }
  #else
      // SSAO is not applied when blending is enabled
-@@ -139,6 +167,31 @@ vec3 unpackBentNormal(vec3 bn) {
+@@ -128,6 +167,31 @@ vec3 unpackBentNormal(vec3 bn) {
      return bn * 2.0 - 1.0;
  }
  
@@ -8651,29 +8702,25 @@ index 54acfd0f8b3f2d2ed716d0447c67661c9e76346e..d4a28aff3fac675560147fa798c7c2c5
  float specularAO(float NoV, float visibility, float roughness, const in SSAOInterpolationCache cache) {
      float specularAO = 1.0;
  
-@@ -160,18 +213,24 @@ float specularAO(float NoV, float visibility, float roughness, const in SSAOInte
+@@ -148,8 +212,25 @@ float specularAO(float NoV, float visibility, float roughness, const in SSAOInte
+     if (frameUniforms.aoBentNormals > 0.0) {
          vec3 bn;
          if (frameUniforms.aoSamplingQualityAndEdgeDistance > 0.0) {
- #if defined(FILAMENT_HAS_FEATURE_TEXTURE_GATHER)
--            vec4 bnr = textureGather(sampler0_ssao, vec3(cache.uv, 1.0), 0);
--            vec4 bng = textureGather(sampler0_ssao, vec3(cache.uv, 1.0), 1);
--            vec4 bnb = textureGather(sampler0_ssao, vec3(cache.uv, 1.0), 2);
+-            vec4 bnr, bng, bnb;
+-            filament_textureGatherFetchRGB(sampler0_ssao, vec3(cache.uv, 1.0), bnr, bng, bnb);
++#if defined(FILAMENT_HAS_FEATURE_TEXTURE_GATHER)
 +            vec4 bnr = textureGather(sampler0_ssao, vec3(cache.gatherUV, 1.0), 0);
 +            vec4 bng = textureGather(sampler0_ssao, vec3(cache.gatherUV, 1.0), 1);
 +            vec4 bnb = textureGather(sampler0_ssao, vec3(cache.gatherUV, 1.0), 2);
- #else
--            vec3 s01 = textureLodOffset(sampler0_ssao, vec3(cache.uv, 1.0), 0.0, ivec2(0, 1)).rgb;
--            vec3 s11 = textureLodOffset(sampler0_ssao, vec3(cache.uv, 1.0), 0.0, ivec2(1, 1)).rgb;
--            vec3 s10 = textureLodOffset(sampler0_ssao, vec3(cache.uv, 1.0), 0.0, ivec2(1, 0)).rgb;
--            vec3 s00 = textureLodOffset(sampler0_ssao, vec3(cache.uv, 1.0), 0.0, ivec2(0, 0)).rgb;
++#else
 +            vec3 s01 = fetchSSAOTexel(cache.footprint + ivec2(0, 1), 1).rgb;
 +            vec3 s11 = fetchSSAOTexel(cache.footprint + ivec2(1, 1), 1).rgb;
 +            vec3 s10 = fetchSSAOTexel(cache.footprint + ivec2(1, 0), 1).rgb;
 +            vec3 s00 = fetchSSAOTexel(cache.footprint, 1).rgb;
-             vec4 bnr = vec4(s01.r, s11.r, s10.r, s00.r);
-             vec4 bng = vec4(s01.g, s11.g, s10.g, s00.g);
-             vec4 bnb = vec4(s01.b, s11.b, s10.b, s00.b);
- #endif
++            vec4 bnr = vec4(s01.r, s11.r, s10.r, s00.r);
++            vec4 bng = vec4(s01.g, s11.g, s10.g, s00.g);
++            vec4 bnb = vec4(s01.b, s11.b, s10.b, s00.b);
++#endif
 +            if (frameUniforms.aoBentNormals > 1.0) {
 +                bvec4 empty = lessThanEqual(cache.occludedSamples, vec4(0.0));
 +                bnr = mix(bnr, vec4(128.0 / 255.0), empty);
@@ -8683,7 +8730,7 @@ index 54acfd0f8b3f2d2ed716d0447c67661c9e76346e..d4a28aff3fac675560147fa798c7c2c5
              bn.r = dot(bnr, cache.weights);
              bn.g = dot(bng, cache.weights);
              bn.b = dot(bnb, cache.weights);
-@@ -179,10 +238,14 @@ float specularAO(float NoV, float visibility, float roughness, const in SSAOInte
+@@ -157,10 +238,14 @@ float specularAO(float NoV, float visibility, float roughness, const in SSAOInte
              bn = textureLod(sampler0_ssao, vec3(cache.uv, 1.0), 0.0).xyz;
          }
  
@@ -8935,12 +8982,12 @@ index 53d20d121d1c9e2210997af038fb6596e79fb6ae..d2d1a8043a4c4108c0963a52be605264
  #endif
  
 diff --git a/shaders/src/surface_shading_model_standard.fs b/shaders/src/surface_shading_model_standard.fs
-index 1f97bb13fcdb6c460a9ab1e4facb88383fd5826c..4f5f6a60ce00e412bdab04a5ed7908ae5d4a83e5 100644
+index b1018bb1e4140946827d36d614218a5f9af43468..bca6598bfda4c3b45c1bf6e96fa9ddbd3782ada7 100644
 --- a/shaders/src/surface_shading_model_standard.fs
 +++ b/shaders/src/surface_shading_model_standard.fs
-@@ -168,8 +168,13 @@ vec3 surfaceShading(const PixelParams pixel, const Light light, float occlusion)
-     // TODO: attenuate the diffuse lobe to avoid energy gain
+@@ -162,8 +162,13 @@ vec3 surfaceShading(const PixelParams pixel, const Light light, float occlusion)
  
+     vec3 Fd = diffuseLobe(pixel, NoV, NoL, LoH);
  #if defined(HAS_COLORED_PENUMBRA)
 -    // Saturate the diffuse color to simulate subsurface scattering
 -    vec3 penumbraColor = min(vec3(1.0 / PI), Fd / max(2.0 * (1.0 - pixel.diffuseColor), vec3(FLT_EPS)));
@@ -8953,7 +9000,7 @@ index 1f97bb13fcdb6c460a9ab1e4facb88383fd5826c..4f5f6a60ce00e412bdab04a5ed7908ae
 +    vec3 penumbraColor = min(vec3(1.0 / PI), Fd / (2.0 * max(1.0 - pixel.diffuseColor, vec3(1e-3))));
      Fd = mix(penumbraColor, Fd, pow4(occlusion));
  #endif
- 
+ #if defined(MATERIAL_HAS_REFRACTION) && !defined(MATERIAL_HAS_DIFFUSE_TRANSMISSION)
 diff --git a/shaders/src/surface_shading_parameters.fs b/shaders/src/surface_shading_parameters.fs
 index 13623ab6ef2b76236c97b70383a915d24f501b9a..085110e131270f7a0498eb118668b7d527e0b18a 100644
 --- a/shaders/src/surface_shading_parameters.fs

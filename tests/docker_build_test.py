@@ -597,7 +597,7 @@ class SourceExportTest(unittest.TestCase):
                     self.assertIn(dependency, bodies, f"Missing exported header used by {name}")
         for name in ("LICENSE.txt", "NOTICE.txt", "README.heavenbench.md", "opensubdiv/version.h"):
             self.assertIn("lib/OpenSubdiv/" + name, bodies)
-        self.assertIn(b"#define OPENSUBDIV_VERSION_NUMBER 30601",
+        self.assertIn(b"#define OPENSUBDIV_VERSION_NUMBER 30800",
                       bodies["lib/OpenSubdiv/opensubdiv/version.h"])
 
     @unittest.skipUnless(hasattr(os, "symlink"), "Symlinks are required")
