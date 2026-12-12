@@ -717,9 +717,10 @@ public:
         // Times the per-frame weather change path re-applied the
         // weather-dependent Filament state (lighting/bloom + distance fog +
         // post-process) AFTER the first-frame baseline seed. Bumped only when
-        // the current WeatherState differs from the last applied one and the
-        // re-apply succeeds, so an unchanged WeatherState leaves it flat — the
-        // observable a gated smoke case asserts for the re-apply discipline
+        // the weather pipeline outputs (currently fog_density -> fog_override)
+        // differ from the last applied state and the re-apply succeeds, so
+        // steady fog leaves it flat even while surface_wetness soaks — the
+        // observable a gated smoke case asserts for the re-apply discipline.
         // The first-frame seed is NOT counted (it is
         // not a re-application); mirrors rain_streak_builds / splash_builds.
         uint64_t weather_reapplies  = 0;

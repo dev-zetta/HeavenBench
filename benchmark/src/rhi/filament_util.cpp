@@ -89,14 +89,18 @@ EmissionLightTuning classify_emission_light(std::string_view surface_name) {
 
 std::vector<size_t> select_shadow_casting_lights(
         std::span<const SceneLightInfo> lights, int budget) {
-    // Adapt each SceneLightInfo into the dependency-free {intensity, id} view
-    // the pure algorithm operates on, then delegate. The id is the light's
-    // stable entity identifier — the deterministic tie-break between
-    // equal-intensity lights.
+    // Adapt each SceneLightInfo into the dependency-free {intensity, id,
+    // eligible} view the pure algorithm operates on, then delegate. Rank by
+    // nominal_intensity (with live-intensity fallback for synthetic callers)
+    // and treat switched-off lamps (intensity <= 0) as ineligible so day-off
+    // lamps don't consume caster slots and night ramps don't swap casters.
     std::vector<shadow_light_ref::ShadowLightCandidate> candidates;
     candidates.reserve(lights.size());
     for (const SceneLightInfo& l : lights) {
-        candidates.push_back({l.intensity, l.entity.getId(), l.shadow_eligible});
+        const float rank_intensity =
+            l.nominal_intensity > 0.0f ? l.nominal_intensity : l.intensity;
+        const bool eligible = l.shadow_eligible && l.intensity > 0.0f;
+        candidates.push_back({rank_intensity, l.entity.getId(), eligible});
     }
     return shadow_light_ref::select_shadow_casting_lights(candidates, budget);
 }

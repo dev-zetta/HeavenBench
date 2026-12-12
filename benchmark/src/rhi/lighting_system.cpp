@@ -381,20 +381,27 @@ void LightingSystem::configure_point_light_shadows(
 
     // ── Apply-on-change guard ───────────────────────────────────
     // This runs every frame, but the shadow-caster selection is deterministic.
-    // Hash the fields that drive selection instead of merely comparing the
-    // candidate count: a same-size light-set replacement or an authored
-    // intensity edit must invalidate the cached choice. Deliberately exclude
-    // position because moving/bobbing a selected light is handled by Filament
-    // without changing its shadow-caster policy.
+    // Hash nominal_intensity (falling back to live intensity for synthetic test
+    // lights without a nominal value) and an active bit (intensity > 0) instead
+    // of the continuous live intensity. That keeps night-ramp dimming from
+    // invalidating shadow casters and rebuilding the shadow atlas every frame,
+    // while still invalidating when a lamp turns on/off at dusk/dawn or when
+    // authored intensities change. Deliberately exclude position because
+    // moving/bobbing a selected light is handled by Filament without changing
+    // its shadow-caster policy.
     uint64_t light_set_sig = 1469598103934665603ull;
     auto mix_sig = [&light_set_sig](uint64_t value) {
         light_set_sig ^= value;
         light_set_sig *= 1099511628211ull;
     };
     for (const SceneLightInfo& light : scene_lights) {
+        const float rank_intensity =
+            light.nominal_intensity > 0.0f ? light.nominal_intensity : light.intensity;
+        const bool active = light.intensity > 0.0f;
         mix_sig(light.entity.getId());
-        mix_sig(std::bit_cast<uint32_t>(light.intensity));
+        mix_sig(std::bit_cast<uint32_t>(rank_intensity));
         mix_sig(static_cast<uint64_t>(light.shadow_eligible));
+        mix_sig(static_cast<uint64_t>(active));
     }
 
     // Re-issuing setShadowCaster / setShadowOptions every

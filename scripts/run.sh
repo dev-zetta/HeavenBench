@@ -69,7 +69,7 @@ discover_gpus() {
 
         name=""
         if command -v lspci >/dev/null 2>&1; then
-            name="$(lspci -s "$bdf" 2>/dev/null | sed 's/^[^ ]* //')"
+            name="$(lspci -s "$bdf" 2>/dev/null | sed 's/^[^ ]* //' || true)"
         fi
         [[ -n "$name" ]] || name="PCI GPU ${vendor}:${device}"
 

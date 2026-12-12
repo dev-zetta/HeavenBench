@@ -107,38 +107,38 @@ public:
     explicit CameraPathPlayer(const CameraPath* path) : path_(path) {}
 
     //Rewind the playback clock to the beginning of the path.
-    void reset() { time_ = 0.0f; }
+    void reset() { time_ = 0.0; }
 
     //Advance the playback clock by dt seconds, 1:1 with real time.
-    void advance(float dt) { time_ += dt; }
+    void advance(float dt) { time_ += static_cast<double>(dt); }
 
     //Drive the camera from the current clock via non-looping evaluation.
     void apply(Camera& camera) const {
-        if (path_) path_->apply_clamped(time_, camera);
+        if (path_) path_->apply_clamped(static_cast<float>(time_), camera);
     }
 
-    [[nodiscard]] float time() const { return time_; }
+    [[nodiscard]] float time() const { return static_cast<float>(time_); }
     [[nodiscard]] float duration() const { return path_ ? path_->duration : 0.0f; }
-    [[nodiscard]] bool  at_end() const { return time_ >= duration(); }
+    [[nodiscard]] bool  at_end() const { return time_ >= static_cast<double>(duration()); }
 
     //Scene-cut black-fade alpha at the current clock (0 = clear, 1 = black).
     [[nodiscard]] float fade_alpha() const {
-        return path_ ? path_->fade_alpha(time_) : 0.0f;
+        return path_ ? path_->fade_alpha(static_cast<float>(time_)) : 0.0f;
     }
 
     //Authored time-of-day hour at the current playback clock. Returns fallback
     //when the path has no day-cycle binding.
     [[nodiscard]] float time_of_day(float fallback) const {
-        return path_ ? path_->time_of_day_clamped(time_, fallback) : fallback;
+        return path_ ? path_->time_of_day_clamped(static_cast<float>(time_), fallback) : fallback;
     }
 
     [[nodiscard]] AuthoredDofState depth_of_field() const {
-        return path_ ? path_->depth_of_field_clamped(time_) : AuthoredDofState{};
+        return path_ ? path_->depth_of_field_clamped(static_cast<float>(time_)) : AuthoredDofState{};
     }
 
 private:
     const CameraPath* path_ = nullptr;
-    float time_ = 0.0f;
+    double time_ = 0.0;
 };
 
 } // namespace heaven

@@ -2032,23 +2032,26 @@ FrameResult FilamentBackend::render_frame(
         }
     }
 
-    // Per-frame weather change check: re-apply the
-    // weather-dependent post-process, lighting/bloom, and distance-fog state
-    // when — and only when — the current WeatherState differs from the last
-    // successfully applied one (by its derived-output signature). This is
-    // independent of lighting_initialized_: once weather_initialized_
-    // has seeded prev_weather_, a later change re-applies even though the
-    // one-time baseline already ran. While the state is unchanged the block is
-    // skipped entirely, so steady-state rain costs nothing extra and a run that
-    // stays at the Shipping_Look default never re-applies after the first frame
-    // On failure prev_weather_ is NOT advanced, so the last good
-    // state stays live and rendering continues.
-    if (weather_initialized_ && weather != prev_weather_) {
+    // Per-frame weather change check: re-apply the weather-dependent
+    // post-process / distance-fog pipeline only when the outputs consumed by
+    // apply_weather_state() actually change (currently just fog_density ->
+    // fog_override). Surface wetness and lighting vary smoothly per frame and
+    // are consumed directly by features and LightingSystem::update(), so they
+    // must not trigger full pipeline re-application during wet-up / dry-down.
+    // On failure prev_weather_ is NOT advanced, so the last good state stays
+    // live and rendering continues.
+    const auto weather_fog_override = [](const WeatherState& state) {
+        const float density = state.fog_density();
+        return density > 0.0f ? density : -1.0f;
+    };
+    if (weather_initialized_ &&
+        weather_fog_override(weather) != weather_fog_override(prev_weather_)) {
         if (apply_weather_state(weather, lighting, tonemap)) {
             prev_weather_ = weather; // commit only on success
             // Per-frame discipline counter: a successful
-            // re-application after the baseline seed. An unchanged WeatherState
-            // never enters this block, so this stays flat in steady state.
+            // re-application after the baseline seed. When fog_override is
+            // unchanged (including during surface_wetness soak), this stays
+            // flat.
             ++build_counters_.weather_reapplies;
         }
     }

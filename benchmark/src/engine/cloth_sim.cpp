@@ -806,11 +806,11 @@ bool step_cloth(ClothBody& c, float dt, float time) {
     constexpr float h = 1.0f / kSimHz;
     float slow_factor = (c.sim_hz > 0.0f) ? (c.sim_hz / kSimHz) : 1.0f;
 
-    c.sim_time_accum += dt * slow_factor;
+    // Clamp the accumulator to the 4-step budget so slow frames (<15 fps) or
+    // long pauses drop excess time instead of building an unbounded backlog
+    // that fast-forwards the cloth after a hitch.
+    c.sim_time_accum = std::min(c.sim_time_accum + dt * slow_factor, 4.0f * h);
 
-    // Hard cap so we don't run more than 4 sim steps per render
-    // call even after a long pause/stall — otherwise the cloth
-    // would catch up explosively.
     const int steps_to_run = static_cast<int>(std::clamp(
         std::floor(c.sim_time_accum / h), 0.0f, 4.0f));
     c.sim_time_accum -= static_cast<float>(steps_to_run) * h;

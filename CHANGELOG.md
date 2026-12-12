@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Accumulate camera-path playback and main-loop simulation clocks in double precision so high-FPS benchmark tours do not end early from float32 rounding drift.
+- Clamp the cloth simulation time accumulator to its 4-step per-frame cap so slow frames or pauses do not leave an unbounded catch-up backlog.
+- Skip hidden and inactive surfaces during static CPU tessellation preparation so unrendered surfaces are not subdivided, cached, or counted in triangle stats.
+- Guard `lspci` lookup in `scripts/run.sh` against non-PCI DRM devices (such as virtio or platform GPUs) so discovery does not abort under `set -euo pipefail`.
+- Narrow `FilamentBackend`'s per-frame weather re-apply check to the outputs consumed by `apply_weather_state()` (`fog_density`), avoiding full post-processing/lighting pipeline rebuilds every frame while surface wetness eases.
+- Key point-light shadow-caster invalidation and ranking on `nominal_intensity` (with active-lamp gating) instead of continuous night-ramp intensity, preventing per-frame shadow-atlas churn at dusk/dawn and keeping daytime zero-intensity lamps from occupying caster slots.
+- Update bundled `lib/lz4` from 1.9.1 to upstream 1.10.0 (fixes CVE-2021-3520).
+
 ## 1.2.1 — 2026-11-18
 
 - Skip directional contact-shadow work in desktop Vulkan helper invocations after derivative-dependent shading work completes. A matched full-scene Intel test measured **2.03% lower mean frame time** against its development baseline. High retains all 16 Sun rays and 32 depth steps. [Measurement details](docs/PERFORMANCE_OPTIMIZATIONS.md)

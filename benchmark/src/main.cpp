@@ -1267,7 +1267,7 @@ private:
 
     [[nodiscard]] float capture_tour_time() const {
         return std::min(capture_.tour_time.value_or(0.0f) +
-            (capture_.tour_motion ? render_time_ : 0.0f), camera_path_.duration);
+            (capture_.tour_motion ? static_cast<float>(render_time_) : 0.0f), camera_path_.duration);
     }
 
     [[nodiscard]] GpuRaw active_gpu_raw() const {
@@ -1768,10 +1768,11 @@ private:
             float dt = stats_.begin_frame();
             if (capture_.output && !capture_.realtime) {
                 dt = advance_capture ? 1.0f / capture_.fps : 0.0f;
-                render_time_ = static_cast<float>(capture_presented_frames_ + 1) / capture_.fps;
-                backend_->set_capture_time(render_time_);
+                render_time_ = static_cast<double>(capture_presented_frames_ + 1) /
+                    static_cast<double>(capture_.fps);
+                backend_->set_capture_time(static_cast<float>(render_time_));
             } else {
-                render_time_ += dt;
+                render_time_ += static_cast<double>(dt);
             }
 
             // Begin the overlay's ImGui frame before polling input so the
@@ -2051,8 +2052,8 @@ private:
             for (auto& fi : scene_.floating_islands) {
                 float z_offset = 0.0f;
                 if (!freeze_floating) {
-                    float time = render_time_ * fi.speed;
-                    z_offset = fi.amplitude - std::cos(time) * fi.amplitude;
+                    const double time = render_time_ * static_cast<double>(fi.speed);
+                    z_offset = fi.amplitude - static_cast<float>(std::cos(time)) * fi.amplitude;
                 }
                 glm::mat4 anim = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, z_offset));
                 const glm::mat4 next_transform = anim * fi.base_transform;
@@ -2080,7 +2081,9 @@ private:
             for (auto& sa : scene_.stone_anims) {
                 float dummy_z = 0.0f;
                 if (!freeze_floating) {
-                    dummy_z = std::sin(render_time_ * sa.speed + sa.seed)
+                    dummy_z = static_cast<float>(
+                                  std::sin(render_time_ * static_cast<double>(sa.speed) +
+                                           static_cast<double>(sa.seed)))
                             * sa.amplitude * std::sin(sa.seed);
                 }
                 glm::mat4 m = sa.base_transform;
@@ -2169,8 +2172,9 @@ private:
                 // GPU and CPU paths, so the interpolated pose per
                 // wall-clock time is identical.
                 float frame_f = anim.smesh.num_frames > 0
-                    ? std::fmod(render_time_ * anim.anim_speed,
-                                static_cast<float>(anim.smesh.num_frames))
+                    ? static_cast<float>(std::fmod(
+                          render_time_ * static_cast<double>(anim.anim_speed),
+                          static_cast<double>(anim.smesh.num_frames)))
                     : 0.0f;
                 auto& gpu_mesh = scene_.gpu_meshes[anim.mesh_index];
 
@@ -2282,7 +2286,7 @@ private:
             // particle positions directly without any extra
             // transform.
             for (auto& cloth : scene_.cloths) {
-                bool stepped = step_cloth(cloth, dt, render_time_);
+                bool stepped = step_cloth(cloth, dt, static_cast<float>(render_time_));
                 // At 3000 FPS the simulator only ticks every ~50
                 // render frames; only re-upload the vertex buffer
                 // when something actually changed.
@@ -2898,7 +2902,7 @@ private:
             return fail("static displacement preparation", r.error());
 
         if (switching_scene) {
-            render_time_ = 0.0f;
+            render_time_ = 0.0;
             if (!working_config_.render_test_scene.empty()) {
                 if (config_.render_test_scene.empty())
                     ordinary_scene_collision_enabled_ = previous_collision_enabled;
@@ -3427,7 +3431,7 @@ private:
     uint64_t                       loading_frames_ = 0;
     std::vector<int>               moving_instance_indices_;
     bool                           mouse_look_ = false;
-    float                          render_time_ = 0.0f;
+    double                         render_time_ = 0.0;
     LightingParams                 lighting_;
     // Persistent weather state — the single source of truth for rain
     // intensity, the dry-down transition, and the overcast/wetness mapping.

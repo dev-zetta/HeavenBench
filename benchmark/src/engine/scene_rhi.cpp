@@ -1348,6 +1348,7 @@ Result<RhiScene> load_scene_rhi(const AppConfig& config, IRhiBackend& backend,
         // replaces a surface. Hidden/far-LOD or unresolved surfaces cannot
         // establish a flat neighbor. No texture upload is needed for this query.
         std::vector<SeamSurfaceKind> seam_kinds(mesh.surfaces.size(), SeamSurfaceKind::Inactive);
+        std::vector<char> surface_drawn(mesh.surfaces.size(), 0);
         std::vector<double> seam_offset_bounds(mesh.surfaces.size(), 0);
         std::vector<std::string> seam_height_paths(mesh.surfaces.size());
         std::vector<std::array<float, 4>> seam_height_transforms(mesh.surfaces.size());
@@ -1367,6 +1368,7 @@ Result<RhiScene> load_scene_rhi(const AppConfig& config, IRhiBackend& backend,
                 scene.gpu_meshes[mi].surfaces[gi].name != source.name ||
                 scene.gpu_meshes[mi].surfaces[gi].index_count == 0 ||
                 !materials.is_surface_active(mesh.path, source.name)) continue;
+            surface_drawn[si] = 1;
             const auto* definition = materials.get_material_for_surface(mesh.path, source.name);
             if (!definition) continue;
             const auto policy = resolve_surface_displacement_policy(config, paths,
@@ -1397,6 +1399,7 @@ Result<RhiScene> load_scene_rhi(const AppConfig& config, IRhiBackend& backend,
         }
 
         for (std::size_t si = 0; si < mesh.surfaces.size(); ++si) {
+            if (!surface_drawn[si]) continue;
             auto& surf = mesh.surfaces[si];
             const uint64_t source_vertex_count = surf.vertices.size();
             const uint64_t source_index_count = surf.indices.size();

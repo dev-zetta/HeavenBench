@@ -437,12 +437,12 @@ private:
     // ── Weather-dependent Filament state  ───────
     // The weather-dependent post-process / lighting / distance-fog setup is
     // applied once on the first frame (seeding prev_weather_) and then re-applied
-    // by render_frame only when the per-frame WeatherState differs from
-    // prev_weather_ (by its derived-output signature). weather_initialized_ is
-    // set true once the first-frame baseline has seeded prev_weather_, so the
-    // change check is independent of any other one-time init flag. On a
-    // re-application failure prev_weather_ is NOT advanced, so the last good
-    // state stays live.
+    // by render_frame only when the outputs consumed by apply_weather_state()
+    // (currently fog_density -> fog_override) differ from prev_weather_.
+    // weather_initialized_ is set true once the first-frame baseline has seeded
+    // prev_weather_, so the change check is independent of any other one-time
+    // init flag. On a re-application failure prev_weather_ is NOT advanced, so
+    // the last good state stays live.
     WeatherState prev_weather_;
     bool         weather_initialized_ = false;
 
