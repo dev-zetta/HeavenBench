@@ -18,6 +18,7 @@
 #include "rhi/materials_data.h"
 #include "engine/grass_cpu.h"
 #include "engine/grass_spatial_partition.h"
+#include "engine/grass_vertex_compaction.h"
 #include "engine/feature_assets.h"
 #include "engine/path_resolver.h"
 #include "render_tuning.h"
@@ -154,16 +155,16 @@ void GrassFeature::generate(RenderContext& ctx, const FrameContext& frame) {
     const auto add_patch = [&](const std::vector<GrassRoot>& roots,
                                std::size_t instance_index) {
         if (roots.empty()) return;
-        const std::size_t vertex_count =
+        const std::size_t index_count =
             roots.size() * static_cast<std::size_t>(GRASS_VERTS_PER_BLADE);
-        if (vertex_count > std::numeric_limits<std::uint32_t>::max()) {
+        if (index_count > std::numeric_limits<std::uint32_t>::max()) {
             throw std::length_error("grass patch exceeds Filament's vertex limit");
         }
         if (instance_index >= instances.size()) {
             throw std::logic_error("procedural grass references an absent scene instance");
         }
         const auto& instance = instances[instance_index];
-        const auto verts = generate_grass_blades(roots, 0.0f);
+        auto verts = generate_grass_blades(roots, 0.0f);
         auto partition = partition_grass_geometry(verts, GRASS_VERTS_PER_BLADE);
         if (!partition) {
             std::printf("  Grass: %s; keeping one uncropped draw\n",
@@ -174,6 +175,11 @@ void GrassFeature::generate(RenderContext& ctx, const FrameContext& frame) {
             partition->ranges.push_back({0, static_cast<std::uint32_t>(verts.size()),
                                          grass_geometry_bounds(verts)});
         }
+        if (const auto compacted = compact_grass_vertices(
+                verts, partition->indices, GrassVertexTopology::Blade); !compacted) {
+            std::printf("  Grass: %s\n", compacted.error().message.c_str());
+        }
+        const std::size_t vertex_count = verts.size();
         GrassGeometry geometry;
         geometry.vb = filament::VertexBuffer::Builder()
             .vertexCount(static_cast<std::uint32_t>(vertex_count))
@@ -197,7 +203,7 @@ void GrassFeature::generate(RenderContext& ctx, const FrameContext& frame) {
             .build(*engine_);
         if (!geometry.vb) throw std::runtime_error("Grass vertex buffer could not be built");
         geometry.ib = filament::IndexBuffer::Builder()
-            .indexCount(static_cast<std::uint32_t>(vertex_count))
+            .indexCount(static_cast<std::uint32_t>(index_count))
             .bufferType(filament::IndexBuffer::IndexType::UINT)
             .build(*engine_);
         if (!geometry.ib) {
@@ -206,13 +212,13 @@ void GrassFeature::generate(RenderContext& ctx, const FrameContext& frame) {
         }
         geometries_.push_back(geometry);
         auto indices =
-            std::make_unique<std::uint32_t[]>(vertex_count);
+            std::make_unique<std::uint32_t[]>(index_count);
         std::ranges::copy(partition->indices, indices.get());
         geometry.ib->setBuffer(
             *engine_,
             filament::IndexBuffer::BufferDescriptor(
                 indices.release(),
-                vertex_count * sizeof(std::uint32_t),
+                index_count * sizeof(std::uint32_t),
                 [](void* buffer, std::size_t, void*) {
                     delete[] static_cast<std::uint32_t*>(buffer);
                 }));
@@ -229,7 +235,7 @@ void GrassFeature::generate(RenderContext& ctx, const FrameContext& frame) {
         for (const auto& range : partition->ranges) {
             GrassPatch patch;
             patch.instance_index = instance_index;
-            patch.vertex_count = range.index_count;
+            patch.index_count = range.index_count;
             patch.index_offset = range.index_offset;
             patch.vb = geometry.vb;
             patch.ib = geometry.ib;
@@ -239,7 +245,7 @@ void GrassFeature::generate(RenderContext& ctx, const FrameContext& frame) {
             const auto built = filament::RenderableManager::Builder(1)
                 .geometry(
                     0, filament::RenderableManager::PrimitiveType::TRIANGLES,
-                    patch.vb, patch.ib, patch.index_offset, patch.vertex_count)
+                    patch.vb, patch.ib, patch.index_offset, patch.index_count)
             // Dense blades receive scene shadows, but casting every masked
             // ribbon into all sun cascades makes the meadow behave like an
             // opaque canopy and self-occlude to black.
@@ -260,7 +266,7 @@ void GrassFeature::generate(RenderContext& ctx, const FrameContext& frame) {
                 transform_manager.getInstance(patch.entity),
                 glm_to_filament(instance.transform));
             if (enabled_) ctx.scene->addEntity(patch.entity);
-            patch.bounds.log("grass", patch.instance_index, patch.vertex_count,
+            patch.bounds.log("grass", patch.instance_index, patch.index_count,
                              vertex_count, patch.index_offset);
             patches_.push_back(patch);
         }
@@ -339,7 +345,7 @@ void GrassFeature::update(RenderContext& ctx, const FrameContext& frame) {
             const size_t proxy_index = depth_proxy_.size();
             depth_proxy_.add_patch(ctx.engine, frame.depth_proxy_scene,
                                    patch.vb, patch.ib, patch.index_offset,
-                                   patch.vertex_count, xf, patch.bounds);
+                                   patch.index_count, xf, patch.bounds);
             if (depth_proxy_.size() > proxy_index) {
                 depth_proxy_.set_visible(proxy_index, enabled_ && patch.lod_visible);
             }
@@ -406,7 +412,7 @@ void GrassFeature::append_temporal_patches(std::vector<TemporalGrassPatch>& outp
     const auto wind = mi_->getParameter<filament::math::float4>("grassWindTuning");
     for (const auto& patch : patches_) {
         output.push_back({patch.entity, patch.vb, patch.ib, diffuse_texture_, patch.instance_index,
-            patch.index_offset, patch.vertex_count, patch.bounds.box(),
+            patch.index_offset, patch.index_count, patch.bounds.box(),
             {uv.x, uv.y, uv.z, uv.w}, {wind.x, wind.y, wind.z, wind.w},
             patch.bounds.local.has_value(), enabled_ && patch.lod_visible});
     }

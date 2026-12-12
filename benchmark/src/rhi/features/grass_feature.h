@@ -49,20 +49,20 @@ protected:
 
 private:
     // Buffers outlive every range renderable and depth borrower. Each existing
-    // island allocation retains its immutable generated vertex stream.
+    // island allocation retains its immutable compacted vertex stream.
     struct GrassGeometry {
         filament::VertexBuffer* vb = nullptr;
         filament::IndexBuffer* ib = nullptr;
     };
 
     // One bounded spatial range per floating-island instance. All attributes
-    // remain in their original mesh-local vertex stream.
+    // retain their original values in the mesh-local indexed vertex stream.
     struct GrassPatch {
         std::size_t             instance_index = 0;
         filament::VertexBuffer* vb = nullptr;
         filament::IndexBuffer*  ib = nullptr;
         utils::Entity           entity;
-        std::uint32_t           vertex_count = 0;
+        std::uint32_t           index_count = 0;
         std::uint32_t           index_offset = 0;
         bool                    lod_visible = true;
         GrassPatchBounds        bounds;

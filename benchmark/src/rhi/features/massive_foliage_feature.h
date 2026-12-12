@@ -86,9 +86,12 @@ public:
         size_t geometry_buffers = 0;
         size_t geometry_ranges = 0;
         size_t largest_range_vertices = 0;
+        size_t largest_range_indices = 0;
         size_t patches = 0;
         size_t uploaded_vertices = 0;
         size_t instanced_vertices = 0;
+        size_t uploaded_indices = 0;
+        size_t instanced_indices = 0;
         bool shared_bindings_valid = true;
     };
     [[nodiscard]] GeometryStats geometry_stats() const;
@@ -107,6 +110,8 @@ private:
         filament::VertexBuffer* vb = nullptr;
         filament::IndexBuffer* ib = nullptr;
         int vertex_count = 0;
+        std::uint32_t indices_per_root = 0;
+        std::uint32_t vertices_per_root = 0;
         std::vector<GrassDrawRange> ranges;
     };
 
@@ -119,6 +124,7 @@ private:
         filament::IndexBuffer*  ib = nullptr;
         utils::Entity           entity;
         int                     vertex_count = 0;
+        std::uint32_t           index_count = 0;
         std::uint32_t           index_offset = 0;
         bool                    lod_visible = true;
         GrassPatchBounds        bounds;

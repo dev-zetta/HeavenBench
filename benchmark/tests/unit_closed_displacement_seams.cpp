@@ -331,6 +331,8 @@ bool unit_closed_displacement_seams() {
     };
     const auto original = dds_bytes({127, 127, 127});
     const auto variant = dds_bytes({255, 191, 127});
+    auto wrapped_corner = original;
+    wrapped_corner[128 + 4 * 15] = 255; // Red in the last texel of the 4×4 base mip.
     // BC4, a partial 8->4->2 chain, alternating source texels and a neutral
     // final mip. The negative-UV point crosses a texel-center phase boundary;
     // the indexed triangle's large UV edges force meshLOD>1 into the last mip.
@@ -379,6 +381,7 @@ bool unit_closed_displacement_seams() {
         writer->add_bytes("Data_Root/heaven/heaven.world", std::as_bytes(std::span(world)), heaven::ZipCompression::Store) &&
         writer->add_bytes("Data_Root/heaven/h.dds", std::as_bytes(std::span(original)), heaven::ZipCompression::Store) &&
         writer->add_bytes("Data_Root/texture_sets/4k/h.dds", std::as_bytes(std::span(variant)), heaven::ZipCompression::Store) &&
+        writer->add_bytes("Data_Root/heaven/wrapped_corner.dds", std::as_bytes(std::span(wrapped_corner)), heaven::ZipCompression::Store) &&
         writer->add_bytes("Data_Root/heaven/bc4.dds", std::as_bytes(std::span(bc4)), heaven::ZipCompression::Store) &&
         writer->add_bytes("Data_Root/heaven/bc5.dds", std::as_bytes(std::span(bc5)), heaven::ZipCompression::Store) &&
         writer->add_bytes("Data_Root/heaven/bc1.dds", std::as_bytes(std::span(unsupported_bc1)), heaven::ZipCompression::Store);
@@ -403,6 +406,18 @@ bool unit_closed_displacement_seams() {
               neutral.maximum_height_delta[0] < 0.002 && high.maximum_height_delta[0] > 0.24 &&
               high.maximum_height_delta[0] < 0.26 && ultra.maximum_height_delta[0] > 0.49,
               "filtered envelope lost neutral relief or selected variant/start-mip identity");
+        auto wrapped_surface = height_surface;
+        wrapped_surface.vertices[1].u = -1e-20f;
+        wrapped_surface.vertices[2].v = -1e-20f;
+        // Zero wraps the previous texel. The tiny negative coordinates round
+        // to wrapped UV 1, so the next texel wraps on each axis in turn.
+        const auto corner = sampler.bounds(wrapped_surface, "Data_Root/heaven/wrapped_corner.dds",
+            transform, heaven::TextureQuality::Original);
+        check(corner.universal_vertices == 0 && corner.maximum_height_delta[0] > 0.15 &&
+              corner.maximum_height_delta[0] < 0.17 &&
+              corner.maximum_height_delta[0] == corner.maximum_height_delta[1] &&
+              corner.maximum_height_delta[0] == corner.maximum_height_delta[2],
+              "periodic height envelope lost the nonuniform wrapped corner");
         auto bc_surface = height_surface;
         bc_surface.vertices[1].u = 1; bc_surface.vertices[2].v = 1;
         auto periodic = vertex(0, 0); periodic.u = periodic.v = -0.125f;

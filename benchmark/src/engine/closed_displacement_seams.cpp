@@ -453,32 +453,45 @@ ClosedSeamHeightBounds ClosedSeamHeightSampler::bounds(const Surface& surface,
     }
     result.candidate_chains = candidates.size();
     const auto footprints = mesh_displacement::calculate_footprints<Vertex>(surface.vertices, surface.indices);
-    const auto interval = [](const Chain::Mip& mip, double u, double v, double du, double dv) {
-        const double x = (u - std::floor(u)) * mip.width - 0.5;
-        const double y = (v - std::floor(v)) * mip.height - 0.5;
+    const auto interval = [](const Chain::Mip& mip, double wrapped_u, double wrapped_v, double du, double dv) {
+        const double x = wrapped_u * mip.width - 0.5;
+        const double y = wrapped_v * mip.height - 0.5;
         const double ex = du * mip.width + 1.0 / 16.0, ey = dv * mip.height + 1.0 / 16.0;
         std::array<double, 4> xs{x - ex, x + ex, 0, 0}, ys{y - ey, y + ey, 0, 0};
         std::size_t nx = 2, ny = 2;
         for (auto k = static_cast<std::int64_t>(std::ceil(xs[0])); static_cast<double>(k) < xs[1]; ++k) xs[nx++] = static_cast<double>(k);
         for (auto k = static_cast<std::int64_t>(std::ceil(ys[0])); static_cast<double>(k) < ys[1]; ++k) ys[ny++] = static_cast<double>(k);
-        const auto texel = [&](std::int64_t ix, std::int64_t iy, bool upper) {
-            const auto w = static_cast<std::int64_t>(mip.width), h = static_cast<std::int64_t>(mip.height);
-            ix = (ix % w + w) % w; iy = (iy % h + h) % h;
-            return static_cast<double>((upper ? mip.upper : mip.red)[static_cast<std::size_t>(iy * w + ix)]) / 255.0;
-        };
+        const auto width = static_cast<std::int64_t>(mip.width);
+        const auto height = static_cast<std::int64_t>(mip.height);
+        // Wrapped UVs are in [0,1], and the base-mip phase guard keeps ex and
+        // ey below half a texel at every mip. Only -1 and the extent can cross
+        // the logical texture boundary, including in partial compressed blocks.
         std::array<double, 2> range{1, 0};
-        for (std::size_t i = 0; i < nx; ++i) for (std::size_t j = 0; j < ny; ++j) {
-            const auto ix = static_cast<std::int64_t>(std::floor(xs[i])), iy = static_cast<std::int64_t>(std::floor(ys[j]));
-            const double fx = xs[i] - static_cast<double>(ix), fy = ys[j] - static_cast<double>(iy);
-            for (const bool upper : {false, true}) {
-                const double a = std::lerp(texel(ix, iy, upper), texel(ix + 1, iy, upper), fx);
-                const double b = std::lerp(texel(ix, iy + 1, upper), texel(ix + 1, iy + 1, upper), fx);
-                const double sample = std::lerp(a, b, fy);
-                range[0] = std::min(range[0], sample); range[1] = std::max(range[1], sample);
+        for (std::size_t i = 0; i < nx; ++i) {
+            const auto ix = static_cast<std::int64_t>(std::floor(xs[i]));
+            const auto column = static_cast<std::size_t>(ix < 0 ? width - 1 : ix);
+            const auto next_column = static_cast<std::size_t>(ix + 1 == width ? 0 : ix + 1);
+            const double fx = xs[i] - static_cast<double>(ix);
+            for (std::size_t j = 0; j < ny; ++j) {
+                const auto iy = static_cast<std::int64_t>(std::floor(ys[j]));
+                const auto row = static_cast<std::size_t>((iy < 0 ? height - 1 : iy) * width);
+                const auto next_row = static_cast<std::size_t>((iy + 1 == height ? 0 : iy + 1) * width);
+                const double fy = ys[j] - static_cast<double>(iy);
+                for (const auto* channel : {&mip.red, &mip.upper}) {
+                    const double a = std::lerp(static_cast<double>((*channel)[row + column]) / 255.0,
+                        static_cast<double>((*channel)[row + next_column]) / 255.0, fx);
+                    const double b = std::lerp(static_cast<double>((*channel)[next_row + column]) / 255.0,
+                        static_cast<double>((*channel)[next_row + next_column]) / 255.0, fx);
+                    const double sample = std::lerp(a, b, fy);
+                    range[0] = std::min(range[0], sample); range[1] = std::max(range[1], sample);
+                }
             }
         }
         return range;
     };
+    // hi - lo is less than two LOD levels. Their integer floors and the next
+    // mip for trilinear filtering therefore span at most four mip intervals.
+    std::array<std::array<double, 2>, 4> mip_ranges{};
     for (std::size_t i = 0; i < surface.vertices.size(); ++i) {
         const auto& vertex = surface.vertices[i];
         const double u = static_cast<double>(vertex.u) * transform[0] + transform[2];
@@ -489,6 +502,7 @@ ClosedSeamHeightBounds ClosedSeamHeightSampler::bounds(const Surface& surface,
             (std::abs(static_cast<double>(vertex.v) * transform[1]) + std::abs(transform[3]) + 1);
         double bound = 0; bool valid = std::isfinite(u) && std::isfinite(v);
         if (!valid) { ++result.universal_vertices; continue; }
+        const double wrapped_u = u - std::floor(u), wrapped_v = v - std::floor(v);
         for (const auto& candidate : candidates) {
             if (candidate->mips.empty()) { valid = false; break; }
             const auto& base = candidate->mips.front();
@@ -497,14 +511,19 @@ ClosedSeamHeightBounds ClosedSeamHeightSampler::bounds(const Surface& surface,
                 static_cast<double>(footprints[i][1]) * std::abs(transform[1]) * base.height, 1.0});
             const double mesh_lod = std::log2(footprint);
             if (!std::isfinite(mesh_lod)) { valid = false; break; }
-            const double last = static_cast<double>(candidate->mips.size() - 1);
+            const auto last_mip = candidate->mips.size() - 1;
+            const double last = static_cast<double>(last_mip);
             const double lo = std::clamp(mesh_lod - 1.0 / 16.0 - 1e-5, 0.0, last);
             const double hi = std::clamp(std::max(mesh_lod, 1.0) + 1.0 / 16.0 + 1e-5, 0.0, last);
+            const auto first_mip = static_cast<std::size_t>(lo);
+            const auto last_sampled_mip = std::min(static_cast<std::size_t>(hi) + 1, last_mip);
+            for (std::size_t mip = first_mip; mip <= last_sampled_mip; ++mip)
+                mip_ranges[mip - first_mip] = interval(candidate->mips[mip], wrapped_u, wrapped_v, du, dv);
             const auto sample_lod = [&](double lod) {
                 const auto a = static_cast<std::size_t>(std::floor(lod));
-                const auto b = std::min(a + 1, candidate->mips.size() - 1);
-                const auto ar = interval(candidate->mips[a], u, v, du, dv);
-                const auto br = interval(candidate->mips[b], u, v, du, dv);
+                const auto b = std::min(a + 1, last_mip);
+                const auto& ar = mip_ranges[a - first_mip];
+                const auto& br = mip_ranges[b - first_mip];
                 const double f = lod - static_cast<double>(a);
                 const double low = std::lerp(ar[0], br[0], f), high = std::lerp(ar[1], br[1], f);
                 bound = std::max({bound, std::abs(low - 127.0 / 255.0), std::abs(high - 127.0 / 255.0)});

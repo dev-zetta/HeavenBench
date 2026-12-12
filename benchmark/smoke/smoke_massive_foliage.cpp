@@ -372,19 +372,23 @@ bool verify_shared_foliage_geometry(RenderContext& context) {
     feature.init(rctx, config);
     feature.update(rctx, frame);
 
-    // 20000 roots become 420000 vertices, plus forty crossed flower cards
-    // (480 vertices). The largest source splits at 8192 complete blades.
+    // 20000 roots retain 420000 indices while reusing 180000 vertices, plus
+    // forty crossed flower cards (480 indices / 320 vertices).
     // Seven source ranges across two placements borrow six buffer pairs;
-    // every placement retains all 420480 vertices despite the new draw split.
-    constexpr size_t uploaded_vertices = 420480;
+    // Every placement retains all 140160 triangles and original draw ranges.
+    constexpr size_t uploaded_vertices = 180320;
+    constexpr size_t uploaded_indices = 420480;
     constexpr size_t range_patches = 14;
     const auto allocations_match = [&](size_t visible_patches) {
         const auto stats = feature.geometry_stats();
         return stats.geometry_buffers == 6 && stats.geometry_ranges == 7 &&
-               stats.largest_range_vertices == size_t{8192} * GRASS_VERTS_PER_BLADE &&
+               stats.largest_range_vertices == size_t{8192} * 9 &&
+               stats.largest_range_indices == size_t{8192} * GRASS_VERTS_PER_BLADE &&
                stats.patches == range_patches &&
                stats.uploaded_vertices == uploaded_vertices &&
                stats.instanced_vertices == uploaded_vertices * 2 &&
+               stats.uploaded_indices == uploaded_indices &&
+               stats.instanced_indices == uploaded_indices * 2 &&
                stats.shared_bindings_valid && feature.generation_count() == 1 &&
                engine.getVertexBufferCount() == vertex_buffers_before + 6 &&
                engine.getIndexBufferCount() == index_buffers_before + 6 &&
@@ -470,6 +474,8 @@ bool verify_shared_foliage_geometry(RenderContext& context) {
         rctx.scene->getEntityCount() != entities_before ||
         depth_scene->getEntityCount() != 0 || destroyed.geometry_buffers != 0 ||
         destroyed.geometry_ranges != 0 || destroyed.largest_range_vertices != 0 ||
+        destroyed.largest_range_indices != 0 || destroyed.uploaded_indices != 0 ||
+        destroyed.instanced_indices != 0 ||
         destroyed.patches != 0 || destroyed.uploaded_vertices != 0 ||
         destroyed.instanced_vertices != 0 || !destroyed.shared_bindings_valid) {
         std::printf("%s FAIL: foliage teardown did not release shared geometry exactly once\n", kTag);
@@ -591,7 +597,7 @@ bool verify_native_grass_range_culling(RenderContext context, const char* label)
             const auto all = measure(scene, false, 75);
             const auto half = measure(scene, true, 75);
             const auto away = measure(scene, true, 300);
-            std::printf("%s %s %s owner_vertices=%zu all_ranges=%d / commands=%llu "
+            std::printf("%s %s %s owner_indices=%zu all_ranges=%d / commands=%llu "
                         "visible_ranges=%d / draw_indices=%zu / commands=%llu "
                         "away_ranges=%d / commands=%llu\n", kTag, label,
                         scene == isolated.scene ? "color" : "depth",

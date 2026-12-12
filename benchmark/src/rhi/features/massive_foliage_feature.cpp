@@ -17,6 +17,7 @@
 #include "rhi/material_tuning_bindings.h"
 #include "rhi/materials_data.h"
 #include "engine/grass_cpu.h"
+#include "engine/grass_vertex_compaction.h"
 #include "engine/feature_assets.h"
 #include "engine/path_resolver.h"
 #include "render_tuning.h"
@@ -151,7 +152,9 @@ bool MassiveFoliageFeature::make_patch(RenderContext& ctx, const FrameContext& f
         gp.category = category;
         gp.vb = geometry.vb;
         gp.ib = geometry.ib;
-        gp.vertex_count = static_cast<int>(range.index_count);
+        gp.index_count = range.index_count;
+        gp.vertex_count = static_cast<int>(range.index_count / geometry.indices_per_root *
+                                           geometry.vertices_per_root);
         gp.index_offset = range.index_offset;
         gp.bounds.geometry = range.geometry;
         gp.bounds.update(transform);
@@ -182,7 +185,7 @@ bool MassiveFoliageFeature::make_patch(RenderContext& ctx, const FrameContext& f
         tcm.setTransform(tcm.getInstance(gp.entity), glm_to_filament(transform));
         if (enabled_) ctx.scene->addEntity(gp.entity);
         gp.bounds.log(category == Category::Flower ? "flower" : "massive-grass",
-                      static_cast<size_t>(instance_index), static_cast<size_t>(gp.vertex_count),
+                      static_cast<size_t>(instance_index), gp.index_count,
                       static_cast<size_t>(geometry.vertex_count), gp.index_offset);
         patches_.push_back(gp);
     }
@@ -202,7 +205,6 @@ std::optional<size_t> MassiveFoliageFeature::upload_geometry(
         ? generate_flower_cards(roots)
         : generate_grass_blades(roots, 0.0f);
     FoliageGeometry geometry;
-    geometry.vertex_count = static_cast<int>(verts.size());
     auto partition = partition_grass_geometry(verts, vertices_per_root);
     if (!partition) {
         std::printf("  MassiveFoliage: %s; keeping one uncropped draw\n",
@@ -214,6 +216,15 @@ std::optional<size_t> MassiveFoliageFeature::upload_geometry(
         partition->ranges.push_back({0, static_cast<std::uint32_t>(verts.size()),
                                      grass_geometry_bounds(verts)});
     }
+    const auto topology = category == Category::Flower
+        ? GrassVertexTopology::CrossedCards : GrassVertexTopology::Blade;
+    if (const auto compacted = compact_grass_vertices(verts, partition->indices, topology); !compacted) {
+        std::printf("  MassiveFoliage: %s\n", compacted.error().message.c_str());
+    }
+    const std::size_t index_count = partition->indices.size();
+    geometry.vertex_count = static_cast<int>(verts.size());
+    geometry.indices_per_root = static_cast<std::uint32_t>(vertices_per_root);
+    geometry.vertices_per_root = static_cast<std::uint32_t>(verts.size() / roots.size());
     geometry.ranges = std::move(partition->ranges);
     geometry.vb = filament::VertexBuffer::Builder().vertexCount(geometry.vertex_count).bufferCount(2)
         .attribute(filament::VertexAttribute::POSITION, 0, filament::VertexBuffer::AttributeType::FLOAT3, offsetof(GrassVertex, px), sizeof(GrassVertex))
@@ -222,7 +233,7 @@ std::optional<size_t> MassiveFoliageFeature::upload_geometry(
         .attribute(filament::VertexAttribute::TANGENTS, 1, filament::VertexBuffer::AttributeType::SHORT4, 0, 0)
         .normalized(filament::VertexAttribute::TANGENTS).build(*engine_);
     if (!geometry.vb) return std::nullopt;
-    geometry.ib = filament::IndexBuffer::Builder().indexCount(geometry.vertex_count)
+    geometry.ib = filament::IndexBuffer::Builder().indexCount(static_cast<std::uint32_t>(index_count))
         .bufferType(filament::IndexBuffer::IndexType::UINT).build(*engine_);
     if (!geometry.ib) {
         engine_->destroy(geometry.vb);
@@ -233,10 +244,10 @@ std::optional<size_t> MassiveFoliageFeature::upload_geometry(
     const size_t index = geometries_.size();
     geometries_.push_back(std::move(geometry));
     {
-        auto indices = std::make_unique<uint32_t[]>(verts.size());
+        auto indices = std::make_unique<uint32_t[]>(index_count);
         std::ranges::copy(partition->indices, indices.get());
         geometries_[index].ib->setBuffer(*engine_, filament::IndexBuffer::BufferDescriptor(
-            indices.release(), verts.size() * sizeof(uint32_t),
+            indices.release(), index_count * sizeof(uint32_t),
             [](void* b, size_t, void*) { delete[] static_cast<uint32_t*>(b); }));
     }
     size_t size = verts.size() * sizeof(GrassVertex);
@@ -429,17 +440,19 @@ void MassiveFoliageFeature::generate(RenderContext& ctx, const FrameContext& fra
 
     in_scene_ = enabled_;
     const auto stats = geometry_stats();
-    constexpr size_t bytes_per_vertex = sizeof(GrassVertex) +
-        sizeof(filament::math::short4) + sizeof(uint32_t);
-    const size_t saved_vertices = stats.instanced_vertices > stats.uploaded_vertices
-        ? stats.instanced_vertices - stats.uploaded_vertices : 0;
+    constexpr size_t vertex_bytes = sizeof(GrassVertex) + sizeof(filament::math::short4);
+    const size_t uploaded_bytes = stats.uploaded_vertices * vertex_bytes +
+                                  stats.uploaded_indices * sizeof(uint32_t);
+    const size_t unshared_bytes = stats.instanced_vertices * vertex_bytes +
+                                  stats.instanced_indices * sizeof(uint32_t);
+    const size_t saved_bytes = unshared_bytes > uploaded_bytes ? unshared_bytes - uploaded_bytes : 0;
     std::printf("  MassiveFoliage buffers: %zu source/category owners, %zu source ranges, %zu patches, "
                 "%zu uploaded vertices / %zu instantiated vertices, "
                 "%zu bytes uploaded (%zu bytes saved by sharing)\n",
                 stats.geometry_buffers, stats.geometry_ranges, stats.patches,
-                stats.uploaded_vertices, stats.instanced_vertices,
-                stats.uploaded_vertices * bytes_per_vertex,
-                saved_vertices * bytes_per_vertex);
+                stats.uploaded_vertices, stats.instanced_vertices, uploaded_bytes, saved_bytes);
+    std::printf("  MassiveFoliage indices: %zu uploaded / %zu instantiated\n",
+                stats.uploaded_indices, stats.instanced_indices);
 }
 
 MassiveFoliageFeature::GeometryStats MassiveFoliageFeature::geometry_stats() const {
@@ -449,18 +462,24 @@ MassiveFoliageFeature::GeometryStats MassiveFoliageFeature::geometry_stats() con
     for (const auto& geometry : geometries_) {
         stats.uploaded_vertices += static_cast<size_t>(geometry.vertex_count);
         stats.geometry_ranges += geometry.ranges.size();
-        for (const auto& range : geometry.ranges)
+        for (const auto& range : geometry.ranges) {
+            stats.uploaded_indices += range.index_count;
             stats.largest_range_vertices = std::max(
-                stats.largest_range_vertices, static_cast<size_t>(range.index_count));
+                stats.largest_range_vertices, static_cast<size_t>(range.index_count /
+                    geometry.indices_per_root * geometry.vertices_per_root));
+            stats.largest_range_indices = std::max(
+                stats.largest_range_indices, static_cast<size_t>(range.index_count));
+        }
     }
     for (const auto& patch : patches_) {
         stats.instanced_vertices += static_cast<size_t>(patch.vertex_count);
+        stats.instanced_indices += patch.index_count;
         const auto owners = std::count_if(geometries_.begin(), geometries_.end(),
             [&](const FoliageGeometry& geometry) {
                 return geometry.vb == patch.vb && geometry.ib == patch.ib &&
                     std::ranges::any_of(geometry.ranges, [&](const GrassDrawRange& range) {
                         return range.index_offset == patch.index_offset &&
-                               std::cmp_equal(range.index_count, patch.vertex_count);
+                               range.index_count == patch.index_count;
                     });
             });
         stats.shared_bindings_valid &= owners == 1;
@@ -504,7 +523,7 @@ void MassiveFoliageFeature::update(RenderContext& ctx, const FrameContext& frame
             const size_t proxy_index = depth_proxy_.size();
             depth_proxy_.add_patch(ctx.engine, frame.depth_proxy_scene,
                                    patch.vb, patch.ib, patch.index_offset,
-                                   static_cast<std::uint32_t>(patch.vertex_count), xf, patch.bounds);
+                                   patch.index_count, xf, patch.bounds);
             if (depth_proxy_.size() > proxy_index) {
                 depth_proxy_.set_visible(proxy_index, enabled_ && patch.lod_visible);
             }
@@ -574,7 +593,7 @@ void MassiveFoliageFeature::append_temporal_patches(std::vector<TemporalGrassPat
             ? grass_diffuse_texture_ : flower_diffuse_texture_;
         output.push_back({patch.entity, patch.vb, patch.ib, diffuse,
             static_cast<size_t>(patch.instance_index), patch.index_offset,
-            static_cast<uint32_t>(patch.vertex_count), patch.bounds.box(),
+            patch.index_count, patch.bounds.box(),
             {uv.x, uv.y, uv.z, uv.w}, {wind.x, wind.y, wind.z, wind.w},
             patch.bounds.local.has_value(), enabled_ && patch.lod_visible});
     }
