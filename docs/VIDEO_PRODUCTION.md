@@ -55,3 +55,13 @@ The final delivery receipt is `qa/delivery/final.json` (SHA-256 `a0f3dbdfb35d817
 | `deliverables/HeavenBench-1.1.1-1080p-review.mp4` | 34,200 | `1a0fac501c540c9ab8a343e5d2af75afad84fe939f92e1cfea9b44c009461355` |
 | `update/exports/heavenbench-1.1.1-update-4k60.mp4` | 15,847 | `19879b0d9c3bd4ef0cf4b696fef03b476dbf486340a9fe1da231cc8dd839b46b` |
 | `update/exports/heavenbench-1.1.1-update-1080p60.mp4` | 15,847 | `4a64b6f6f48177ddf0da52b6f525547d2d60a81f998ad83df9be750806cf6a93` |
+
+## Video production skills and 54-second showcase pilot
+
+The project's video workflow covers both scenic showcases and narrated or data-driven tutorials using four pinned video skills (`lower-thirds`, `sound-effects`, `motion-broll`, and `chart-animation`):
+
+- **Source-audio preservation (`sound-effects`)**: Local adaptations in `scripts/sound_pass.py` and `scripts/source_audio.py` preserve the first source-audio stream and apply sidechain compression to duck only the music bed (leaving sound effects unducked), using separate FFmpeg passes with `apad` and bounded duration so music tails are not cut off. Use `--discard-source-audio` only when explicitly replacing original narration or game audio.
+- **Project-local environments (`motion-broll`)**: Install Python dependencies into a project-local virtual environment (`motion/.venv`) rather than using system `pip --break-system-packages`.
+- **Verification and accounting discipline**: Keep strict black-frame and silence-gap checks (archive and revise failing stems rather than relaxing the verifier), distinguish direct skill use from incidental asset reuse (such as copying fonts) and unused skills, and keep technical delivery QA separate from creative or subjective listening approval.
+
+A November 9–10, 2026 pilot in `build/video-showcase/20261109-skills-pilot/` produced a 54-second 1080p60 showcase by reusing compatible verified 1.1.1 native masters from `build/video-showcase/20261105-v1.1.1/masters/`. Direct skill use was `lower-thirds` (transparent titles, callouts, and cards) and `sound-effects` (music bed and three CC0 whooshes); Geist fonts were reused incidentally from `motion-broll`, and `chart-animation` was unused. The initial mix had a 1.578-second quiet lead-in and was archived; the revised stem starts at source 2.0 seconds with a 0.35-second fade and measures approximately −16.0 LUFS / −4.5 dBTP. The final deliverable `deliverables/HeavenBench-54s-showcase-1080p60.mp4` (3,240 frames, 54.000 s, H.264 `yuv420p` limited Rec.709, stereo 48 kHz AAC, SHA-256 `83ac0e5d2dda946d6c55b7632a8adf8a3bdac20483849f00f2160950c2f22f7f`) passed technical delivery QA (`qa/delivery.json`); creative/listening approval remained pending and no publication was performed.

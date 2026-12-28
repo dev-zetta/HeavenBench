@@ -86,6 +86,16 @@ Open **Diagnostics → Microprofiler** or press **F6** to inspect nested tasks, 
 
 [Performance optimizations](PERFORMANCE_OPTIMIZATIONS.md) records measured costs, and [Instancing and culling](CULLING_AUDIT.md) records batching, animated bounds and native draw-submission checks. Performance comparisons require matching hardware, drivers, graphics API, resolution, scene and effective settings, with competing workloads controlled. Use the separate `--profile` throughput mode for timing without screenshot readback. The [Microprofiler](MICROPROFILER.md) explains trace clocks, incomplete coverage, offline analysis and profiler overhead; CPU and frame-relative GPU times must not be added together.
 
+### Workspace disk usage and selective build cleanup
+
+Ignored `build/` mixes reproducible generated outputs (per-run tessellation ZIPs, prepared-displacement archives, Mesa shader caches, and superseded build trees) with unique visual captures, profiling evidence, dated source snapshots, and video showcase masters/deliverables. Check available disk space (`df -h .`) before large native profiling or visual-audit runs, and never delete `build/` wholesale:
+
+- Inventory contents first and distinguish reproducible caches or obsolete builds from unique evidence.
+- Preserve active `build/renderer` and `build/tools` trees, source checkouts, and unique evidence/deliverables.
+- Check hard-link counts and `RECOVERY.md` (if present) before deleting packages or Git recovery bundles.
+- Adjust write permissions only on user-owned read-only cache directories when needed; skip files owned by other accounts and report any leftovers.
+- After cleanup, verify tracked state was untouched by comparing `git status --porcelain` (both the main repository and `lib/filament`), checking active executable hashes, and running `build/renderer/heaven_benchmark --help`.
+
 ## Supporting extraction tools
 
 The [asset builder](../tools/README.md) automatically builds the extractor and CPU-only packer to prepare benchmark data. For independent extraction or mesh inspection, the top-level project requires CMake 3.25+, Ninja, a C++23 compiler, Python 3 for regression tests and zlib development headers:
