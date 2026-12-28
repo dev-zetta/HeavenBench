@@ -31,6 +31,7 @@
 #include <span>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 namespace filament {
@@ -69,6 +70,20 @@ struct RenderablePrim {
 [[nodiscard]] std::vector<RenderablePrim> select_renderable_prims(
         MeshStore& meshes, const GpuMesh& gpu_mesh,
         const MaterialResolver& resolve_material);
+
+// Per-build memo of select_renderable_prims() keyed by mesh index. Material
+// resolution depends only on the mesh (path + surface names), so every
+// instance of a mesh shares one selection. References stay valid for the
+// cache's lifetime (node-based map).
+class RenderablePrimCache {
+public:
+    [[nodiscard]] const std::vector<RenderablePrim>& get(
+        int mesh_index, MeshStore& meshes, const GpuMesh& gpu_mesh,
+        const MaterialResolver& resolve_material);
+
+private:
+    std::unordered_map<int, std::vector<RenderablePrim>> prims_;
+};
 
 class SceneBuilder {
 public:
@@ -140,6 +155,10 @@ private:
     // the per-instance loop. Also kept out-of-line per.
     void warn_instancing_unavailable(std::size_t max_automatic_instances);
 
+    // Build the instance -> entity / instanced-slot indices used by
+    // update_transforms() so per-frame work scales with the dirty set.
+    void index_entities(std::size_t instance_count);
+
     struct SceneEntity {
         utils::Entity entity;
         int           instance_index;  // index into the instances span
@@ -183,6 +202,13 @@ private:
     // when getMaxAutomaticInstances() < 2 and the whole instancing path degrades
     // to the per-instance loop.
     bool instancing_unavailable_warned_ = false;
+
+    // update_transforms() indices (built by index_entities()).
+    std::vector<std::vector<std::size_t>> entities_by_instance_;
+    std::vector<std::size_t> prepared_entities_;
+    std::vector<std::vector<std::pair<uint32_t, uint32_t>>> chunk_slots_by_instance_;
+    std::vector<unsigned char> chunk_changed_;  // per-frame scratch
+    bool grid_origin_disabled_ = false;
 
     bool scene_built_ = false;
 };

@@ -134,7 +134,10 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     result = provider_record_views(validate_resource_upload(transactional_backend(transactional_pipeline(args.input.read_text()))))
-    args.output.write_text(result)
+    # Idempotent write: unchanged output keeps its timestamp, so the generated
+    # backend is not recompiled after every CMake reconfigure.
+    if not args.output.exists() or args.output.read_text() != result:
+        args.output.write_text(result)
 
 
 if __name__ == "__main__":

@@ -156,6 +156,13 @@ uint64_t TextureStore::load(
     // Check cache
     if (auto it = texture_cache_.find(cache_key); it != texture_cache_.end())
         return it->second;
+    // Failed loads are cached as handle 0 so a missing, invalid or unsupported
+    // texture is opened, decoded and counted as a fallback only once instead
+    // of on every request (cleared with the rest of the cache on reload).
+    const auto fail = [this, &cache_key]() -> uint64_t {
+        texture_cache_.emplace(cache_key, 0);
+        return uint64_t{0};
+    };
 
     // Load DDS file to CPU memory
     DDSTextureCPU dds = load_dds_cpu(selected_path, assets_, starting_mip);
@@ -177,7 +184,7 @@ uint64_t TextureStore::load(
     }
     if (!dds || dds.width == 0 || dds.height == 0) {
         ++stats_.fallbacks;
-        return 0;
+        return fail();
     }
     if (requested_fallback) ++stats_.fallbacks;
 
@@ -239,7 +246,7 @@ uint64_t TextureStore::load(
             is_compressed = false;
             break;
         default:
-            return 0;
+            return fail();
     }
 
     if (is_compressed &&
@@ -252,11 +259,11 @@ uint64_t TextureStore::load(
         if (dds.is_cubemap) {
             std::fprintf(stderr,
                 "Unsupported compressed DDS cubemap format: %s\n", selected_path.c_str());
-            return 0;
+            return fail();
         }
         if (dds.mip_data.size() != dds.mip_count) {
             std::fprintf(stderr, "Incomplete DDS mip chain: %s\n", selected_path.c_str());
-            return 0;
+            return fail();
         }
         const bool compressed_srgb = srgb &&
             dds.format != DDSFormatCPU::BC4 && dds.format != DDSFormatCPU::BC5;
@@ -268,7 +275,7 @@ uint64_t TextureStore::load(
             if (!decoded) {
                 std::fprintf(stderr, "Cannot decode DDS mip %u in %s: %s\n",
                     level, selected_path.c_str(), decoded.error().message.c_str());
-                return 0;
+                return fail();
             }
             auto storage = std::make_shared<AssetBuffer>(std::move(decoded->pixels));
             dds.mip_data[level] = DDSMipLevelCPU(storage, 0, storage->size());
@@ -309,7 +316,7 @@ uint64_t TextureStore::load(
             .build(engine_);
     }
 
-    if (!tex) return 0;
+    if (!tex) return fail();
 
     // Upload mip levels
     for (uint8_t level = 0; level < levels; level++) {
@@ -389,13 +396,19 @@ uint64_t TextureStore::load_bloom_dirt_gain(const std::string& path) {
         const std::string key = path + "#bloom-dirt-linear-gain-v1-original";
         if (const auto cached = texture_cache_.find(key); cached != texture_cache_.end())
             return cached->second;
+        // Cache deterministic failures as handle 0 (see load()); allocation
+        // failures below stay uncached because they may be transient.
+        const auto fail = [this, &key]() -> uint64_t {
+            ++stats_.fallbacks;
+            texture_cache_.emplace(key, 0);
+            return 0;
+        };
         const auto dds = load_dds_cpu(path, assets_);
         if (!dds || dds.is_cubemap || dds.mip_data.size() != dds.mip_count ||
             dds.format == DDSFormatCPU::BC4 || dds.format == DDSFormatCPU::BC5 ||
             !filament::Texture::isTextureFormatSupported(
                 engine_, filament::Texture::InternalFormat::RGBA16F)) {
-            ++stats_.fallbacks;
-            return 0;
+            return fail();
         }
         const auto destroy = [this](filament::Texture* texture) { engine_.destroy(texture); };
         std::unique_ptr<filament::Texture, decltype(destroy)> texture(
@@ -404,8 +417,7 @@ uint64_t TextureStore::load_bloom_dirt_gain(const std::string& path) {
                 .sampler(filament::Texture::Sampler::SAMPLER_2D)
                 .format(filament::Texture::InternalFormat::RGBA16F).build(engine_), destroy);
         if (!texture) {
-            ++stats_.fallbacks;
-            return 0;
+            return fail();
         }
         uint64_t uploaded_bytes = 0;
         for (uint32_t level = 0; level < dds.mip_count; ++level) {
@@ -418,20 +430,17 @@ uint64_t TextureStore::load_bloom_dirt_gain(const std::string& path) {
             if (dds.format != DDSFormatCPU::RGB8 && dds.format != DDSFormatCPU::RGBA8) {
                 auto pixels = decode_dds_blocks_rgba(source, width, height, dds.format);
                 if (!pixels) {
-                    ++stats_.fallbacks;
-                    return 0;
+                    return fail();
                 }
                 decoded = std::move(pixels->pixels);
                 rgba = decoded;
             }
             if (rgba.size() != uint64_t{width} * height * channels) {
-                ++stats_.fallbacks;
-                return 0;
+                return fail();
             }
             auto gain = make_bloom_dirt_gain_rgba(rgba, channels);
             if (!gain) {
-                ++stats_.fallbacks;
-                return 0;
+                return fail();
             }
             auto upload = std::make_shared<std::vector<filament::math::half>>();
             upload->reserve(gain->size());

@@ -69,17 +69,18 @@ void mat4_mul(const float a[16], const float b[16], float o[16]) {
     for (int r=0;r<4;r++) for (int c=0;c<4;c++) { float s=0; for (int k=0;k<4;k++) s+=a[r*4+k]*b[k*4+c]; o[r*4+c]=s; }
 }
 
-int g_next_float_group = 0;
-
 // Per-group animation parameters (speed, amplitude) parsed from
 // each `move_*` WorldExpression's script body. Populated as
 // groups are minted in `walk`; consumed by the post-load pass
 // that builds FloatingIsland records. Indexed by float_group;
 // missing entries fall back to the heuristic
 // `(group%2==0)?0.25:0.5` and amplitude=2.0 the renderer used
-// before.
+// before. Held in a per-load struct so concurrent loads cannot race.
 struct GroupAnim { float speed = 0.0f; float amplitude = 0.0f; bool valid = false; };
-std::vector<GroupAnim> g_group_anim;
+struct FloatingGroupState {
+    int next_group = 0;
+    std::vector<GroupAnim> group_anim;
+};
 
 // Parse the move-island script body and pull out the `(time-offset)*<S>f`
 // speed and the `<A>f - cos(time) * <A>f` amplitude. Returns whether
@@ -238,6 +239,7 @@ Result<void> validate_authored_upload(const Mesh& cpu, const GpuMesh& gpu) {
 void walk(const XmlNode& node, const PathResolver& paths, const float px[16],
                  std::vector<NodeEntry>& out, std::vector<ParticleEmitter>& emitters,
                  std::vector<SceneLight>& lights,
+                 FloatingGroupState& float_state,
                  int float_group = -1,
                  const std::string& current_node_file = "",
                  bool stone_anim = false,
@@ -281,7 +283,7 @@ void walk(const XmlNode& node, const PathResolver& paths, const float px[16],
     // WorldExpression nodes named "move_*" are floating island groups
     // Also extract speed from the script text if available
     if (t=="WorldExpression" && name.find("move_") != std::string::npos) {
-        int g = g_next_float_group++;
+        int g = float_state.next_group++;
         float_group = g;
         // Pull speed/amplitude from the script body so we don't
         // have to keep them in sync with whatever Heaven authored.
@@ -291,9 +293,9 @@ void walk(const XmlNode& node, const PathResolver& paths, const float px[16],
             if (c.tag != "expression" || c.text.empty()) continue;
             float speed = 0.0f, amp = 0.0f;
             if (parse_island_anim(c.text, speed, amp)) {
-                if (std::cmp_greater_equal(g, g_group_anim.size()))
-                    g_group_anim.resize(g + 1);
-                g_group_anim[g] = {speed, amp, true};
+                if (std::cmp_greater_equal(g, float_state.group_anim.size()))
+                    float_state.group_anim.resize(g + 1);
+                float_state.group_anim[g] = {speed, amp, true};
             }
             break;
         }
@@ -338,7 +340,7 @@ void walk(const XmlNode& node, const PathResolver& paths, const float px[16],
          name.find("start_bridge") != std::string::npos)) {
         // These are siblings of WorldExpression nodes — use the last assigned group
         // or create a new one. In practice they should all float together.
-        float_group = std::max(0, g_next_float_group - 1);
+        float_group = std::max(0, float_state.next_group - 1);
     }
 
     if (t=="ObjectMesh" || t=="ObjectMeshSkinned") {
@@ -433,7 +435,7 @@ void walk(const XmlNode& node, const PathResolver& paths, const float px[16],
                     trace->record(rp);
                     trace->active.insert(rp);
                 }
-                walk(r, paths, wx, out, emitters, lights, float_group, rp,
+                walk(r, paths, wx, out, emitters, lights, float_state, float_group, rp,
                      stone_anim, stone_dummy_world, rec, rp, assets, trace);
                 if (trace) trace->active.erase(rp);
             } else {
@@ -509,12 +511,13 @@ void walk(const XmlNode& node, const PathResolver& paths, const float px[16],
 
         lights.push_back(std::move(L));
     }
-    for (const auto& c:node.children) if(c.tag=="node") walk(c,paths,wx,out,emitters,lights,float_group,current_node_file,stone_anim,stone_dummy_world,rec,referring_file,assets,trace);
+    for (const auto& c:node.children) if(c.tag=="node") walk(c,paths,wx,out,emitters,lights,float_state,float_group,current_node_file,stone_anim,stone_dummy_world,rec,referring_file,assets,trace);
 }
 
 void extract(const char* fp, const PathResolver& paths, std::vector<NodeEntry>& out,
                     std::vector<ParticleEmitter>& emitters,
                     std::vector<SceneLight>& lights,
+                    FloatingGroupState& float_state,
                     AssetUsageRecorder* rec = nullptr,
                     AssetFileSystemRef assets = std::nullopt,
                     AuthoredSceneTrace* trace = nullptr,
@@ -528,8 +531,8 @@ void extract(const char* fp, const PathResolver& paths, std::vector<NodeEntry>& 
     constexpr float id[16]={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1};
     const float* parent = parent_transform ? parent_transform : id;
     if (trace) { trace->record(source_node); trace->active.insert(source_node); }
-    for(const auto& c:root.children) if(c.tag=="node") walk(c,paths,parent,out,emitters,lights,-1,source_node,false,nullptr,rec,fp,assets,trace);
-    for(const auto& c:root.children) if(c.tag=="editor") for(const auto& e:c.children) if(e.tag=="node") walk(e,paths,parent,out,emitters,lights,-1,source_node,false,nullptr,rec,fp,assets,trace);
+    for(const auto& c:root.children) if(c.tag=="node") walk(c,paths,parent,out,emitters,lights,float_state,-1,source_node,false,nullptr,rec,fp,assets,trace);
+    for(const auto& c:root.children) if(c.tag=="editor") for(const auto& e:c.children) if(e.tag=="node") walk(e,paths,parent,out,emitters,lights,float_state,-1,source_node,false,nullptr,rec,fp,assets,trace);
     if (trace) trace->active.erase(source_node);
 }
 
@@ -554,13 +557,9 @@ Result<RhiScene> load_scene_rhi(const AppConfig& config, IRhiBackend& backend,
     double skinned_cpu_ms = 0.0;
     double skinned_gpu_ms = 0.0;
 
-    // Reset the file-scope floating-group state so this load does not inherit
-    // counters/animation parameters accumulated by an earlier load_scene_rhi
-    // call. Without this, a second load of the same scene assigns different
-    // floating-group indices than the first. The first load is
-    // unaffected (the globals start at these same zero/empty values).
-    g_next_float_group = 0;
-    g_group_anim.clear();
+    // Per-load floating-group state (replaces the former file-scope globals so
+    // repeated or concurrent loads stay isolated).
+    FloatingGroupState float_state;
 
     // Build the single PathResolver for this load from the configured
     // Data_Root. Data_Root is validated at application init, so create()
@@ -733,7 +732,7 @@ Result<RhiScene> load_scene_rhi(const AppConfig& config, IRhiBackend& backend,
                                     translation[0],translation[1],translation[2],1};
                 const auto before = entries.size();
                 extract(path.c_str(), paths, entries, scene.particle_emitters,
-                        scene.lights, rec, assets, &authored_trace, logical, parent);
+                        scene.lights, float_state, rec, assets, &authored_trace, logical, parent);
                 if (!authored_trace.failure.empty())
                     return std::unexpected(Error(authored_trace.failure));
                 if (rec) rec->record_used(path);
@@ -746,14 +745,14 @@ Result<RhiScene> load_scene_rhi(const AppConfig& config, IRhiBackend& backend,
         } else if (!config.node_file.empty()) {
             if (rec) rec->record_used(config.node_file);
             extract(config.node_file.c_str(), paths, entries, scene.particle_emitters,
-                    scene.lights, rec, assets);
+                    scene.lights, float_state, rec, assets);
             std::printf("  Node file: %zu mesh instances\n", entries.size());
         } else {
             auto wp = paths.world_path();
             std::printf("  Loading world: %s\n", wp.c_str());
             if (rec) rec->record_used(wp);
             extract(wp.c_str(), paths, entries, scene.particle_emitters,
-                    scene.lights, rec, assets);
+                    scene.lights, float_state, rec, assets);
             std::printf("  World file: %zu mesh instances\n", entries.size());
 
             // Load bridges.node explicitly — the world file's NodeLayer contains
@@ -762,7 +761,7 @@ Result<RhiScene> load_scene_rhi(const AppConfig& config, IRhiBackend& backend,
             if (rec) rec->record_used(bridges_path);
             bridge_start = entries.size();
             extract(bridges_path.c_str(), paths, entries, scene.particle_emitters,
-                    scene.lights, rec, assets);
+                    scene.lights, float_state, rec, assets);
             bridge_end = entries.size();
             if (bridge_end > bridge_start)
                 std::printf("  Bridges: +%zu mesh instances from bridges.node\n",
@@ -814,10 +813,10 @@ Result<RhiScene> load_scene_rhi(const AppConfig& config, IRhiBackend& backend,
                 // script body wasn't shaped the way we expect (this
                 // keeps modded scenes alive even when the parser
                 // can't latch onto the literal).
-                if (std::cmp_less(e.floating_group, g_group_anim.size()) &&
-                    g_group_anim[e.floating_group].valid) {
-                    fi.speed     = g_group_anim[e.floating_group].speed;
-                    fi.amplitude = g_group_anim[e.floating_group].amplitude;
+                if (std::cmp_less(e.floating_group, float_state.group_anim.size()) &&
+                    float_state.group_anim[e.floating_group].valid) {
+                    fi.speed     = float_state.group_anim[e.floating_group].speed;
+                    fi.amplitude = float_state.group_anim[e.floating_group].amplitude;
                 } else {
                     fi.speed     = (e.floating_group % 2 == 0) ? 0.25f : 0.5f;
                     fi.amplitude = 2.0f;
@@ -997,8 +996,8 @@ Result<RhiScene> load_scene_rhi(const AppConfig& config, IRhiBackend& backend,
         for (auto& [g, sp] : seen) {
             std::printf("    group %d: speed=%.3f amplitude=%.2f%s\n",
                         g, sp.first, sp.second,
-                        (std::cmp_less(g, g_group_anim.size()) &&
-                         g_group_anim[g].valid) ? " (parsed)" : " (fallback)");
+                        (std::cmp_less(g, float_state.group_anim.size()) &&
+                         float_state.group_anim[g].valid) ? " (parsed)" : " (fallback)");
         }
     }
 

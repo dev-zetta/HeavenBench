@@ -152,6 +152,10 @@ private:
     filament::RenderTarget* field_target_ = nullptr;
     std::vector<FieldEmitter> field_emitters_;
     int field_width_ = 0, field_height_ = 0;
+    // Field resources failed to build once; do not retry (and leak) every frame.
+    bool field_init_failed_ = false;
+    // Depth texture last bound to the field emitters' sceneDepth sampler.
+    const filament::Texture* field_bound_depth_ = nullptr;
 };
 
 } // namespace heaven

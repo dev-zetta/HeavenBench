@@ -661,16 +661,24 @@ const std::vector<FlagSpec>& flag_table() {
                 c.tessellation.cache_file = std::string(v);
             }});
 
-        // Window size — strict integers.
+        // Window size — strict integers bounded to [1, 16384].
         t.push_back({"--width", Arity::Value, "W", "Window width (default: 1920)",
             [](BenchConfig& c, std::string_view v, Diagnostics& d) {
-                if (auto n = parse_int_strict(v)) c.width = *n;
-                else d.warn(std::format("--width: ignoring non-integer value '{}'", v));
+                if (auto n = parse_int_strict(v)) {
+                    if (*n >= 1 && *n <= 16384) c.width = *n;
+                    else d.warn(std::format("--width: ignoring out-of-range value '{}' (expected 1..16384)", v));
+                } else {
+                    d.warn(std::format("--width: ignoring non-integer value '{}'", v));
+                }
             }});
         t.push_back({"--height", Arity::Value, "H", "Window height (default: 1080)",
             [](BenchConfig& c, std::string_view v, Diagnostics& d) {
-                if (auto n = parse_int_strict(v)) c.height = *n;
-                else d.warn(std::format("--height: ignoring non-integer value '{}'", v));
+                if (auto n = parse_int_strict(v)) {
+                    if (*n >= 1 && *n <= 16384) c.height = *n;
+                    else d.warn(std::format("--height: ignoring out-of-range value '{}' (expected 1..16384)", v));
+                } else {
+                    d.warn(std::format("--height: ignoring non-integer value '{}'", v));
+                }
             }});
 
         // Cloth simulation rate — strict float.

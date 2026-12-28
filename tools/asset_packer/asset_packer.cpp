@@ -618,11 +618,18 @@ write_used_assets(const std::set<std::string>& used,
             std::error_code rename_ec;
             fs::rename(src, dst, rename_ec);
             if (rename_ec) {
+                // Only cross-device moves should fall back to copy-then-remove;
+                // other rename errors (e.g. permission denied) fail immediately.
+                if (rename_ec != std::errc::cross_device_link) {
+                    outcome.failures.push_back(
+                        "failed to move '" + rel + "': " + rename_ec.message());
+                    continue;
+                }
                 std::error_code copy_ec;
                 fs::copy_file(src, dst, fs::copy_options::overwrite_existing, copy_ec);
                 if (copy_ec) {
                     outcome.failures.push_back(
-                        "failed to move '" + rel + "': " + rename_ec.message());
+                        "failed to move '" + rel + "': " + copy_ec.message());
                     continue;
                 }
                 // The bytes are now in the target; remove the source to complete

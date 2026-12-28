@@ -6,6 +6,7 @@
 
 #include "benchmark/score_calculator.h"
 #include "engine/asset_file_system.h"
+#include "engine/loading_progress.h"
 #include "engine/types.h"
 
 #include <string>
@@ -28,14 +29,16 @@ class RhiMaterialDatabase;
     const std::string& cache_dir,
     const CameraPath& camera_path,
     double measurement_seconds = 3.0,
-    AssetFileSystemRef assets = std::nullopt);
+    AssetFileSystemRef assets = std::nullopt,
+    const LoadingProgressCallback& progress = {});
 
 [[nodiscard]] Result<CpuStressMetrics> run_cpu_stress_benchmark(
     const AppConfig& config,
     RhiMaterialDatabase& materials,
     const std::string& cache_dir,
     const CameraPath& camera_path,
-    AssetFileSystemRef assets = std::nullopt);
+    AssetFileSystemRef assets = std::nullopt,
+    const LoadingProgressCallback& progress = {});
 
 } // namespace heaven
 

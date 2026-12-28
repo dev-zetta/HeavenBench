@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.25)
 # third_party/stb_vorbis.c compiles with the C toolchain, mirroring the
 # top-level project's bundled lz4.c precedent. Our own renderer code is all
 # C++ (the standard is set per-target below); enabling C does not change it.
-project(HeavenBench VERSION 1.2.2 LANGUAGES C CXX)
+project(HeavenBench VERSION 1.2.3 LANGUAGES C CXX)
 
 option(HEAVEN_BUILD_GPU_LAB "Build optional headless GPU hardware diagnostics" OFF)
 option(HEAVEN_BUILD_FILAMENT_TESTS "Build upstream Filament tests on a native desktop" OFF)
@@ -347,6 +347,11 @@ set(RHI_SOURCES
     src/rhi/render_test_scene_assets.cpp
     src/rhi/backend_factory.cpp
     src/rhi/filament_backend.cpp
+    src/rhi/filament_backend_features.cpp
+    src/rhi/filament_backend_frame.cpp
+    src/rhi/filament_backend_overlay.cpp
+    src/rhi/filament_backend_platform.cpp
+    src/rhi/filament_backend_screenshot.cpp
     src/rhi/variable_rate_shading.cpp
     src/rhi/frame_generation/frame_generation_runtime.cpp
     src/rhi/frame_generation/frame_generation_output.cpp
@@ -444,12 +449,28 @@ list(REMOVE_ITEM BENCHMARK_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/src/benchmark/gpu_clock_telemetry.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/benchmark/microprofile_report.cpp)
 
+# Interactive application front end (window, main loop, UI configuration,
+# capture/telemetry and headless startup tasks). Only the renderer executable
+# links these; the GPU smoke harness supplies its own main() and fixtures.
+set(APP_SOURCES
+    src/app/application.cpp
+    src/app/application_benchmark.cpp
+    src/app/application_capture.cpp
+    src/app/application_config.cpp
+    src/app/application_frame.cpp
+    src/app/application_loading.cpp
+    src/app/application_telemetry.cpp
+    src/app/headless_tasks.cpp
+    src/app/startup_config.cpp
+    src/app/window_resolutions.cpp
+)
+
 if(HEAVEN_PLATFORM_ANDROID)
-    add_library(heaven_benchmark SHARED src/main.cpp
+    add_library(heaven_benchmark SHARED src/main.cpp ${APP_SOURCES}
         ../android/native/android_main.cpp ${ENGINE_SOURCES} ${RHI_SOURCES} ${BENCHMARK_SOURCES})
     set_source_files_properties(src/main.cpp PROPERTIES COMPILE_DEFINITIONS "main=heaven_main")
 else()
-    add_executable(heaven_benchmark src/main.cpp
+    add_executable(heaven_benchmark src/main.cpp ${APP_SOURCES}
         ${ENGINE_SOURCES} ${RHI_SOURCES} ${BENCHMARK_SOURCES})
 endif()
 
@@ -912,7 +933,7 @@ target_compile_definitions(heaven_benchmark_tests PRIVATE
 # and that render_frame inlines no per-effect work (Req 13.5 / 16.3). ctest runs
 # from the build dir, so a relative path would be fragile. Scoped to this target.
 target_compile_definitions(heaven_benchmark_tests PRIVATE
-    FILAMENT_BACKEND_SRC_PATH="${CMAKE_CURRENT_SOURCE_DIR}/src/rhi/filament_backend.cpp"
+    FILAMENT_BACKEND_SRC_DIR="${CMAKE_CURRENT_SOURCE_DIR}/src/rhi"
     FILAMENT_BACKEND_HDR_PATH="${CMAKE_CURRENT_SOURCE_DIR}/src/rhi/filament_backend.h"
     LIGHTING_SYSTEM_SRC_PATH="${CMAKE_CURRENT_SOURCE_DIR}/src/rhi/lighting_system.cpp"
     ADVANCED_MATERIALS_FEATURE_HDR_PATH="${CMAKE_CURRENT_SOURCE_DIR}/src/rhi/features/advanced_materials_feature.h"

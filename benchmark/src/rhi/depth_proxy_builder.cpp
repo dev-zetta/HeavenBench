@@ -144,6 +144,9 @@ void DepthProxyBuilder::build(const BackendCore& core, MeshStore& meshes,
     // Build a single per-instance depth proxy renderable sharing the visible
     // scene's VB/IB. Used for singletons, skinned meshes, the fallback path,
     // and every instance when GPU instancing is disabled.
+    // Resolve each mesh's primitives once (material resolution is per mesh).
+    RenderablePrimCache prim_cache;
+
     auto build_proxy = [&](int idx, bool include_ordinary = true) {
         const auto& inst = instances[idx];
         if (inst.mesh_index < 0 ||
@@ -155,7 +158,7 @@ void DepthProxyBuilder::build(const BackendCore& core, MeshStore& meshes,
         // Select EXACTLY the same primitives the visible scene renders, so the
         // depth silhouette matches what is on screen.
         std::vector<RenderablePrim> valid_prims =
-            select_renderable_prims(meshes, gpu_mesh, resolve_material);
+            prim_cache.get(inst.mesh_index, meshes, gpu_mesh, resolve_material);
 
         if (valid_prims.empty()) return;
 
@@ -283,7 +286,7 @@ void DepthProxyBuilder::build(const BackendCore& core, MeshStore& meshes,
         if (gpu_mesh.surfaces.empty()) return false;
 
         std::vector<RenderablePrim> valid_prims =
-            select_renderable_prims(meshes, gpu_mesh, resolve_material);
+            prim_cache.get(group.mesh_index, meshes, gpu_mesh, resolve_material);
         // Keep the source contract even for direct builder callers that omit
         // the backend's shared exclusion set (CPU skinning also deforms the VB).
         if (std::ranges::any_of(valid_prims, [&](const RenderablePrim& p) {

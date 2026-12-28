@@ -572,6 +572,7 @@ void ParticleFeature::release_shared_targets(RenderContext& ctx) {
             ctx.resources->placeholder_depth_texture(), sampler);
     }
     bound_depth_ = nullptr;
+    field_bound_depth_ = nullptr;  // force the next prepare to re-bind
 }
 
 void ParticleFeature::update(RenderContext& ctx, const FrameContext& frame) {
@@ -769,13 +770,31 @@ bool ParticleFeature::prepare_temporal_distortion(RenderContext& ctx, int width,
     auto& engine = *ctx.engine;
     const int grid_width = std::min(width, 64);
     const int grid_height = std::min(height, 64);
+    if (field_init_failed_) return false;
     if (!field_material_) {
+        // Build the material first and the dependent objects only after it
+        // succeeds. A failed attempt releases every partial object and is not
+        // retried, so a broken package cannot leak a Scene/View/Skybox per frame.
         field_material_ = filament::Material::Builder()
             .package(k_heaven_heat_haze_field_filamat, k_heaven_heat_haze_field_filamat_size).build(engine);
-        field_scene_ = engine.createScene();
-        field_view_ = engine.createView();
-        field_clear_ = filament::Skybox::Builder().color({0.0f, 0.0f, 0.0f, 0.0f}).build(engine);
-        if (!field_material_ || !field_scene_ || !field_view_ || !field_clear_) return false;
+        if (field_material_) {
+            field_scene_ = engine.createScene();
+            field_view_ = engine.createView();
+            field_clear_ = filament::Skybox::Builder().color({0.0f, 0.0f, 0.0f, 0.0f}).build(engine);
+        }
+        if (!field_material_ || !field_scene_ || !field_view_ || !field_clear_) {
+            if (field_view_) engine.destroy(field_view_);
+            if (field_clear_) engine.destroy(field_clear_);
+            if (field_scene_) engine.destroy(field_scene_);
+            if (field_material_) engine.destroy(field_material_);
+            field_view_ = nullptr;
+            field_clear_ = nullptr;
+            field_scene_ = nullptr;
+            field_material_ = nullptr;
+            field_init_failed_ = true;
+            std::fprintf(stderr, "Heat haze: temporal distortion field resources unavailable\n");
+            return false;
+        }
         field_scene_->setSkybox(field_clear_);
         field_view_->setScene(field_scene_);
         field_view_->setCamera(ctx.camera);
@@ -816,6 +835,7 @@ bool ParticleFeature::prepare_temporal_distortion(RenderContext& ctx, int width,
             engine.destroy(emitter.material);
         }
         field_emitters_.clear();
+        field_bound_depth_ = nullptr;
         auto& renderables = engine.getRenderableManager();
         for (const auto& haze : haze_emitters_) {
             if (!haze.borrowed_vb || !haze.borrowed_ib || !haze.mi || !haze.entity) return false;
@@ -849,6 +869,11 @@ bool ParticleFeature::prepare_temporal_distortion(RenderContext& ctx, int width,
     auto& renderables = engine.getRenderableManager();
     const filament::TextureSampler sampler(filament::TextureSampler::MinFilter::NEAREST,
         filament::TextureSampler::MagFilter::NEAREST, filament::TextureSampler::WrapMode::CLAMP_TO_EDGE);
+    // Re-bind the depth sampler only when its texture changes; re-binding every
+    // frame dirties each field material's descriptor set.
+    filament::Texture* depth = bound_depth_ ? bound_depth_ : ctx.resources->placeholder_depth_texture();
+    const bool rebind_depth = depth != field_bound_depth_;
+    field_bound_depth_ = depth;
     for (size_t index = 0; index < field_emitters_.size(); ++index) {
         auto& field = field_emitters_[index];
         const auto& haze = haze_emitters_[index];
@@ -861,8 +886,7 @@ bool ParticleFeature::prepare_temporal_distortion(RenderContext& ctx, int width,
             static_cast<float>(grid_width), static_cast<float>(grid_height)});
         field.material->setParameter("sourceViewportSize", filament::math::float2{
             static_cast<float>(width), static_cast<float>(height)});
-        field.material->setParameter("sceneDepth", bound_depth_ ? bound_depth_ :
-            ctx.resources->placeholder_depth_texture(), sampler);
+        if (rebind_depth) field.material->setParameter("sceneDepth", depth, sampler);
         transforms.setTransform(transforms.getInstance(field.entity),
             transforms.getWorldTransform(transforms.getInstance(haze.entity)));
         renderables.setLayerMask(renderables.getInstance(field.entity), 0xff,
@@ -902,6 +926,8 @@ void ParticleFeature::destroy_temporal_distortion(RenderContext& ctx) {
     field_scene_ = nullptr;
     field_material_ = nullptr;
     field_width_ = field_height_ = 0;
+    field_init_failed_ = false;
+    field_bound_depth_ = nullptr;
     temporal_distortion_enabled_ = false;
 }
 

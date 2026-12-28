@@ -372,7 +372,7 @@ bool run_p5_int_flags_property() {
         "consume and assign their token (Validates: Requirements 5.3, 5.4, 5.9)",
         [] {
             const std::string_view flag = *rc::gen::elementOf(p5_int_flags());
-            const int value = *rc::gen::inRange(-1'000'000'000, 1'000'000'001);
+            const int value = *rc::gen::inRange(1, 16385);
             const std::string tok = std::to_string(value);
 
             const ParseResult r = run_parse({std::string(flag), tok});

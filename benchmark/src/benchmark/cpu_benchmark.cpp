@@ -166,7 +166,8 @@ Result<CpuBenchmarkMetrics> run_cpu_benchmark(
     const std::string& cache_dir,
     const CameraPath& camera_path,
     double measurement_seconds,
-    AssetFileSystemRef assets) {
+    AssetFileSystemRef assets,
+    const LoadingProgressCallback& progress) {
     if (!(measurement_seconds > 0.0) || !std::isfinite(measurement_seconds)) {
         return std::unexpected(
             Error{"CPU benchmark measurement duration must be positive"});
@@ -176,6 +177,7 @@ Result<CpuBenchmarkMetrics> run_cpu_benchmark(
     if (auto prepared = prepare_cpu_assets(config, assets, owned_assets); !prepared) {
         return std::unexpected(prepared.error());
     }
+    if (progress) progress("Benchmarking CPU: loading scene", -1.0f);
     NullBackend null_backend;
     CameraCollision collision;
     Result<RhiScene> loaded = load_scene_rhi(
@@ -188,6 +190,7 @@ Result<CpuBenchmarkMetrics> run_cpu_benchmark(
         cloth.sim_hz = config.cloth_sim_hz;
     }
 
+    if (progress) progress("Benchmarking CPU: measuring", -1.0f);
     CpuWorldRunner runner(scene, collision, camera_path, config.weather);
     for (int i = 0; i < kWarmupTicks; ++i) runner.tick();
 
@@ -225,7 +228,8 @@ Result<CpuStressMetrics> run_cpu_stress_benchmark(
     RhiMaterialDatabase& materials,
     const std::string& cache_dir,
     const CameraPath& camera_path,
-    AssetFileSystemRef assets) {
+    AssetFileSystemRef assets,
+    const LoadingProgressCallback& progress) {
     CpuStressMetrics result;
     result.enabled = config.cpu_stress.enabled;
     if (!result.enabled) return result;
@@ -256,6 +260,11 @@ Result<CpuStressMetrics> run_cpu_stress_benchmark(
     std::vector<std::unique_ptr<World>> worlds;
     worlds.reserve(static_cast<size_t>(workers));
     for (int i = 0; i < workers; ++i) {
+        if (progress) {
+            progress("CPU Torture: loading world " + std::to_string(i + 1) + "/" +
+                     std::to_string(workers),
+                     static_cast<float>(i) / static_cast<float>(workers));
+        }
         auto world = std::make_unique<World>();
         Result<RhiScene> loaded = load_scene_rhi(
             config, world->backend, materials, cache_dir, &world->collision, assets);
@@ -274,6 +283,7 @@ Result<CpuStressMetrics> run_cpu_stress_benchmark(
         worlds.push_back(std::move(world));
     }
 
+    if (progress) progress("CPU Torture: all cores", -1.0f);
     result.workers = workers;
     result.duration_seconds = config.cpu_stress.duration_seconds;
     result.worker_updates_per_second.resize(static_cast<size_t>(workers));

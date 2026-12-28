@@ -21,6 +21,8 @@
 #include "rhi/displacement_surface_preparer.h"
 #include "engine/skinned_mesh.h"   // SkinnedMesh
 
+#include <math/vec3.h>
+
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -154,6 +156,8 @@ private:
         bool skinned_source = false;
     };
     std::unordered_map<uint64_t, MeshData> mesh_data_;
+    // Reused by update_vertices() for normal-only tangent rebuilds.
+    std::vector<filament::math::float3> normals_scratch_;
 
     // One-time diagnostic guard for skinned meshes whose bone count
     // exceeds Filament's 255-bone native-skinning limit, so the warning

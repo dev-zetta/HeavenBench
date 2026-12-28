@@ -858,23 +858,27 @@ Result<void> MeshStore::update_vertices(uint64_t surface_handle,
     // orientation as the GPU skin instead of inventing a normal-only frame.
     // Cloth/static deformation retains its existing normal-only update path.
     if (md.skinned_source) {
-        const auto quats = pack_cpu_skinned_tangents(
+        auto quats = pack_cpu_skinned_tangents(
             std::span<const Vertex>{vertices, vertex_count});
         if (quats.size() != vertex_count)
             return std::unexpected(Error{"CPU-skinned tangent packing failed"});
-        auto* buf = new filament::math::short4[vertex_count];
-        std::copy(quats.begin(), quats.end(), buf);
+        // Hand the packed vector itself to Filament instead of copying it into
+        // a second heap array; the release callback frees it.
+        auto* owned = new std::vector<filament::math::short4>(std::move(quats));
         vb->setBufferAt(engine_, 1,
             filament::VertexBuffer::BufferDescriptor(
-                buf, vertex_count * sizeof(filament::math::short4),
-                [](void* b, size_t, void*) {
-                    delete[] static_cast<filament::math::short4*>(b);
-                }));
+                owned->data(), vertex_count * sizeof(filament::math::short4),
+                [](void*, size_t, void* user) {
+                    delete static_cast<std::vector<filament::math::short4>*>(user);
+                }, owned));
         return {};
     }
 
     // Recompute tangent quaternions from normals only for other deformations.
-    std::vector<filament::math::float3> normals(vertex_count);
+    // The normals scratch is reused across calls (render thread only) so
+    // per-frame cloth updates do not allocate a fresh vector each time.
+    auto& normals = normals_scratch_;
+    normals.resize(vertex_count);
     for (uint32_t i = 0; i < vertex_count; i++)
         normals[i] = {vertices[i].nx, vertices[i].ny, vertices[i].nz};
 

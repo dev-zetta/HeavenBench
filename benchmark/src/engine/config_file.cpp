@@ -235,8 +235,28 @@ const std::vector<FieldSpec>& config_schema() {
                 o.node["material_workflow"] =
                     material_workflow_id(c.material_workflow);
             }});
-        s.push_back(int_field("width", [](auto& c) -> auto& { return c.width; }));
-        s.push_back(int_field("height", [](auto& c) -> auto& { return c.height; }));
+        s.push_back(FieldSpec{
+            "width", FieldType::Int,
+            [](const JsonValue& v, BenchConfig& c, Diagnostics& d) {
+                const double raw = v.node.get<double>();
+                if (std::isfinite(raw) && raw >= 1.0 && raw <= 16384.0) {
+                    c.width = static_cast<int>(raw);
+                } else {
+                    d.warn("WARN: width out of range [1,16384]; retaining current value");
+                }
+            },
+            [](const BenchConfig& c, JsonObject& o) { o.node["width"] = c.width; }});
+        s.push_back(FieldSpec{
+            "height", FieldType::Int,
+            [](const JsonValue& v, BenchConfig& c, Diagnostics& d) {
+                const double raw = v.node.get<double>();
+                if (std::isfinite(raw) && raw >= 1.0 && raw <= 16384.0) {
+                    c.height = static_cast<int>(raw);
+                } else {
+                    d.warn("WARN: height out of range [1,16384]; retaining current value");
+                }
+            },
+            [](const BenchConfig& c, JsonObject& o) { o.node["height"] = c.height; }});
         s.push_back(bool_field("fullscreen", [](auto& c) -> auto& { return c.fullscreen; }));
         s.push_back(FieldSpec{
             "android_preview_fps", FieldType::Int,

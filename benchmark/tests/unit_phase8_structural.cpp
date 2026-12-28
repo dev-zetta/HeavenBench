@@ -26,24 +26,29 @@
  * guarantees (registration cardinality and the presence/absence of identifiers
  * in specific files), so the cleanest deterministic check reads the actual
  * source at runtime and asserts the patterns. The source files are located via
- * the FILAMENT_BACKEND_SRC_PATH / FILAMENT_BACKEND_HDR_PATH /
+ * the FILAMENT_BACKEND_SRC_DIR / FILAMENT_BACKEND_HDR_PATH /
  * ADVANCED_MATERIALS_FEATURE_HDR_PATH compile-time macros, absolute paths
  * defined for this target only in benchmark/CMakeLists.txt (ctest's CWD is the
  * build dir, so a relative path would be fragile). A missing/moved source FAILS
  * the test with a diagnostic — exactly the kind of drift this test catches.
+ * The FilamentBackend implementation spans every filament_backend*.cpp
+ * translation unit under FILAMENT_BACKEND_SRC_DIR; they are read and
+ * concatenated so the contracts hold regardless of which unit hosts a step.
  *
  * Self-registers with the shared `heaven_benchmark_tests` harness
  * (test_main.cpp) at static-init time, like the other test translation units.
  */
+#include <algorithm>
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <functional>
 #include <sstream>
 #include <string>
 #include <vector>
 
-#ifndef FILAMENT_BACKEND_SRC_PATH
-#error "FILAMENT_BACKEND_SRC_PATH must be defined by the build system (see benchmark/CMakeLists.txt)"
+#ifndef FILAMENT_BACKEND_SRC_DIR
+#error "FILAMENT_BACKEND_SRC_DIR must be defined by the build system (see benchmark/CMakeLists.txt)"
 #endif
 #ifndef FILAMENT_BACKEND_HDR_PATH
 #error "FILAMENT_BACKEND_HDR_PATH must be defined by the build system (see benchmark/CMakeLists.txt)"
@@ -85,6 +90,33 @@ bool read_source(const char* path, std::string& out) {
         std::printf("[unit_phase8_structural] FAILED: source '%s' is empty\n",
                     path);
         return false;
+    }
+    return true;
+}
+
+// Read and concatenate every FilamentBackend implementation unit
+// (filament_backend*.cpp) in a deterministic order. Fails when none exist.
+bool read_backend_sources(const char* dir, std::string& out) {
+    std::vector<std::filesystem::path> units;
+    std::error_code ec;
+    for (const auto& entry : std::filesystem::directory_iterator(dir, ec)) {
+        const std::string name = entry.path().filename().string();
+        if (entry.is_regular_file(ec) && name.starts_with("filament_backend") &&
+            entry.path().extension() == ".cpp") {
+            units.push_back(entry.path());
+        }
+    }
+    if (ec || units.empty()) {
+        std::printf("[unit_phase8_structural] FAILED: no filament_backend*.cpp "
+                    "units under '%s'\n", dir);
+        return false;
+    }
+    std::sort(units.begin(), units.end());
+    for (const auto& unit : units) {
+        std::string text;
+        if (!read_source(unit.string().c_str(), text)) return false;
+        out += text;
+        out += '\n';
     }
     return true;
 }
@@ -139,7 +171,7 @@ bool unit_phase8_structural() {
     bool ok = true;
 
     std::string backend_src;
-    if (!read_source(FILAMENT_BACKEND_SRC_PATH, backend_src)) {
+    if (!read_backend_sources(FILAMENT_BACKEND_SRC_DIR, backend_src)) {
         return false;
     }
     std::string backend_hdr;
@@ -165,7 +197,7 @@ bool unit_phase8_structural() {
     const int reg_count =
         count_occurrences(backend_src, "std::make_unique<AdvancedMaterialsFeature>");
     if (reg_count != 1) {
-        std::printf("[unit_phase8_structural] FAILED: filament_backend.cpp "
+        std::printf("[unit_phase8_structural] FAILED: filament_backend*.cpp "
                     "constructs AdvancedMaterialsFeature %d times "
                     "(expected exactly 1 — the single init_features "
                     "registration, R13.5)\n",
@@ -247,7 +279,7 @@ bool unit_phase8_structural() {
         contains(lighting_src, "setExposure(")) {
         std::printf(
             "[unit_phase8_structural] FAILED: Camera::setExposure must occur "
-            "exactly once in filament_backend.cpp and never in "
+            "exactly once in filament_backend*.cpp and never in "
             "lighting_system.cpp\n");
         ok = false;
     }
@@ -265,7 +297,7 @@ bool unit_phase8_structural() {
                                render_frame_body)) {
         std::printf("[unit_phase8_structural] FAILED: could not locate the "
                     "FilamentBackend::render_frame() body in '%s'\n",
-                    FILAMENT_BACKEND_SRC_PATH);
+                    FILAMENT_BACKEND_SRC_DIR);
         return false;
     }
 

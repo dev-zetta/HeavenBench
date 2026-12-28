@@ -174,6 +174,8 @@ bool run_p9_bad_keys_property() {
                     return draw_double_in(0.0, 1.0);
                 if (key == "music.volume" || key == "bloom_strength")
                     return draw_double_in(0.0, 1.0);
+                if (key == "width" || key == "height")
+                    return *rc::gen::inRange(1, 16385);
                 if (key == "android_preview_fps")
                     return *rc::gen::inRange(0, 241);
                 if (key == "android_render_scale")

@@ -36,6 +36,7 @@ public:
     ReportWriter(const ReportWriter&) = delete;
     ReportWriter& operator=(const ReportWriter&) = delete;
     [[nodiscard]] bool submit(Snapshot snapshot, std::filesystem::path prefix);
+    [[nodiscard]] bool submit(std::shared_ptr<const Snapshot> snapshot, std::filesystem::path prefix);
     [[nodiscard]] ReportStatus status() const;
     void wait();
 private:

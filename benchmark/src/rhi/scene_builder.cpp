@@ -89,6 +89,15 @@ std::vector<RenderablePrim> select_renderable_prims(
     return valid_prims;
 }
 
+const std::vector<RenderablePrim>& RenderablePrimCache::get(
+        int mesh_index, MeshStore& meshes, const GpuMesh& gpu_mesh,
+        const MaterialResolver& resolve_material)
+{
+    auto [entry, inserted] = prims_.try_emplace(mesh_index);
+    if (inserted) entry->second = select_renderable_prims(meshes, gpu_mesh, resolve_material);
+    return entry->second;
+}
+
 void SceneBuilder::build(const BackendCore& core, MeshStore& meshes,
                          MaterialInstanceCache& materials,
                          std::span<const Instance> instances,
@@ -102,8 +111,11 @@ void SceneBuilder::build(const BackendCore& core, MeshStore& meshes,
     auto* engine_ = core.engine;
     const auto camera_position = core.camera ? core.camera->getPosition() : filament::math::double3{};
     const glm::dvec3 culling_camera(camera_position.x, camera_position.y, camera_position.z);
+    // The engine feature flag is constant for the engine's lifetime; read it
+    // once here instead of with a string lookup in every update_transforms().
     const auto grid_origin = core.engine->getFeatureFlag("view.enable_grid_based_world_origin");
-    const bool supported_world_origins = core.camera && grid_origin && !*grid_origin;
+    grid_origin_disabled_ = grid_origin && !*grid_origin;
+    const bool supported_world_origins = core.camera && grid_origin_disabled_;
 
     auto* scene_  = core.scene;
 
@@ -126,12 +138,13 @@ void SceneBuilder::build(const BackendCore& core, MeshStore& meshes,
                     surface_name, p.gpu_mat.material_name, p.gpu_mat.parent_chain);
         };
 
-    auto partition_shadow_split = [&](const std::vector<RenderablePrim>& valid_prims,
+    auto partition_shadow_split = [&](std::span<const RenderablePrim* const> valid_prims,
                                       const GpuMesh& gpu_mesh,
                                       std::vector<const RenderablePrim*>& caster_prims,
                                       std::vector<const RenderablePrim*>& noncaster_prims,
                                       std::vector<const RenderablePrim*>& foliage_shadow_prims) {
-        for (const auto& p : valid_prims) {
+        for (const auto* prim : valid_prims) {
+            const auto& p = *prim;
             const bool foliage_shadow =
                 gpu_mesh.cast_shadows && p.gpu_mat.casts_shadow &&
                 is_transparent_foliage_shadow_caster_for_surface(p, gpu_mesh);
@@ -143,6 +156,11 @@ void SceneBuilder::build(const BackendCore& core, MeshStore& meshes,
             (casts ? caster_prims : noncaster_prims).push_back(&p);
         }
     };
+
+    // Material resolution depends only on the mesh, so select each mesh's
+    // primitives once and share them by reference across all of its instances
+    // (previously O(instances x surfaces) resolves and GpuMaterial copies).
+    RenderablePrimCache prim_cache;
 
     // Build a single per-instance renderable assembled from the mesh's valid
     // prims (the current, non-instanced path). Used for singletons, skinned
@@ -157,8 +175,8 @@ void SceneBuilder::build(const BackendCore& core, MeshStore& meshes,
 
         // Select the valid (non-hidden, non-imposter) primitives. Shared with
         // DepthProxyBuilder so the depth silhouette matches the visible scene.
-        std::vector<RenderablePrim> valid_prims =
-            select_renderable_prims(meshes, gpu_mesh, resolve_material);
+        const std::vector<RenderablePrim>& valid_prims =
+            prim_cache.get(inst.mesh_index, meshes, gpu_mesh, resolve_material);
 
         if (valid_prims.empty()) {
             return;
@@ -183,13 +201,13 @@ void SceneBuilder::build(const BackendCore& core, MeshStore& meshes,
             }
         }
 
-        std::vector<RenderablePrim> ordinary_prims;
+        std::vector<const RenderablePrim*> ordinary_prims;
         std::vector<const RenderablePrim*> prepared_prims;
         for (const auto& p : valid_prims) {
             if (meshes.is_displacement_prepared(p.surface_handle)) {
                 prepared_prims.push_back(&p);
             } else if (include_ordinary) {
-                ordinary_prims.push_back(p);
+                ordinary_prims.push_back(&p);
             }
         }
 
@@ -335,15 +353,18 @@ void SceneBuilder::build(const BackendCore& core, MeshStore& meshes,
         const auto& gpu_mesh = gpu_meshes[group.mesh_index];
         if (gpu_mesh.surfaces.empty()) return false;
 
-        std::vector<RenderablePrim> valid_prims =
-            select_renderable_prims(meshes, gpu_mesh, resolve_material);
+        const std::vector<RenderablePrim>& mesh_prims =
+            prim_cache.get(group.mesh_index, meshes, gpu_mesh, resolve_material);
+        std::vector<const RenderablePrim*> valid_prims;
+        valid_prims.reserve(mesh_prims.size());
+        for (const auto& p : mesh_prims) valid_prims.push_back(&p);
         // Keep the source contract even for direct builder callers that omit
         // the backend's shared exclusion set (CPU skinning also deforms the VB).
-        if (std::ranges::any_of(valid_prims, [&](const RenderablePrim& p) {
-                return meshes.skinned_info(p.surface_handle).skinned_source;
+        if (std::ranges::any_of(valid_prims, [&](const RenderablePrim* p) {
+                return meshes.skinned_info(p->surface_handle).skinned_source;
             })) return false;
-        std::erase_if(valid_prims, [&](const RenderablePrim& p) {
-            return meshes.is_displacement_prepared(p.surface_handle);
+        std::erase_if(valid_prims, [&](const RenderablePrim* p) {
+            return meshes.is_displacement_prepared(p->surface_handle);
         });
         if (valid_prims.empty()) return false;
 
@@ -372,9 +393,9 @@ void SceneBuilder::build(const BackendCore& core, MeshStore& meshes,
         }
 
         InstanceLocalBounds local_bounds;
-        for (const auto& prim : valid_prims)
-            include_instance_local_bounds(local_bounds, prim.bounds_min,
-                prim.bounds_max, prim.gpu_mat.geometry_displacement);
+        for (const auto* prim : valid_prims)
+            include_instance_local_bounds(local_bounds, prim->bounds_min,
+                prim->bounds_max, prim->gpu_mat.geometry_displacement);
         const auto world_bounds = instance_group_world_bounds(
             local_bounds, instances, group.instance_indices);
         const filament::math::float3 bmin{
@@ -469,6 +490,7 @@ void SceneBuilder::build(const BackendCore& core, MeshStore& meshes,
             for (int idx = 0; std::cmp_less(idx, instances.size()); idx++) {
                 build_instance(idx);
             }
+            index_entities(instances.size());
             scene_built_ = true;
             return;
         }
@@ -499,6 +521,7 @@ void SceneBuilder::build(const BackendCore& core, MeshStore& meshes,
         }
     }
 
+    index_entities(instances.size());
     scene_built_ = true;
 }
 
@@ -528,6 +551,30 @@ void SceneBuilder::warn_instancing_unavailable(size_t max_automatic_instances)
         max_automatic_instances);
 }
 
+void SceneBuilder::index_entities(std::size_t instance_count)
+{
+    entities_by_instance_.assign(instance_count, {});
+    prepared_entities_.clear();
+    for (std::size_t e = 0; e < scene_entities_.size(); ++e) {
+        const auto& se = scene_entities_[e];
+        if (se.instance_index < 0 || std::cmp_greater_equal(se.instance_index, instance_count))
+            continue;
+        entities_by_instance_[static_cast<std::size_t>(se.instance_index)].push_back(e);
+        if (se.prepared_culling) prepared_entities_.push_back(e);
+    }
+    chunk_slots_by_instance_.assign(instance_count, {});
+    for (std::size_t c = 0; c < instanced_chunks_.size(); ++c) {
+        const auto& chunk = instanced_chunks_[c];
+        for (std::size_t i = 0; i < chunk.instance_indices.size(); ++i) {
+            const int member = chunk.instance_indices[i];
+            if (member < 0 || std::cmp_greater_equal(member, instance_count)) continue;
+            chunk_slots_by_instance_[static_cast<std::size_t>(member)].push_back(
+                {static_cast<uint32_t>(c), static_cast<uint32_t>(i)});
+        }
+    }
+    chunk_changed_.assign(instanced_chunks_.size(), 0);
+}
+
 void SceneBuilder::update_transforms(const BackendCore& core,
                                      std::span<const Instance> instances,
                                      std::span<const int> dirty_instance_indices)
@@ -535,85 +582,79 @@ void SceneBuilder::update_transforms(const BackendCore& core,
     profile::Scope profile_scope("Synchronize transforms and bounds", "Scene");
     const auto camera_position = core.camera ? core.camera->getPosition() : filament::math::double3{};
     const glm::dvec3 culling_camera(camera_position.x, camera_position.y, camera_position.z);
-    const auto grid_origin = core.engine->getFeatureFlag("view.enable_grid_based_world_origin");
-    const bool supported_world_origins = core.camera && grid_origin && !*grid_origin;
+    const bool supported_world_origins = core.camera && grid_origin_disabled_;
 
-    const auto is_dirty = [&](int index) {
-        return std::binary_search(dirty_instance_indices.begin(),
-                                  dirty_instance_indices.end(), index);
+    // Work is proportional to the dirty instances plus the prepared-culling
+    // entities (whose camera-dependent culling is re-evaluated every frame);
+    // the build-time indices replace a scan + binary search over every entity.
+    auto& tcm = core.engine->getTransformManager();
+    auto& renderables = core.engine->getRenderableManager();
+    const auto set_culling = [&](SceneEntity& se, bool culling) {
+        if (culling == se.culling_enabled) return;
+        const auto ri = renderables.getInstance(se.entity);
+        if (ri) renderables.setCulling(ri, culling);
+        se.culling_enabled = culling;
     };
 
-    auto& tcm = core.engine->getTransformManager();
-    for (auto& se : scene_entities_) {
-        if (std::cmp_greater_equal(se.instance_index, instances.size())) continue;
-        const bool dirty = is_dirty(se.instance_index);
-        if (!dirty && !se.prepared_culling) continue;
-        const auto& inst = instances[se.instance_index];
-        if (dirty) {
+    for (const int index : dirty_instance_indices) {
+        if (index < 0 || std::cmp_greater_equal(index, instances.size()) ||
+            std::cmp_greater_equal(index, entities_by_instance_.size())) continue;
+        const auto& inst = instances[static_cast<std::size_t>(index)];
+        for (const std::size_t e : entities_by_instance_[static_cast<std::size_t>(index)]) {
+            auto& se = scene_entities_[e];
             auto ti = tcm.getInstance(se.entity);
             if (ti) tcm.setTransform(ti, glm_to_filament(inst.transform));
-        }
-        if (se.prepared_culling) {
-            const bool culling = prepared_surface_culling_enabled(se.base_culling, inst.transform,
-                se.culling_bounds, culling_camera, supported_world_origins);
-            if (culling != se.culling_enabled) {
-                auto& renderables = core.engine->getRenderableManager();
-                const auto ri = renderables.getInstance(se.entity);
-                if (ri) renderables.setCulling(ri, culling);
-                se.culling_enabled = culling;
-            }
-        } else if (dirty) {
-            const bool culling = se.base_culling &&
-                instance_transform_supports_culling(inst.transform);
-            if (culling != se.culling_enabled) {
-                auto& renderables = core.engine->getRenderableManager();
-                const auto ri = renderables.getInstance(se.entity);
-                if (ri) renderables.setCulling(ri, culling);
-                se.culling_enabled = culling;
+            if (!se.prepared_culling) {
+                set_culling(se, se.base_culling &&
+                    instance_transform_supports_culling(inst.transform));
             }
         }
     }
+    for (const std::size_t e : prepared_entities_) {
+        auto& se = scene_entities_[e];
+        if (std::cmp_greater_equal(se.instance_index, instances.size())) continue;
+        const auto& inst = instances[static_cast<std::size_t>(se.instance_index)];
+        set_culling(se, prepared_surface_culling_enabled(se.base_culling, inst.transform,
+            se.culling_bounds, culling_camera, supported_world_origins));
+    }
 
-    if (dirty_instance_indices.empty()) return;
+    if (dirty_instance_indices.empty() || instanced_chunks_.empty()) return;
 
     // Instanced placements: the only per-frame work is refreshing each chunk's
     // InstanceBuffer local transforms from the CURRENT member instance
-    // transforms (— never rebuild the renderables or buffers). Each
-    // member is placed by its own local transform, using the SAME member
-    // indices and glm_to_filament conversion as the singleton per-entity sync
-    // above, so animated instanced placements (floating-island
-    // bob, bridge-driven offsets) track the scene identically to the
-    // per-entity TransformManager path. The caster + non-caster renderables of
-    // a chunk share one buffer, so a single update covers both.
-    for (auto& chunk : instanced_chunks_) {
-        if (!chunk.buffer || chunk.instance_indices.empty()) continue;
-
-        bool changed = false;
-        for (size_t i = 0; i < chunk.instance_indices.size(); i++) {
-            const int member = chunk.instance_indices[i];
-            if (member < 0 || std::cmp_greater_equal(member, instances.size()) ||
-                !is_dirty(member)) continue;
-            chunk.local_transforms[i] =
-                glm_to_filament(instances[member].transform);
-            changed = true;
+    // transforms (never rebuild the renderables or buffers). Each member is
+    // placed by its own local transform, using the SAME glm_to_filament
+    // conversion as the singleton per-entity sync above, so animated instanced
+    // placements (floating-island bob, bridge-driven offsets) track the scene
+    // identically. The renderables of a chunk share one buffer, so a single
+    // update covers all of them.
+    chunk_changed_.assign(instanced_chunks_.size(), 0);
+    for (const int index : dirty_instance_indices) {
+        if (index < 0 || std::cmp_greater_equal(index, instances.size()) ||
+            std::cmp_greater_equal(index, chunk_slots_by_instance_.size())) continue;
+        for (const auto [c, slot] : chunk_slots_by_instance_[static_cast<std::size_t>(index)]) {
+            instanced_chunks_[c].local_transforms[slot] =
+                glm_to_filament(instances[static_cast<std::size_t>(index)].transform);
+            chunk_changed_[c] = 1;
         }
-
-        if (changed) {
-            chunk.buffer->setLocalTransforms(
-                chunk.local_transforms.data(), chunk.local_transforms.size(),
-                /*offset=*/0);
-            const auto bounds = instance_group_world_bounds(
-                chunk.local_bounds, instances, chunk.instance_indices);
-            auto& renderables = core.engine->getRenderableManager();
-            for (const auto entity : {chunk.caster, chunk.noncaster, chunk.foliage_shadow}) {
-                if (!entity) continue;
-                const auto ri = renderables.getInstance(entity);
-                if (!ri) continue;
-                renderables.setCulling(ri, bounds.culling);
-                renderables.setAxisAlignedBoundingBox(ri, box_from_min_max(
-                    {bounds.min.x, bounds.min.y, bounds.min.z},
-                    {bounds.max.x, bounds.max.y, bounds.max.z}));
-            }
+    }
+    for (std::size_t c = 0; c < instanced_chunks_.size(); ++c) {
+        if (!chunk_changed_[c]) continue;
+        auto& chunk = instanced_chunks_[c];
+        if (!chunk.buffer || chunk.instance_indices.empty()) continue;
+        chunk.buffer->setLocalTransforms(
+            chunk.local_transforms.data(), chunk.local_transforms.size(),
+            /*offset=*/0);
+        const auto bounds = instance_group_world_bounds(
+            chunk.local_bounds, instances, chunk.instance_indices);
+        for (const auto entity : {chunk.caster, chunk.noncaster, chunk.foliage_shadow}) {
+            if (!entity) continue;
+            const auto ri = renderables.getInstance(entity);
+            if (!ri) continue;
+            renderables.setCulling(ri, bounds.culling);
+            renderables.setAxisAlignedBoundingBox(ri, box_from_min_max(
+                {bounds.min.x, bounds.min.y, bounds.min.z},
+                {bounds.max.x, bounds.max.y, bounds.max.z}));
         }
     }
 }
@@ -650,6 +691,10 @@ void SceneBuilder::clear(const BackendCore& core)
     instancing_unavailable_warned_ = false;
 
     skinned_entities_.clear();
+    entities_by_instance_.clear();
+    prepared_entities_.clear();
+    chunk_slots_by_instance_.clear();
+    chunk_changed_.clear();
     scene_built_ = false;
 }
 

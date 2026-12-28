@@ -724,6 +724,11 @@ public:
         // The first-frame seed is NOT counted (it is
         // not a re-application); mirrors rain_streak_builds / splash_builds.
         uint64_t weather_reapplies  = 0;
+        // Frames whose only weather change was the density of already-enabled
+        // distance fog. These update View::FogOptions in place instead of
+        // re-running the full post-process/lighting pipeline (dry-down ramps
+        // and rain-slider drags change density every frame).
+        uint64_t weather_fog_updates = 0;
     };
     [[nodiscard]] virtual BackendBuildCounters debug_build_counters() const { return {}; }
 

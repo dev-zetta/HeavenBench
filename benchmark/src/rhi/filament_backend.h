@@ -23,6 +23,8 @@
 #include "rhi/scene_light_spawner.h"
 #include "rhi/lighting_system.h"
 #include "rhi/post_process.h"
+#include "rhi/frame_generation/temporal_effects.h"  // TemporalEffectDraw scratch
+#include "rhi/frame_generation/temporal_grass.h"    // TemporalGrassPatch scratch
 
 #include "engine/path_resolver.h"
 #include "engine/asset_file_system.h"
@@ -644,6 +646,10 @@ private:
     uint64_t input_response_submission_ = 0;
     double collected_gpu_ms_ = -1.0;
     std::vector<double> benchmark_gpu_times_;
+    // Per-frame scratch reused to avoid heap allocation on the render thread.
+    std::vector<filament::math::mat4f> skinned_bone_scratch_;
+    std::vector<TemporalGrassPatch> temporal_grass_patches_;
+    std::vector<TemporalEffectDraw> temporal_effect_draws_;
     int64_t benchmark_gpu_start_ns_ = 0;
 
     SDL_Window* window_ = nullptr;

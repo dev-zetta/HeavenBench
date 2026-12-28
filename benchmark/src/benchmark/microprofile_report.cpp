@@ -427,7 +427,9 @@ $('metadata').textContent=JSON.stringify({clock:data.clock,metadata:data.metadat
 
 struct ReportWriter::Impl {
     struct Job {
-        Snapshot snapshot;
+        // Shared and immutable: a snapshot already held by the UI is exported
+        // without a deep copy.
+        std::shared_ptr<const Snapshot> snapshot;
         std::filesystem::path prefix;
         Recorder* recorder = nullptr;
         Context context;
@@ -478,14 +480,14 @@ struct ReportWriter::Impl {
                 {
                     std::optional<Scope> scope;
                     if (current->recorder) scope.emplace(*current->recorder, "Serialize trace JSON", "Profiler export", current->context);
-                    json = snapshot_json(current->snapshot);
+                    json = snapshot_json(*current->snapshot);
                 }
                 update(ReportState::Writing, 0.25f);
                 std::string html;
                 {
                     std::optional<Scope> scope;
                     if (current->recorder) scope.emplace(*current->recorder, "Serialize trace HTML", "Profiler export", current->context);
-                    html = snapshot_html(current->snapshot);
+                    html = snapshot_html(*current->snapshot);
                 }
                 update(ReportState::Writing, 0.5f);
                 {
@@ -516,6 +518,11 @@ ReportWriter::~ReportWriter() {
     impl_->worker.join();
 }
 bool ReportWriter::submit(Snapshot snapshot, std::filesystem::path prefix) {
+    return submit(std::make_shared<const Snapshot>(std::move(snapshot)), std::move(prefix));
+}
+
+bool ReportWriter::submit(std::shared_ptr<const Snapshot> snapshot, std::filesystem::path prefix) {
+    if (!snapshot) return false;
     auto* trace = profile::recorder();
     if (trace && !trace->active()) trace = nullptr;
     std::optional<Scope> dispatch;

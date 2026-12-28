@@ -163,10 +163,14 @@ BenchConfig legacy_oracle(int argc, const char* const argv[]) {
         else if (tok == "--node" && i + 1 < argc) c.node_file = argv[++i];
 
         // ── Non-family integer value flags (well-formed inputs) ──
-        else if (tok == "--width" && i + 1 < argc)
-            c.width = heaven::parse_int_strict(argv[++i]).value_or(0);
-        else if (tok == "--height" && i + 1 < argc)
-            c.height = heaven::parse_int_strict(argv[++i]).value_or(0);
+        else if (tok == "--width" && i + 1 < argc) {
+            if (auto n = heaven::parse_int_strict(argv[++i]); n && *n >= 1 && *n <= 16384)
+                c.width = *n;
+        }
+        else if (tok == "--height" && i + 1 < argc) {
+            if (auto n = heaven::parse_int_strict(argv[++i]); n && *n >= 1 && *n <= 16384)
+                c.height = *n;
+        }
 
         // ── Non-family float value flags (well-formed inputs) ──
         else if (tok == "--cloth-rate" && i + 1 < argc)

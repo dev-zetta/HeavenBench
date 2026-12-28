@@ -64,10 +64,15 @@ TEXTURE_USAGE_CALLERS = {
     # The HDR screenshot copy uses unchanged COLOR_ATTACHMENT | BLIT_SRC flags.
     # Pin its complete source and actual trace; other backend findings still fail.
     # Moving synchronous sensor reads to their worker shifts later trace offsets.
-    Path("benchmark/src/rhi/filament_backend.cpp"): {
-        "source_sha256": "e563dd236a749d6cc87a05f1733760dd6f5ad8d641f780e26f4ad472467b9e0d",
+    # The screenshot code moved verbatim out of filament_backend.cpp into its own
+    # translation unit (December 21 restructuring). Source, offset and line are
+    # re-pinned; trace_sha256 and the fixture still describe the former single
+    # translation unit and must be regenerated with LLVM21 clang-tidy before
+    # this entry can pass (DriverEnums.h was already re-hashed by Filament 1.81.2).
+    Path("benchmark/src/rhi/filament_backend_screenshot.cpp"): {
+        "source_sha256": "7dfe79ede633fe7c236b0c828643d415bc732589f4495dc033de1181db32cc51",
         "trace_sha256": "0fc06bb95558c8d117a411c5ff026465292e8c64d938a5816cda33cd0830d834",
-        "value": 65, "call_offset": 8036, "call_line": 221,
+        "value": 65, "call_offset": 7924, "call_line": 215,
         "expression": "Texture::Usage::COLOR_ATTACHMENT | Texture::Usage::BLIT_SRC",
     },
 }

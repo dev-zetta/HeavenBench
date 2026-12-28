@@ -81,11 +81,14 @@ string(REPLACE "${fsr_memory_match}" "const VkMemoryPropertyFlags memoryFlags = 
 string(REPLACE "${fsr_breadcrumb_flags}" "${fsr_breadcrumb_flags}\n                    if (memFlags & (VK_MEMORY_PROPERTY_DEVICE_COHERENT_BIT_AMD | VK_MEMORY_PROPERTY_DEVICE_UNCACHED_BIT_AMD)) continue;" fsr_vk_source "${fsr_vk_source}")
 string(REPLACE "${fsr_coherent_capability}" "deviceCapabilities->deviceCoherentMemorySupported = false; // Not enabled on the borrowed logical device." fsr_vk_source "${fsr_vk_source}")
 string(REPLACE "${fsr_descriptor_pool_count}" "descriptorPoolCreateInfo.poolSizeCount = static_cast<uint32_t>(sizeof(poolSizes) / sizeof(poolSizes[0]));" fsr_vk_source "${fsr_vk_source}")
-file(CONFIGURE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/ffx_vk_compute.cpp" CONTENT "${fsr_vk_source}" @ONLY)
+# Stage the string-corrected source separately so the transformed compile input
+# below is rewritten only when its bytes change; regenerating it in place on
+# every configure forced a recompile of the SDK backend and a relink each build.
+file(CONFIGURE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/ffx_vk_compute.upstream.cpp" CONTENT "${fsr_vk_source}" @ONLY)
 # Retire partial pipeline/global setup and keep FI Prepare views owned until
 # final Dispatch. Transform only the generated copy and reject source drift.
 execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/transform_fsr31_backend.py"
-    --input "${CMAKE_CURRENT_BINARY_DIR}/ffx_vk_compute.cpp"
+    --input "${CMAKE_CURRENT_BINARY_DIR}/ffx_vk_compute.upstream.cpp"
     --output "${CMAKE_CURRENT_BINARY_DIR}/ffx_vk_compute.cpp"
     RESULT_VARIABLE fsr_pipeline_transform_result ERROR_VARIABLE fsr_pipeline_transform_error)
 if(NOT fsr_pipeline_transform_result EQUAL 0)

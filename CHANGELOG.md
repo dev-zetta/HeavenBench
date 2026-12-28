@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.3 — 2026-12-28
+
+- Restructure the two largest translation units (`benchmark/src/main.cpp` and `benchmark/src/rhi/filament_backend.cpp`) into focused modules under `benchmark/src/app/` and `benchmark/src/rhi/filament_backend_*.cpp`, decomposing `Application::main_loop()` into 13 named per-frame steps without changing runtime behavior.
+- Fix a per-frame `Scene`/`View`/`Skybox` leak in `ParticleFeature::prepare_temporal_distortion()` when the heat-haze field material fails to build, and guard redundant per-frame `sceneDepth` descriptor rebinds.
+- Split cheap in-place distance-fog density updates (`View::setFogOptions`) out of full `FilamentBackend::apply_weather_state()` re-application during dry-downs and rain-slider drags.
+- Negative-cache deterministic texture load failures in `TextureStore::load()` and `load_bloom_dirt_gain()` so missing/unsupported textures are not re-opened or double-counted in `texture_fallbacks`, and avoid inserting default entries on cache hits in `MaterialInstanceCache::get_or_create_impl()`.
+- Memoize `select_renderable_prims()` per mesh via `RenderablePrimCache` in `SceneBuilder` and `DepthProxyBuilder`, index `SceneBuilder::update_transforms()` by dirty instance (caching `view.enable_grid_based_world_origin`), and reuse per-frame scratch buffers in `MeshStore`, `FilamentBackend`, and `Application`.
+- Harden in-UI scene reloads (`Application::rebuildFromActiveConfig()`): load changed asset roots into locals before retiring live resources, lock cancellation past the retirement point, cancel `loading_task()` workers on stack unwind, and skip restarting background music on unrelated reloads.
+- Keep the window responsive during the CPU benchmark and CPU stress phases by running them through `loading_task()` with progress updates, move Microprofiler panel snapshots onto a background worker with shared-snapshot report export, and buffer `--profile` samples as POD structs until report serialization.
+- Remove file-scope floating-group globals in `engine/scene_rhi.cpp` in favor of a per-load `FloatingGroupState`, validate `--width`/`--height` and JSON `width`/`height` to `[1, 16384]`, restrict `write_used_assets()` move fallback to `cross_device_link` with accurate error reporting, and make `transform_fsr31_backend.py` writes idempotent to avoid unnecessary FSR backend rebuilds on CMake reconfigure.
+- Android advances to versionCode **9** with the same application ID and persistent signing identity used by 1.2.0–1.2.2.
+
 ## 1.2.2 — 2026-12-12
 
 - Rebase Google Filament extensions onto public Filament **v1.81.2** (`8ec3b42c`) and regenerate all 49 production material packages and `materials_data.{h,cpp}` for material package version **81**.

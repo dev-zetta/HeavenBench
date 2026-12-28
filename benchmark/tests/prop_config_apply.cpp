@@ -166,8 +166,8 @@ bool run_p4_recognized_key_applies_validated_value() {
                     RC_ASSERT(r.config.fullscreen == v);
                     break;
                 }
-                case 1: { // Int (no validation) → verbatim
-                    const int v = *rc::gen::inRange(-100000, 100000);
+                case 1: { // Int (window dimension in [1, 16384]) → verbatim
+                    const int v = *rc::gen::inRange(1, 16385);
                     const std::string json =
                         std::format("{{{}: {}}}", json_string(std::string(k_int_key)),
                                     json_int(v));

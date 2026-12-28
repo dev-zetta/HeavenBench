@@ -261,7 +261,10 @@ filament::MaterialInstance* MaterialInstanceCache::get_or_create_impl(
     // Check cache
     auto it = mat_instance_cache_.find(key);
     if (it != mat_instance_cache_.end()) {
-        if (workflow_eligibility_[key]) {
+        // find(), not operator[]: a hit must not insert default entries (and
+        // copy both key strings) for every ineligible material.
+        if (const auto eligible = workflow_eligibility_.find(key);
+            eligible != workflow_eligibility_.end() && eligible->second) {
             if (material_workflow_ ==
                 MaterialWorkflow::SpecularGlossinessExperimental)
                 experimental_instances_ += usage_weight;
