@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.25)
 # third_party/stb_vorbis.c compiles with the C toolchain, mirroring the
 # top-level project's bundled lz4.c precedent. Our own renderer code is all
 # C++ (the standard is set per-target below); enabling C does not change it.
-project(HeavenBench VERSION 1.2.5 LANGUAGES C CXX)
+project(HeavenBench VERSION 1.2.6 LANGUAGES C CXX)
 
 option(HEAVEN_BUILD_GPU_LAB "Build optional headless GPU hardware diagnostics" OFF)
 option(HEAVEN_BUILD_FILAMENT_TESTS "Build upstream Filament tests on a native desktop" OFF)
@@ -397,6 +397,7 @@ set(RHI_SOURCES
     src/rhi/features/wet_reflections_feature.cpp
     src/rhi/features/advanced_materials_feature.cpp
     src/rhi/overlay/overlay_ui.cpp
+    src/rhi/overlay/overlay_font_data.cpp
     src/rhi/overlay/microprofiler_ui.cpp
     src/rhi/profile_bridge.cpp
     # GPU-free Settings Catalog (single source of truth for editable settings).
@@ -833,6 +834,7 @@ add_executable(heaven_benchmark_tests
     src/engine/camera.cpp
     src/rhi/prepared_displacement_cache.cpp
     src/rhi/overlay/overlay_ui.cpp
+    src/rhi/overlay/overlay_font_data.cpp
     src/rhi/overlay/microprofiler_ui.cpp
     # GPU-free Settings Catalog — links Filament-free into the headless host
     # test target (depends only on engine headers + config_edit.h).

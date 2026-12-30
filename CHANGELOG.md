@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.6 — 2026-12-30
+
+- Add UI localization for all **24 official EU languages** (`en`, `bg`, `hr`, `cs`, `da`, `nl`, `et`, `fi`, `fr`, `de`, `el`, `hu`, `ga`, `it`, `lv`, `lt`, `mt`, `pl`, `pt`, `ro`, `sk`, `sl`, `es`, `sv`) backed by `benchmark/translations/eu_24.json` and `scripts/gen_localization_data.py`.
+- Embed the vendored Apache-2.0 `Roboto-Medium.ttf` font into the Dear ImGui overlay with Basic Latin, Latin-1, Latin Extended-A, Romanian `Ș`/`Ț`, Greek, and Cyrillic glyph ranges so all 24 languages render without external font files.
+- Add a live language switcher in both the top menu bar (`EN`/`DE`/`FR`/…) and **Settings → Display → Interface → Language** (`SettingId::Language`), persisted as `"ui.language"` in `config.json` and configurable via `--language <code>`.
+- Android advances to versionCode **12** with the same application ID and persistent signing identity used by 1.2.0–1.2.5.
+
 ## 1.2.5 — 2026-12-30
 
 - Migrate optional FSR 3.1 frame generation from FidelityFX SDK **v1.1.4** (FSR 3.1.4, GLSL) to **v2.4.0** (FSR 3.1.6, HLSL), adding SHA-256-verified DXC (`v1.10.2611`) and `SPIRV-Reflect` fetchers (`scripts/fetch_dxc.py`, `scripts/fetch_fsr31.py`), porting `generate_fsr31_shaders.py` to compile all 102 HLSL permutations to Vulkan 1.1 / SPIR-V 1.3 via DXC, updating `Fsr31Vulkan` and both CPU lifetime regressions for v2.4.0 types/contracts, and bounding the v2.4.0 Vulkan global descriptor pool allocation so Intel Mesa ANV and other fixed-pool drivers initialize cleanly.
