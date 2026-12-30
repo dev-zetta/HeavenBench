@@ -336,11 +336,18 @@ class DistributionBoundaryTest(unittest.TestCase):
 
     def test_experimental_workflow_has_no_release_publish_trigger_or_permission(self):
         text = (ROOT / '.github/workflows/frame-generation.yml').read_text()
-        self.assertIn('branches: [codex/frame-generation]', text)
+        self.assertIn('branches: [codex/frame-generation, main]', text)
         self.assertIn('workflow_dispatch:', text)
         self.assertIn('contents: read', text)
-        for forbidden in ['pull_request:', 'contents: write', 'gh release', 'softprops/action-gh-release']:
+        for forbidden in ['contents: write', 'gh release', 'softprops/action-gh-release']:
             self.assertNotIn(forbidden, text)
+        # Pull requests and main pushes run only the read-only provider contract
+        # job; the heavy experimental package jobs must stay excluded from them.
+        self.assertIn('fsr3-provider-contracts:', text)
+        for job in ['linux-fsr3', 'windows-frame-generation']:
+            section = text.split(f'  {job}:', 1)[1].split('\n    runs-on', 1)[0]
+            self.assertIn("github.event_name != 'pull_request'", section)
+            self.assertIn("github.ref != 'refs/heads/main'", section)
 
 
 if __name__ == '__main__':

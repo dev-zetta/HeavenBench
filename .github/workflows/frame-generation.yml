@@ -4,7 +4,7 @@ name: Experimental frame generation packages
 # unchanged. Artifacts are experimental; proprietary runtime plugins stay BYO.
 on:
   push:
-    branches: [codex/frame-generation]
+    branches: [codex/frame-generation, main]
     paths:
       - '.github/workflows/frame-generation.yml'
       - 'benchmark/**'
@@ -44,6 +44,17 @@ on:
         options: [both, fsr3, dlss]
         default: both
         required: true
+  # Lightweight FSR 3.1.6 provider coverage for ordinary development: the heavy
+  # package jobs below stay on the experimental branch / manual dispatch.
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/frame-generation.yml'
+      - 'benchmark/src/rhi/frame_generation/**'
+      - 'scripts/fetch_fsr31.py'
+      - 'scripts/fetch_dxc.py'
+      - 'scripts/build_fsr31_provider.sh'
+      - 'tests/fetch_fsr31_test.py'
 
 permissions:
   contents: read
@@ -53,9 +64,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  fsr3-provider-contracts:
+    name: FSR 3.1.6 provider build and CPU lifetime contracts (Linux)
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang libc++-dev libc++abi-dev libvulkan-dev spirv-tools ninja-build cmake python3
+      - name: Verify pinned SDK fetch and source contracts
+        run: |
+          python3 tests/fetch_fsr31_test.py
+          python3 benchmark/src/rhi/frame_generation/verify_fsr31_source_test.py
+      - name: Build provider (DXC HLSL to SPIR-V, 102 permutations)
+        run: bash scripts/build_fsr31_provider.sh
+      - name: Run CPU lifetime and view-retirement contracts
+        run: ctest --test-dir build/fsr31-provider --output-on-failure
   linux-fsr3:
     name: Experimental Linux x64 / FSR3 / portable AppImage
-    if: inputs.providers != 'dlss'
+    if: github.event_name != 'pull_request' && github.ref != 'refs/heads/main' && inputs.providers != 'dlss'
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     steps:
@@ -88,6 +119,7 @@ jobs:
           if-no-files-found: ignore
   windows-frame-generation:
     name: Experimental Windows x64 / MSVC / SDK packages and host contracts
+    if: github.event_name != 'pull_request' && github.ref != 'refs/heads/main'
     runs-on: windows-2022
     timeout-minutes: 180
     env:
