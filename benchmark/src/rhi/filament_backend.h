@@ -144,6 +144,8 @@ public:
     Result<void> update_mesh_vertices(uint64_t surface_handle,
                               const Vertex* vertices,
                               uint32_t vertex_count) override;
+    void set_deformable_surface_topology(uint64_t surface_handle,
+                              std::span<const uint32_t> indices) override;
 
     Result<void> update_skinned_bones(
         int mesh_index, std::span<const glm::mat4> bone_matrices) override;

@@ -74,7 +74,7 @@ bool layout(float scale, ImVec2 display, bool open_before_running = false) {
     frame(overlay);
     frame(overlay);
 
-    const ImGuiWindow* settings = ImGui::FindWindowByName("Settings##cfg");
+    const ImGuiWindow* settings = ImGui::FindWindowByName("###cfg");
     bool ok = require(settings != nullptr && settings->Active,
                       "Settings did not open during playback");
     if (settings != nullptr) {
@@ -135,7 +135,7 @@ bool layout(float scale, ImVec2 display, bool open_before_running = false) {
 #else
         ok = require(settings->Size.x == 520.0f && settings->Size.y == 640.0f,
                      "Desktop Settings default size changed") && ok;
-        ImGui::SetWindowSize("Settings##cfg", ImVec2(610.0f, 500.0f));
+        ImGui::SetWindowSize("###cfg", ImVec2(610.0f, 500.0f));
         frame(overlay);
         frame(overlay);
         ok = require(settings->Size.x == 610.0f && settings->Size.y == 500.0f,

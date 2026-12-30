@@ -80,7 +80,14 @@ struct GroupAnim { float speed = 0.0f; float amplitude = 0.0f; bool valid = fals
 struct FloatingGroupState {
     int next_group = 0;
     std::vector<GroupAnim> group_anim;
+    // NodeReference files currently being expanded. Tracked for every load
+    // (not only authored fixtures) so a self/mutually referencing .node file
+    // cannot recurse without bound.
+    std::vector<std::string> reference_stack;
 };
+
+// Nested NodeReference expansion limit, independent of cycle detection.
+constexpr std::size_t kMaxNodeReferenceDepth = 64;
 
 // Parse the move-island script body and pull out the `(time-offset)*<S>f`
 // speed and the `<A>f - cos(time) * <A>f` amplitude. Returns whether
@@ -424,6 +431,15 @@ void walk(const XmlNode& node, const PathResolver& paths, const float px[16],
                             " -> " + rp);
                 return;
             }
+            const bool in_cycle = std::ranges::find(float_state.reference_stack, rp) !=
+                                  float_state.reference_stack.end();
+            if (in_cycle || float_state.reference_stack.size() >= kMaxNodeReferenceDepth) {
+                std::fprintf(stderr,
+                    "WARNING: %s NodeReference '%s' from '%s'; skipping.\n",
+                    in_cycle ? "cyclic" : "too deeply nested",
+                    rp.c_str(), referring_file.c_str());
+                return;
+            }
             std::string on_disk = paths.relative_path(rp);
             auto r = xml0_parse_tree(on_disk.c_str(), assets);
             if (!r.tag.empty()) {
@@ -435,8 +451,10 @@ void walk(const XmlNode& node, const PathResolver& paths, const float px[16],
                     trace->record(rp);
                     trace->active.insert(rp);
                 }
+                float_state.reference_stack.push_back(rp);
                 walk(r, paths, wx, out, emitters, lights, float_state, float_group, rp,
                      stone_anim, stone_dummy_world, rec, rp, assets, trace);
+                float_state.reference_stack.pop_back();
                 if (trace) trace->active.erase(rp);
             } else {
                 // An empty tag means the referenced file is missing or could

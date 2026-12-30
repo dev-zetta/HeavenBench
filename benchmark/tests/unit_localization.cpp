@@ -5,6 +5,8 @@
 #include "engine/config_file.h"
 #include "engine/localization.h"
 #include "rhi/overlay/settings_catalog.h"
+
+#include <array>
 #include <cstdio>
 #include <filesystem>
 #include <functional>
@@ -23,7 +25,13 @@ struct Register {
 
 namespace {
 
+struct LanguageGuard {
+    ~LanguageGuard() { heaven::set_active_language(heaven::Language::En); }
+};
+
 bool unit_localization() {
+    LanguageGuard restore_language;
+
     // 1. All 24 official EU languages are registered with unique ISO 639-1 codes.
     const auto langs = heaven::supported_languages();
     if (langs.size() != 24u) {
@@ -84,27 +92,44 @@ bool unit_localization() {
     if (std::string_view(heaven::tr("Settings")) != "Einstellungen" ||
         heaven::tr_id("Settings", "cfg") != "Einstellungen###cfg") {
         std::fprintf(stderr, "[unit_localization] German lookup/tr_id mismatch\n");
-        heaven::set_active_language(heaven::Language::En);
         return false;
     }
     heaven::set_active_language(heaven::Language::El);
     if (std::string_view(heaven::tr("Settings")) != "\xCE\xA1\xCF\x85\xCE\xB8\xCE\xBC\xCE\xAF\xCF\x83\xCE\xB5\xCE\xB9\xCF\x82") {
         std::fprintf(stderr, "[unit_localization] Greek lookup mismatch\n");
-        heaven::set_active_language(heaven::Language::En);
         return false;
     }
     heaven::set_active_language(heaven::Language::Bg);
     if (std::string_view(heaven::tr("Settings")) != "\xD0\x9D\xD0\xB0\xD1\x81\xD1\x82\xD1\x80\xD0\xBE\xD0\xB9\xD0\xBA\xD0\xB8") {
         std::fprintf(stderr, "[unit_localization] Bulgarian lookup mismatch\n");
-        heaven::set_active_language(heaven::Language::En);
         return false;
     }
     if (std::string_view(heaven::tr("Untranslated fallback key")) != "Untranslated fallback key") {
         std::fprintf(stderr, "[unit_localization] fallback failed\n");
-        heaven::set_active_language(heaven::Language::En);
         return false;
     }
     heaven::set_active_language(heaven::Language::En);
+
+    // 4b. tr_stable yields the same ImGui ID in every language (including
+    // English) so a live language switch keeps window position and the
+    // selected tab.
+    {
+        if (heaven::tr_stable("Settings", "cfg") != "Settings###cfg") {
+            std::fprintf(stderr, "[unit_localization] English tr_stable mismatch\n");
+            return false;
+        }
+        for (const auto& info : langs) {
+            heaven::set_active_language(info.id);
+            const std::string label = heaven::tr_stable("Settings", "cfg");
+            const auto marker = label.find("###");
+            if (marker == std::string::npos || label.substr(marker) != "###cfg") {
+                std::fprintf(stderr, "[unit_localization] unstable ID for %.*s: %s\n",
+                             static_cast<int>(info.code.size()), info.code.data(), label.c_str());
+                return false;
+            }
+        }
+        heaven::set_active_language(heaven::Language::En);
+    }
 
     // 5. SettingId::Language is Live and updates BenchConfig + active language.
     const auto& lang_entry = heaven::catalog_entry(heaven::SettingId::Language);
@@ -116,10 +141,17 @@ bool unit_localization() {
     lang_entry.apply_to(cfg, heaven::SettingValue{std::string{"pl"}});
     if (cfg.language != "pl" || heaven::active_language() != heaven::Language::Pl) {
         std::fprintf(stderr, "[unit_localization] catalog apply_to failed\n");
-        heaven::set_active_language(heaven::Language::En);
         return false;
     }
     heaven::set_active_language(heaven::Language::En);
+
+    // Presentation-only settings never count as a workload change.
+    if (heaven::catalog_affects_workload(heaven::SettingId::Language) ||
+        heaven::catalog_affects_workload(heaven::SettingId::MusicVolume) ||
+        !heaven::catalog_affects_workload(heaven::SettingId::TimeOfDay)) {
+        std::fprintf(stderr, "[unit_localization] workload-neutral classification wrong\n");
+        return false;
+    }
 
     // 6. CLI `--language` and config_file `"ui.language"` round-trip.
     const std::array<std::string_view, 3> cli_args{"heaven_benchmark", "--language", "ro-RO"};

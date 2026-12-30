@@ -80,6 +80,12 @@ void set_active_language(std::string_view code) noexcept;
 // languages live preserves window positions, open tabs, and widget focus.
 [[nodiscard]] std::string tr_id(const char* en, const char* stable_id);
 
+// Same as tr_id() but the ImGui ID is identical in EVERY language, including
+// English ("<translated>###<stable_id>"). Use it for stateful ImGui objects
+// (windows, tab items) so a live language switch preserves position, size and
+// the selected tab. Stateless items may keep using tr_id().
+[[nodiscard]] std::string tr_stable(const char* en, const char* stable_id);
+
 // Generated translation table entry (defined in localization_data.cpp).
 struct TranslationEntry {
     std::string_view key;

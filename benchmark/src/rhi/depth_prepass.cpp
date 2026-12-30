@@ -10,6 +10,8 @@
 #include "rhi/filament_util.h"   // glm_to_filament
 #include "rhi/materials_data.h"  // k_heaven_depth_filamat
 
+#include <algorithm>
+
 #include <filament/Engine.h>
 #include <filament/Scene.h>
 #include <filament/View.h>
@@ -106,8 +108,10 @@ void DepthPrePass::ensure(int w, int h) {
     // keeps returning null and consumers fall back to no occlusion.
     if (target_failed_) return;
 
-    int tw = w / render_tuning::depth.downsample;
-    int th = h / render_tuning::depth.downsample;
+    // A 1-pixel drawable would otherwise round to a zero-sized texture, which
+    // Filament rejects with a hard precondition failure.
+    int tw = std::max(1, w / render_tuning::depth.downsample);
+    int th = std::max(1, h / render_tuning::depth.downsample);
 
     if (tw_ == tw && th_ == th && rt_) return;
 

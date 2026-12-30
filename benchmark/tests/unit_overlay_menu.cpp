@@ -316,7 +316,7 @@ bool check_intent_mapping(const heaven::BenchmarkStatus& status,
 
         ok = intents_match_control(label, intents) && ok;
         if (std::string_view(label) == "Settings") {
-            const ImGuiWindow* settings = ImGui::FindWindowByName("Settings##cfg");
+            const ImGuiWindow* settings = ImGui::FindWindowByName("###cfg");
             if (settings == nullptr || !settings->Active) {
                 std::printf("[unit_overlay_menu] FAILED: Settings did not open\n");
                 ok = false;

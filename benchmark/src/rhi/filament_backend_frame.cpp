@@ -1013,6 +1013,11 @@ uint64_t FilamentBackend::debug_frame_generation_provider_attempts() const {
 }
 #endif
 
+void FilamentBackend::set_deformable_surface_topology(
+        uint64_t surface_handle, std::span<const uint32_t> indices) {
+    mesh_store_->set_deformation_topology(surface_handle, indices);
+}
+
 Result<void> FilamentBackend::update_mesh_vertices(uint64_t surface_handle,
                                            const Vertex* vertices,
                                            uint32_t vertex_count) {

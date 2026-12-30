@@ -67,7 +67,7 @@ struct Register {
 
 namespace {
 
-constexpr const char* kResultWindow = "Benchmark Result";
+constexpr const char* kResultWindow = "###benchmark_result";
 
 // Build a Complete-state snapshot carrying a populated result. The four
 // reported figures are distinct, cleanly rounding values so the rendered field

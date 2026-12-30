@@ -474,6 +474,14 @@ public:
                                       const Vertex* vertices,
                                       uint32_t vertex_count) = 0;
 
+    //Register the (immutable) triangle list of a surface that will be
+    //re-uploaded through update_mesh_vertices (cloth). With it the backend
+    //rebuilds UV-aligned tangent frames for the deformed surface instead of
+    //an arbitrary normal-only frame, so normal maps stay oriented. Idempotent;
+    //a backend without CPU deformation may ignore it.
+    virtual void set_deformable_surface_topology(uint64_t /*surface_handle*/,
+                                                 std::span<const uint32_t> /*indices*/) {}
+
     //Push the per-frame bone matrices for an Animated_Object (GPU skinning).
     //`mesh_index` selects the GpuMesh (an Animated_Object uploaded via
     //upload_skinned and built with skinning enabled in the scene builder);

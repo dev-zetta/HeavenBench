@@ -112,6 +112,13 @@ struct CatalogEntry {
 // Entries are ordered so equal section names are contiguous within each panel.
 [[nodiscard]] std::string_view catalog_section(SettingId id);
 
+// False for settings that change presentation only (interface language, music
+// volume): editing them must neither cancel a running benchmark nor count as a
+// workload/configuration change for microprofile traces.
+[[nodiscard]] constexpr bool catalog_affects_workload(SettingId id) noexcept {
+    return id != SettingId::Language && id != SettingId::MusicVolume;
+}
+
 // Qualitative guidance for an enabled workload, not an FPS prediction or a
 // measurement of the current frame. Keep the reason beside the estimate so
 // different UI presentations cannot separate a cost from its conditions.

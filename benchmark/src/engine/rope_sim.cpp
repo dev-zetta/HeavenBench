@@ -267,8 +267,11 @@ bool BridgeSystem::update(float dt, const std::map<int, float>& group_offsets) {
 
     constexpr float kFixedStep = 1.0f / 120.0f;
     constexpr int kMaxCatchUpSteps = 4;
+    // A NaN/Inf/negative frame time must not poison the accumulator (std::max
+    // with NaN returns NaN and would freeze the bridges permanently).
+    if (!std::isfinite(dt) || dt < 0.0f) dt = 0.0f;
     fixed_step_accumulator =
-        std::min(fixed_step_accumulator + std::max(dt, 0.0f),
+        std::min(fixed_step_accumulator + dt,
                  kFixedStep * static_cast<float>(kMaxCatchUpSteps));
 
     int steps = 0;

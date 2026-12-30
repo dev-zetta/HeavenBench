@@ -97,6 +97,13 @@ public:
     [[nodiscard]] Result<void> update_vertices(uint64_t surface_handle,
                          const Vertex* vertices, uint32_t vertex_count);
 
+    // Record the immutable triangle list of a CPU-deformed surface (cloth) so
+    // update_vertices() can rebuild UV-aligned tangent frames. Idempotent;
+    // indices out of range for the surface are rejected (the surface then
+    // keeps the normal-only fallback).
+    void set_deformation_topology(uint64_t surface_handle,
+                                  std::span<const uint32_t> indices);
+
     // Startup-only: transfer the original uploaded frame/custom bytes. P/UV
     // fields are checked against the immutable source signature, never re-packed.
     [[nodiscard]] Result<PackedStaticSurface> take_original_packing(
@@ -138,6 +145,9 @@ private:
         // CPU deformation leaves the CUSTOM0 GPU buffer intact; no permanent
         // CPU copy of the static mesh's UVs, indices or footprints is needed.
         uint64_t deformation_signature = 0;
+        // Triangles of a CPU-deformed surface (cloth), registered through
+        // set_deformation_topology(); empty for all other surfaces.
+        std::vector<filament::math::uint3> deform_triangles;
         uint64_t source_signature = 0;
         size_t source_surface_index = 0;
         std::vector<filament::math::short4> original_tangents;
@@ -156,8 +166,10 @@ private:
         bool skinned_source = false;
     };
     std::unordered_map<uint64_t, MeshData> mesh_data_;
-    // Reused by update_vertices() for normal-only tangent rebuilds.
+    // Reused by update_vertices() for tangent rebuilds.
     std::vector<filament::math::float3> normals_scratch_;
+    std::vector<filament::math::float3> positions_scratch_;
+    std::vector<filament::math::float2> uvs_scratch_;
 
     // One-time diagnostic guard for skinned meshes whose bone count
     // exceeds Filament's 255-bone native-skinning limit, so the warning

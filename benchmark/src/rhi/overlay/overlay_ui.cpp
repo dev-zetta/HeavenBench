@@ -78,7 +78,7 @@ void OverlayUI::draw_driver_notice() {
     ImGui::SetNextWindowSize(
         ImVec2(std::min(560.0f, viewport->WorkSize.x),
                std::min(360.0f, viewport->WorkSize.y)), ImGuiCond_Appearing);
-    if (ImGui::Begin(tr_id("Graphics driver", "Graphics driver").c_str(), &driver_notice_open_,
+    if (ImGui::Begin(tr_stable("Graphics driver", "driver_notice").c_str(), &driver_notice_open_,
                      ImGuiWindowFlags_NoSavedSettings)) {
         ImGui::TextWrapped("%s", driver_description_.c_str());
         ImGui::Separator();
@@ -437,7 +437,7 @@ void OverlayUI::build_menu_bar(const BenchmarkStatus& status,
     // Credits never makes cancellation, settings or quitting depend on it.
     if (ImGui::MenuItem(tr_id("Credits", "Credits").c_str())) {
         credits_open_ = true;
-        ImGui::SetWindowFocus(tr_id("Credits", "Credits##credits").c_str());
+        ImGui::SetWindowFocus("###credits");
     }
 
     // Visible language switcher in the top menu bar (all 24 official EU
@@ -503,7 +503,7 @@ void OverlayUI::draw_credits() {
     ImGui::SetNextWindowSize(size, ImGuiCond_Always);
     constexpr ImGuiWindowFlags flags = ImGuiWindowFlags_NoSavedSettings |
         ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize;
-    if (ImGui::Begin(tr_id("Credits", "Credits##credits").c_str(), &credits_open_, flags)) {
+    if (ImGui::Begin(tr_stable("Credits", "credits").c_str(), &credits_open_, flags)) {
         const float close_height = std::max(44.0f, font * 2.5f);
         const float text_height = std::max(1.0f, ImGui::GetContentRegionAvail().y -
             close_height - ImGui::GetStyle().ItemSpacing.y);
@@ -1085,7 +1085,7 @@ void OverlayUI::build_config_window(const BenchConfig&   working,
     ImGui::SetNextWindowPos(ImVec2(20.0f, 60.0f), ImGuiCond_FirstUseEver);
 #endif
 
-    if (ImGui::Begin(tr_id("Settings", "Settings##cfg").c_str(), &config_window_open_)) {
+    if (ImGui::Begin(tr_stable("Settings", "cfg").c_str(), &config_window_open_)) {
         ImGui::PushTextWrapPos(0.0f);
         ImGui::TextDisabled("Performance estimates describe enabled workloads, not measured FPS. "
                             "Impact varies with hardware, resolution, scene and quality.");
@@ -1114,7 +1114,7 @@ void OverlayUI::build_config_window(const BenchConfig&   working,
                 if (pending_tab_ == tab.intent) {
                     flags |= ImGuiTabItemFlags_SetSelected;
                 }
-                const std::string tab_label = tr_id(tab.label, tab.label);
+                const std::string tab_label = tr_stable(tab.label, tab.label);
                 if (ImGui::BeginTabItem(tab_label.c_str(), nullptr, flags)) {
                     // The Display tab leads with the Resolution picker (a
                     // predefined dropdown of the monitor's modes + common
@@ -1357,7 +1357,7 @@ void OverlayUI::build_result_report(const BenchmarkStatus& status,
         ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings;
 
     ImGui::SetNextWindowBgAlpha(0.85f);
-    if (ImGui::Begin(tr_id("Benchmark Result", "Benchmark Result").c_str(), nullptr, flags)) {
+    if (ImGui::Begin(tr_stable("Benchmark Result", "benchmark_result").c_str(), nullptr, flags)) {
         const HardwareScoreResult& perf = status.result.performance;
         ImGui::TextUnformatted(
             format_application_title(application_build_info_).c_str());

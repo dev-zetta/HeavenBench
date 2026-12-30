@@ -113,7 +113,9 @@ ConfigOpLog apply_config_intents(BenchConfig&          working,
             // edits and pending reload settings do not interrupt the run.
             // Frame-generation requests retain playback and instead latch a
             // diagnostic result in BenchmarkSystem through apply_live().
-            if (entry.read(active) != stored && edit.id != SettingId::FrameGeneration)
+            if (entry.read(active) != stored &&
+                edit.id != SettingId::FrameGeneration &&
+                catalog_affects_workload(edit.id))
                 cancel_before_change();
             // Write the same value into Active so the two configs stay in lockstep
             // for this Live_Setting, then drive the renderer.

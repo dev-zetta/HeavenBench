@@ -77,7 +77,7 @@ bool layout(ImVec2 display, float scale) {
     ok = require(overlay.credits_open() && !opened.cancel && !opened.quit &&
                  !opened.start_benchmark && opened.edits.empty(),
                  "Credits changed benchmark/configuration state") && ok;
-    ImGuiWindow* window = ImGui::FindWindowByName("Credits##credits");
+    ImGuiWindow* window = ImGui::FindWindowByName("###credits");
     ok = require(window && window->Active, "Credits did not render") && ok;
     ok = require(context->OpenPopupStack.empty(), "Credits blocked the toolbar with a modal popup") && ok;
     if (window) {

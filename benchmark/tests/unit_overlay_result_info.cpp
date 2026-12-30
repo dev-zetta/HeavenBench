@@ -61,7 +61,7 @@ struct Register {
 
 namespace {
 
-constexpr const char* kResultWindow = "Benchmark Result";
+constexpr const char* kResultWindow = "###benchmark_result";
 
 // One headless ImGui frame around an OverlayUI build. When `capture` is set the
 // text rendered this frame is logged to the private clipboard buffer so the

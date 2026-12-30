@@ -159,7 +159,7 @@ bool run_p6_feature_dispatch_property() {
                 // No reload was triggered by a Live edit.
                 RC_ASSERT(fx.rebuild_count == 0);
                 RC_ASSERT(fx.cancel_count ==
-                          (id != SettingId::FrameGeneration &&
+                          (id != SettingId::FrameGeneration && catalog_affects_workload(id) &&
                            entry.read(active) != active_before ? 1 : 0));
             }
 
@@ -205,7 +205,7 @@ bool run_p6_feature_dispatch_property() {
                 // Still no reload for a Live edit.
                 RC_ASSERT(fx.rebuild_count == 0);
                 RC_ASSERT(fx.cancel_count ==
-                          (id != SettingId::FrameGeneration &&
+                          (id != SettingId::FrameGeneration && catalog_affects_workload(id) &&
                            entry.read(active) != active_before ? 1 : 0));
             }
         });

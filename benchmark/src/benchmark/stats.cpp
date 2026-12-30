@@ -126,6 +126,14 @@ float BenchmarkStats::record_presented_frame(Clock::time_point now) {
     last_present_time_ = now;
     if (!(interval > 0.0f) || !std::isfinite(interval)) return 0.0f;
 
+    // Keep a bounded history: an interactive session can run for hours at
+    // thousands of FPS. Dropping the oldest half when full is amortised O(1)
+    // and keeps the final-summary window at the most recent frames.
+    if (frame_times_.size() >= kMaxRecordedFrames) {
+        frame_times_.erase(frame_times_.begin(),
+                           frame_times_.begin() +
+                               static_cast<std::ptrdiff_t>(kMaxRecordedFrames / 2));
+    }
     frame_times_.push_back(interval);
     sample_frame_times_.push_back(interval);
     fps_timer_ += interval;
@@ -154,7 +162,7 @@ void BenchmarkStats::print_results() const {
 
     const FrameRateSample sample = summarize_frame_rate(ft);
 
-    std::printf("\n=== Benchmark Results ===\n");
+    std::printf("\n=== Session Frame Statistics ===\n");
     std::printf("Frames:    %zu\n", ft.size());
     std::printf("Avg FPS:   %.1f\n", sample.fps);
     std::printf("Avg frame: %.2f ms\n", sample.average_frame_ms);

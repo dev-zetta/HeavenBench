@@ -582,6 +582,10 @@ void Application::simulate_cloth(float dt) {
                 scene_.gpu_meshes.size()) {
             auto& gm = scene_.gpu_meshes[cloth.mesh_index];
             if (!gm.surfaces.empty() && !tmp.empty()) {
+                // Lets the backend rebuild UV-aligned tangents for the deformed
+                // cloth (idempotent after the first call).
+                backend_->set_deformable_surface_topology(
+                    gm.surfaces[0].handle, cloth.bind_indices);
                 auto uv = backend_->update_mesh_vertices(
                     gm.surfaces[0].handle,
                     tmp.data(),

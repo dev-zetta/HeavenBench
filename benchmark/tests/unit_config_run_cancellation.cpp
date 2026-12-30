@@ -2,6 +2,7 @@
  * An accessible Settings window must not produce a score with mixed settings.
  */
 #include "rhi/overlay/config_controller.h"
+#include "engine/localization.h"
 
 #include <chrono>
 #include <cstdio>
@@ -97,6 +98,18 @@ bool configuration_cancels_before_mutation() {
     if (!require(unchanged.running && unchanged.cancels == 0 &&
                  active.time_of_day == 8.0f,
                  "a no-op live edit unexpectedly cancelled playback")) return false;
+
+    // Presentation-only settings (UI language, music volume) must not retire
+    // the run: changing them does not alter the measured workload.
+    RunEffects neutral(active);
+    intents = {};
+    intents.edits = {{SettingId::Language, std::string{"de"}},
+                     {SettingId::MusicVolume, 0.25f}};
+    apply_config_intents(working, active, ui, intents, neutral);
+    if (!require(neutral.running && neutral.cancels == 0 &&
+                 active.language == "de" && active.music.volume == 0.25f,
+                 "changing the UI language or music volume cancelled the run")) return false;
+    heaven::set_active_language(heaven::Language::En);
 
     // Viewing Settings or editing a pending reload field keeps the run intact.
     RunEffects pending(active);

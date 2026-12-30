@@ -99,6 +99,9 @@ public:
     //Returns true once per second (for title bar updates, etc.)
     [[nodiscard]] bool fps_updated() const { return fps_updated_; }
 
+    // Upper bound on retained frame intervals (about 1 MiB of floats).
+    static constexpr size_t kMaxRecordedFrames = size_t{1} << 18;
+
 private:
     Clock::time_point last_time_;
     Clock::time_point last_present_time_;

@@ -174,4 +174,11 @@ std::string tr_id(const char* en, const char* stable_id) {
     return out;
 }
 
+std::string tr_stable(const char* en, const char* stable_id) {
+    std::string out = tr(en);
+    out.append("###");
+    out.append(stable_id ? stable_id : (en ? en : ""));
+    return out;
+}
+
 }  // namespace heaven

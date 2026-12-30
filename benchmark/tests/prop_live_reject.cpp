@@ -301,7 +301,7 @@ bool run_p7_live_clamp_never_raw_property() {
             RC_ASSERT(fx.live_applies.size() == 1u);
             RC_ASSERT(entry.read(fx.live_applies.front().active) == expected);
             RC_ASSERT(fx.feature_calls.empty());
-            RC_ASSERT(fx.cancel_count == (expected != entry.read(base) ? 1 : 0));
+            RC_ASSERT(fx.cancel_count == (catalog_affects_workload(id) && expected != entry.read(base) ? 1 : 0));
             RC_ASSERT(fx.rebuild_count == 0);
         });
 }

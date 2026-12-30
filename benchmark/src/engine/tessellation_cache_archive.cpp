@@ -16,6 +16,7 @@
 #include <array>
 #include <bit>
 #include <chrono>
+#include <cstdio>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -244,6 +245,72 @@ Result<SourceSurfaceIndices> read_source_surface_indices(
     return indices;
 }
 
+// Identity of the surface a cache entry describes, independent of the inputs
+// that were baked into its key.
+std::string cache_entry_identity(const nlohmann::json& metadata) {
+    return metadata.value("kind", std::string{}) + "|" +
+           metadata.value("mesh", std::string{}) + "|" +
+           metadata.value("surface", std::string{}) + "|" +
+           std::to_string(metadata.value("source_surface_index", 0u));
+}
+
+// True when two entries were generated from the same source inputs and
+// generator semantics. A difference means the older entry can never be hit
+// again for the current files and is safe to discard.
+bool cache_entry_inputs_equal(const nlohmann::json& a, const nlohmann::json& b) {
+    for (const char* field : {"mesh_fingerprint", "density_fingerprint",
+                              "height_fingerprint", "source_normal_fingerprint",
+                              "generator_revision", "surface_policy_version"}) {
+        if (a.value(field, nlohmann::json{}) != b.value(field, nlohmann::json{}))
+            return false;
+    }
+    return true;
+}
+
+// Version parsed from "tessellation-v<N>.zip", or nullopt for other names.
+std::optional<uint32_t> tessellation_archive_version(const std::string& filename) {
+    constexpr std::string_view prefix = "tessellation-v";
+    constexpr std::string_view suffix = ".zip";
+    if (filename.size() <= prefix.size() + suffix.size() ||
+        !filename.starts_with(prefix) || !filename.ends_with(suffix)) return std::nullopt;
+    const std::string digits = filename.substr(
+        prefix.size(), filename.size() - prefix.size() - suffix.size());
+    if (digits.empty() || digits.size() > 9 ||
+        !std::ranges::all_of(digits, [](char c) { return c >= '0' && c <= '9'; }))
+        return std::nullopt;
+    return static_cast<uint32_t>(std::stoul(digits));
+}
+
+// Best-effort cache hygiene beside the current archive: archives written by
+// older cache versions can never be read again, and crashed runs leave
+// `.tessellation-stage-*` directories behind. Never throws.
+void sweep_cache_directory(const std::filesystem::path& archive_file,
+                           const std::filesystem::path& own_stage_dir) {
+    std::error_code ec;
+    const auto parent = archive_file.parent_path();
+    if (parent.empty() || !std::filesystem::is_directory(parent, ec)) return;
+    const auto now = std::filesystem::file_time_type::clock::now();
+    for (std::filesystem::directory_iterator it(parent, ec), end; !ec && it != end;
+         it.increment(ec)) {
+        const std::string name = it->path().filename().string();
+        std::error_code entry_ec;
+        if (it->is_regular_file(entry_ec)) {
+            const auto version = tessellation_archive_version(name);
+            if (version && *version < kTessellationArchiveVersion) {
+                if (std::filesystem::remove(it->path(), entry_ec))
+                    std::printf("  Tessellation cache: removed obsolete archive %s\n",
+                                name.c_str());
+            }
+        } else if (it->is_directory(entry_ec) &&
+                   name.starts_with(".tessellation-stage-") &&
+                   it->path() != own_stage_dir) {
+            const auto written = std::filesystem::last_write_time(it->path(), entry_ec);
+            if (!entry_ec && now - written > std::chrono::hours(24))
+                std::filesystem::remove_all(it->path(), entry_ec);
+        }
+    }
+}
+
 } // namespace
 
 // Private scene-lifetime state: open archive index, stable manifest, staged
@@ -418,6 +485,7 @@ Result<TessellationCacheArchive> TessellationCacheArchive::open(
     const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
     impl->stage_dir = std::filesystem::path(impl->archive_file).parent_path() /
                       (".tessellation-stage-" + std::to_string(stamp));
+    sweep_cache_directory(impl->archive_file, impl->stage_dir);
 
     if (std::filesystem::exists(impl->archive_file)) {
         int error = 0;
@@ -687,18 +755,45 @@ Result<void> TessellationCacheArchive::finish() {
     }
 
     // Preserve valid entries from the previous archive when updating only the
-    // misses reached by this scene/configuration.
+    // misses reached by this scene/configuration. Entries whose source inputs
+    // (mesh/density/height/normal fingerprints, generator revision, surface
+    // policy) were superseded by a freshly staged entry for the same surface
+    // are stale and are dropped, as are entries whose payload cannot be read.
     if (impl_->archive) {
+        std::map<std::string, nlohmann::json> fresh_by_identity;
+        for (const auto& [key, path] : impl_->staged) {
+            (void)path;
+            const auto& metadata = impl_->manifest["models"][key];
+            fresh_by_identity.emplace(cache_entry_identity(metadata), metadata);
+        }
+        std::vector<std::string> dropped;
         for (auto item = impl_->manifest["models"].begin();
              item != impl_->manifest["models"].end(); ++item) {
             const std::string& key = item.key();
             if (impl_->staged.contains(key)) continue;
+            const auto fresh = fresh_by_identity.find(cache_entry_identity(item.value()));
+            if (fresh != fresh_by_identity.end() &&
+                !cache_entry_inputs_equal(fresh->second, item.value())) {
+                dropped.push_back(key);
+                continue;
+            }
             auto bytes = read_zip_entry(*impl_->archive,
                                         "models/" + key + ".bin");
-            if (!bytes) continue;
+            if (!bytes) {
+                dropped.push_back(key);
+                continue;
+            }
             impl_->stage_model(key, *bytes, item.value());
         }
         if (impl_->staging_error) return std::unexpected(*impl_->staging_error);
+        if (!dropped.empty())
+            std::printf("  Tessellation cache: dropped %zu stale entries\n", dropped.size());
+        nlohmann::json models = nlohmann::json::object();
+        for (const auto& [key, path] : impl_->staged) {
+            (void)path;
+            models[key] = impl_->manifest["models"][key];
+        }
+        impl_->manifest["models"] = std::move(models);
         impl_->archive.reset();
     }
 

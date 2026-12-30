@@ -58,7 +58,7 @@ bool unit_driver_notice() {
         return text;
     };
     const auto visible = [] {
-        const ImGuiWindow* window = ImGui::FindWindowByName("Graphics driver");
+        const ImGuiWindow* window = ImGui::FindWindowByName("###driver_notice");
         return window && window->Active;
     };
 
@@ -77,7 +77,7 @@ bool unit_driver_notice() {
     expect(ImGui::GetCurrentContext()->OpenPopupStack.empty(),
            "driver warning must be non-modal");
 
-    ImGuiWindow* notice = ImGui::FindWindowByName("Graphics driver");
+    ImGuiWindow* notice = ImGui::FindWindowByName("###driver_notice");
     if (notice) ImGui::ActivateItemByID(notice->GetID("Dismiss"));
     frame();
     frame();

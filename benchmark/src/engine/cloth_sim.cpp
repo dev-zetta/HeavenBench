@@ -806,6 +806,11 @@ bool step_cloth(ClothBody& c, float dt, float time) {
     constexpr float h = 1.0f / kSimHz;
     float slow_factor = (c.sim_hz > 0.0f) ? (c.sim_hz / kSimHz) : 1.0f;
 
+    // Reject NaN/Inf/negative frame times so they can neither poison the
+    // accumulator nor make the step count undefined.
+    if (!std::isfinite(dt) || dt < 0.0f) dt = 0.0f;
+    if (!std::isfinite(c.sim_time_accum)) c.sim_time_accum = 0.0f;
+
     // Clamp the accumulator to the 4-step budget so slow frames (<15 fps) or
     // long pauses drop excess time instead of building an unbounded backlog
     // that fast-forwards the cloth after a hitch.

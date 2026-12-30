@@ -798,6 +798,25 @@ Result<uint32_t> MeshStore::replace_displacement_surface(
     }
 }
 
+void MeshStore::set_deformation_topology(uint64_t surface_handle,
+                                         std::span<const uint32_t> indices) {
+    auto it = mesh_data_.find(surface_handle);
+    if (it == mesh_data_.end()) return;
+    auto& md = it->second;
+    if (md.prepared_displacement || md.skinned_source || md.vertex_count == 0) return;
+    const size_t triangle_count = indices.size() / 3;
+    if (triangle_count == 0) return;
+    // Idempotent: callers register on every simulation tick.
+    if (md.deform_triangles.size() == triangle_count) return;
+    std::vector<filament::math::uint3> triangles(triangle_count);
+    for (size_t t = 0; t < triangle_count; ++t) {
+        const uint32_t a = indices[t * 3], b = indices[t * 3 + 1], c = indices[t * 3 + 2];
+        if (a >= md.vertex_count || b >= md.vertex_count || c >= md.vertex_count) return;
+        triangles[t] = {a, b, c};
+    }
+    md.deform_triangles = std::move(triangles);
+}
+
 Result<void> MeshStore::update_vertices(uint64_t surface_handle,
                                 const Vertex* vertices,
                                 uint32_t vertex_count) {
@@ -874,18 +893,43 @@ Result<void> MeshStore::update_vertices(uint64_t surface_handle,
         return {};
     }
 
-    // Recompute tangent quaternions from normals only for other deformations.
-    // The normals scratch is reused across calls (render thread only) so
-    // per-frame cloth updates do not allocate a fresh vector each time.
+    // Recompute tangent quaternions for other deformations. The scratch
+    // vectors are reused across calls (render thread only) so per-frame cloth
+    // updates do not allocate fresh vectors each time.
     auto& normals = normals_scratch_;
     normals.resize(vertex_count);
     for (uint32_t i = 0; i < vertex_count; i++)
         normals[i] = {vertices[i].nx, vertices[i].ny, vertices[i].nz};
 
-    auto* orientation = filament::geometry::SurfaceOrientation::Builder()
-        .vertexCount(vertex_count)
-        .normals(normals.data())
-        .build();
+    // With a registered triangle list (cloth) build the same UV-aligned
+    // Lengyel frame the initial upload used, from the deformed positions and
+    // normals. Without one (or if the builder rejects the mesh) fall back to a
+    // normal-only frame, whose tangent direction is arbitrary.
+    filament::geometry::SurfaceOrientation* orientation = nullptr;
+    if (!md.deform_triangles.empty()) {
+        auto& positions = positions_scratch_;
+        auto& uvs = uvs_scratch_;
+        positions.resize(vertex_count);
+        uvs.resize(vertex_count);
+        for (uint32_t i = 0; i < vertex_count; i++) {
+            positions[i] = {vertices[i].px, vertices[i].py, vertices[i].pz};
+            uvs[i] = {vertices[i].u, vertices[i].v};
+        }
+        orientation = filament::geometry::SurfaceOrientation::Builder()
+            .vertexCount(vertex_count)
+            .normals(normals.data())
+            .uvs(uvs.data())
+            .positions(positions.data())
+            .triangleCount(md.deform_triangles.size())
+            .triangles(md.deform_triangles.data())
+            .build();
+    }
+    if (!orientation) {
+        orientation = filament::geometry::SurfaceOrientation::Builder()
+            .vertexCount(vertex_count)
+            .normals(normals.data())
+            .build();
+    }
 
     if (orientation) {
         auto* buf = new filament::math::short4[vertex_count];

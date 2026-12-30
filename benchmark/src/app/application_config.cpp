@@ -106,11 +106,18 @@ void Application::applyConfigIntents() {
         submission_retry_.reset();
     const bool trace_change = micro_recorder_.active() &&
         (!intents.edits.empty() || intents.load || intents.reload);
-    const auto previous_settings = trace_change ? serialize_config(config_) : std::string{};
+    // Presentation-only settings (UI language, music volume) are not part of
+    // the traced workload, so normalise them before comparing configurations.
+    const auto workload_signature = [](BenchConfig copy) {
+        copy.language = "en";
+        copy.music.volume = 0.0f;
+        return serialize_config(copy);
+    };
+    const auto previous_settings = trace_change ? workload_signature(config_) : std::string{};
     resolve_config_paths_for_ui(intents);
     apply_config_intents(working_config_, config_, config_ui_, intents,
                          fx);
-    if (trace_change && previous_settings != serialize_config(config_))
+    if (trace_change && previous_settings != workload_signature(config_))
         microprofile_configuration_changed();
 
     // The controller does not handle the diagnostics-dismiss intent: it is a
