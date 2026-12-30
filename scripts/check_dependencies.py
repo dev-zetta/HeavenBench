@@ -161,7 +161,6 @@ def load_pins(repo_root: Path = REPO_ROOT) -> list[DependencyPin]:
         kind="github_release_commit",
         upstream="GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
         pinned=fsr_match.group(1),
-        note="Optional experimental FSR 3.1 path; verify MIT license and shader/backend transforms on upgrade",
     ))
 
     lz4_h = repo_root / "lib/lz4/lz4.h"

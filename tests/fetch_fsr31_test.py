@@ -24,13 +24,38 @@ class FetchFsr31Test(unittest.TestCase):
         self.root = Path(self.temporary.name)
         self.output = self.root / "source with spaces"
         self.archive = self.root / "fixture.tar.gz"
+        self.reflect_archive = self.root / "reflect.tar.gz"
         self.prefix = f"FidelityFX-SDK-{FETCHER.COMMIT}"
+        self.reflect_prefix = f"SPIRV-Reflect-{FETCHER.SPIRV_REFLECT_COMMIT}"
         self.files = {
-            "LICENSE.txt": b"fixture MIT notice\n",
-            "sdk/include/FidelityFX/host/ffx_types.h": b"fixture SDK header\n",
-            "sdk/tools/ffx_shader_compiler/libs/SPIRV-Reflect/LICENSE": b"fixture reflection notice\n",
+            "Kits/FidelityFX/docs/license.md": b"fixture MIT notice\n",
+            "Kits/FidelityFX/api/internal/ffx_internal_types.h": b"fixture SDK header\n",
+        }
+        self.reflect_files = {
+            "LICENSE": b"fixture reflection notice\n",
+            "spirv_reflect.c": b"/* fixture */\n",
+            "spirv_reflect.h": b"/* fixture */\n",
+            "include/spirv/unified1/spirv.h": b"/* fixture */\n",
         }
         self.write_archive()
+        self.write_reflect_archive()
+
+    def write_reflect_archive(self):
+        with tarfile.open(self.reflect_archive, "w:gz") as archive:
+            root = tarfile.TarInfo(self.reflect_prefix)
+            root.type = tarfile.DIRTYPE
+            archive.addfile(root)
+            for relative, content in self.reflect_files.items():
+                member = tarfile.TarInfo(f"{self.reflect_prefix}/{relative}")
+                member.size = len(content)
+                archive.addfile(member, io.BytesIO(content))
+        self.reflect_digest = hashlib.sha256(self.reflect_archive.read_bytes()).hexdigest()
+
+    def expected_extracted_files(self):
+        out = dict(self.files)
+        for relative, content in self.reflect_files.items():
+            out[f"third_party/SPIRV-Reflect/{relative}"] = content
+        return out
 
     def write_archive(self, root_name=None, root_is_directory=True, extra=None):
         name = self.prefix if root_name is None else root_name
@@ -40,9 +65,9 @@ class FetchFsr31Test(unittest.TestCase):
             archive.addfile(root)
             for relative, content in {
                 **self.files,
-                "sdk/bin/vendor.dll": b"excluded runtime binary",
-                "sdk/tools/binary_store/compiler.exe": b"excluded compiler binary",
-                "samples/example/media.dds": b"excluded sample media",
+                "Kits/FidelityFX/signedbin/vendor.dll": b"excluded runtime binary",
+                "Kits/FidelityFX/backend/dx12/ffx_dx12.cpp": b"excluded dx12 backend",
+                "Samples/example/media.dds": b"excluded sample media",
                 **(extra or {}),
             }.items():
                 member = tarfile.TarInfo(f"{name}/{relative}")
@@ -53,9 +78,16 @@ class FetchFsr31Test(unittest.TestCase):
     def fetch(self, expected_digest=None):
         # Only the archive pin is substituted for this deliberately tiny fixture.
         # The checked-in argument parsing, extraction, receipt and reuse paths run.
-        argv = ["fetch_fsr31.py", "--archive", str(self.archive), "--output", str(self.output)]
+        argv = [
+            "fetch_fsr31.py",
+            "--archive", str(self.archive),
+            "--spirv-reflect-archive", str(self.reflect_archive),
+            "--output", str(self.output),
+        ]
         with mock.patch.object(sys, "argv", argv), mock.patch.object(
             FETCHER, "SHA256", self.digest if expected_digest is None else expected_digest
+        ), mock.patch.object(
+            FETCHER, "SPIRV_REFLECT_SHA256", self.reflect_digest
         ), mock.patch.object(FETCHER.urllib.request, "urlretrieve", side_effect=AssertionError("Unexpected download")), contextlib.redirect_stdout(io.StringIO()):
             FETCHER.main()
 
@@ -63,11 +95,12 @@ class FetchFsr31Test(unittest.TestCase):
         self.fetch()
         marker = self.output / "heavenbench-source.json"
         receipt = json.loads(marker.read_text())
-        expected = {key: hashlib.sha256(value).hexdigest() for key, value in self.files.items()}
+        all_files = self.expected_extracted_files()
+        expected = {key: hashlib.sha256(value).hexdigest() for key, value in all_files.items()}
         self.assertEqual(receipt["files_sha256"], expected)
         self.assertEqual(receipt["archive_sha256"], self.digest)
         self.assertEqual(receipt["commit"], FETCHER.COMMIT)
-        for relative, content in self.files.items():
+        for relative, content in all_files.items():
             self.assertEqual((self.output / relative).read_bytes(), content)
         before = marker.read_bytes()
         self.fetch()
@@ -101,7 +134,7 @@ class FetchFsr31Test(unittest.TestCase):
             self.fetch()
 
     def test_archive_traversal_is_rejected(self):
-        self.write_archive(extra={"sdk/../../escaped.txt": b"must not escape"})
+        self.write_archive(extra={"Kits/FidelityFX/api/internal/../../../../../escaped.txt": b"must not escape"})
         with self.assertRaises(tarfile.FilterError):
             self.fetch()
         self.assertFalse((self.root / "escaped.txt").exists())
@@ -116,19 +149,19 @@ class FetchFsr31Test(unittest.TestCase):
 
     def test_modified_reused_source_is_rejected(self):
         self.fetch()
-        (self.output / "sdk/include/FidelityFX/host/ffx_types.h").write_bytes(b"modified")
+        (self.output / "Kits/FidelityFX/api/internal/ffx_internal_types.h").write_bytes(b"modified")
         with self.assertRaisesRegex(SystemExit, "Modified SDK source"):
             self.fetch()
 
     def test_missing_reused_source_is_rejected(self):
         self.fetch()
-        (self.output / "LICENSE.txt").unlink()
+        (self.output / "Kits/FidelityFX/docs/license.md").unlink()
         with self.assertRaisesRegex(SystemExit, "Missing or replaced SDK source"):
             self.fetch()
 
     def test_injected_reused_source_is_rejected(self):
         self.fetch()
-        (self.output / "sdk/injected.h").write_bytes(b"unreviewed")
+        (self.output / "Kits/FidelityFX/injected.h").write_bytes(b"unreviewed")
         with self.assertRaisesRegex(SystemExit, "Unexpected files in pinned SDK source directory"):
             self.fetch()
 

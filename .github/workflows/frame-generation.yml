@@ -15,6 +15,7 @@ on:
       - 'scripts/windows_common.ps1'
       - 'scripts/fetch_dependencies.sh'
       - 'scripts/fetch_fsr31.py'
+      - 'scripts/fetch_dxc.py'
       - 'scripts/package_windows.ps1'
       - 'scripts/package_appimage.sh'
       - 'scripts/ci_linux.sh'
@@ -231,11 +232,13 @@ jobs:
             Invoke-Checked ninja.exe @('--version')
             Invoke-Checked python.exe @('--version')
             if ($env:FRAME_GENERATION_PROVIDERS -in @('both', 'fsr3')) {
-              $source = Join-Path $repo 'build/frame-generation/windows-ci/fidelityfx-sdk-1.1.4'
+              $source = Join-Path $repo 'build/frame-generation/windows-ci/fidelityfx-sdk-2.4.0'
+              $dxcRoot = Join-Path $repo 'build/frame-generation/windows-ci/dxc-v1.10.2611'
               Invoke-Checked python.exe @('scripts/fetch_fsr31.py', '--output', $source)
+              Invoke-Checked python.exe @('scripts/fetch_dxc.py', '--output', $dxcRoot)
               Copy-Item (Join-Path $source 'heavenbench-source.json') (Join-Path $metadata 'fidelityfx-source.json')
-              Copy-Item (Join-Path $source 'LICENSE.txt') (Join-Path $metadata 'FidelityFX-SDK-LICENSE.txt')
-              Copy-Item (Join-Path $source 'sdk/tools/ffx_shader_compiler/libs/SPIRV-Reflect/LICENSE') (Join-Path $metadata 'SPIRV-Reflect-LICENSE.txt')
+              Copy-Item (Join-Path $source 'Kits/FidelityFX/docs/license.md') (Join-Path $metadata 'FidelityFX-SDK-LICENSE.txt')
+              Copy-Item (Join-Path $source 'third_party/SPIRV-Reflect/LICENSE') (Join-Path $metadata 'SPIRV-Reflect-LICENSE.txt')
               # Build tools use the existing vcpkg revision in a separate,
               # ignored manifest/install tree; release dependencies stay intact.
               $toolManifest = Join-Path $evidence 'tools-manifest'
@@ -287,15 +290,18 @@ jobs:
               $toolRoot = Join-Path $evidence 'tools-installed/x64-windows-static'
               $glslang = Join-Path $toolRoot 'tools/glslang/glslangValidator.exe'
               $validator = Join-Path $toolRoot 'tools/spirv-tools/spirv-val.exe'
-              foreach ($tool in @($glslang, $validator)) {
+              $dxc = Join-Path $evidence 'dxc-v1.10.2611/bin/x64/dxc.exe'
+              foreach ($tool in @($glslang, $validator, $dxc)) {
                 if (-not (Test-Path -LiteralPath $tool -PathType Leaf)) { throw "Missing pinned build tool: $tool" }
               }
-              $env:PATH = "$(Split-Path $validator -Parent);$(Split-Path $glslang -Parent);$env:PATH"
+              $env:PATH = "$(Split-Path $validator -Parent);$(Split-Path $glslang -Parent);$(Split-Path $dxc -Parent);$env:PATH"
               Invoke-Checked $glslang @('--version')
               Invoke-Checked $validator @('--version')
-              $configure += @("-DHEAVEN_FSR31_SOURCE=$(Join-Path $evidence 'fidelityfx-sdk-1.1.4')",
+              Invoke-Checked $dxc @('--version')
+              $configure += @("-DHEAVEN_FSR31_SOURCE=$(Join-Path $evidence 'fidelityfx-sdk-2.4.0')",
+                "-DHEAVEN_FSR_DXC=$dxc",
                 "-DHEAVEN_FSR_GLSLANG=$glslang")
-              Get-FileHash -Algorithm SHA256 $glslang, $validator |
+              Get-FileHash -Algorithm SHA256 $glslang, $validator, $dxc |
                 Select-Object Path, Hash | ConvertTo-Json | Set-Content (Join-Path $metadata 'build-tool-hashes.json')
             }
             if ($dlss) {

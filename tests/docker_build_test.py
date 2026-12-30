@@ -235,7 +235,8 @@ class LinuxPipelineTest(unittest.TestCase):
                    "    (directory / 'heavenbench-source.json').write_text('{}')\n")
         for directory, names in ((executables, ("cmake", "ctest", "glslangValidator", "spirv-val")),
                                  (scripts, ("fetch_dependencies.sh", "build_asset_tools.sh", "build.sh",
-                                            "check_modern_cpp.sh", "package_appimage.sh", "verify_appimage.py", "fetch_fsr31.py"))):
+                                            "check_modern_cpp.sh", "package_appimage.sh", "verify_appimage.py",
+                                            "fetch_fsr31.py", "fetch_dxc.py"))):
             for name in names:
                 path = directory / name
                 path.write_text(command)

@@ -71,8 +71,8 @@ def write_metadata(build, stage, binary, licenses, source_manifest, providers, p
         source = Path(cache['HEAVEN_FSR31_SOURCE'])
         lock = FG / 'fsr31-source.sha256'
         verify([sys.executable, str(FG / 'verify_fsr31_source.py'), '--sdk', str(source), '--lock', str(lock)])
-        for relative, packaged in [('LICENSE.txt', 'FidelityFX-SDK.txt'),
-                ('sdk/tools/ffx_shader_compiler/libs/SPIRV-Reflect/LICENSE', 'SPIRV-Reflect.txt')]:
+        for relative, packaged in [('Kits/FidelityFX/docs/license.md', 'FidelityFX-SDK.txt'),
+                ('third_party/SPIRV-Reflect/LICENSE', 'SPIRV-Reflect.txt')]:
             notice = licenses / 'repository/packaging/licenses' / packaged
             if sha(source / relative) != sha(notice):
                 raise ValueError('Packaged FSR notice differs from the verified source: ' + packaged)

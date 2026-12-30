@@ -32,9 +32,8 @@ def verify_source(sdk: Path, lock: Path) -> int:
     # Catch newly injected headers/shaders in any locked source directory as well.
     directories = {manifest_key(Path(relative).parent) for relative in expected}
     for relative in directories:
-        # These two directories intentionally pin only one file; their other
-        # upstream contents are not include paths or shader inputs of this build.
-        if relative in {".", "sdk/src/backends/vk"}:
+        # The root directory contains heavenbench-source.json alongside locked notices.
+        if relative == ".":
             continue
         for path in (sdk / relative).iterdir():
             if path.is_file() and manifest_key(path.relative_to(sdk)) not in expected:

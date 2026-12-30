@@ -122,12 +122,6 @@ VKAPI_ATTR VkResult VKAPI_CALL pipeline([[maybe_unused]] VkDevice device, [[mayb
 }
 VKAPI_ATTR void VKAPI_CALL destroy_pipeline([[maybe_unused]] VkDevice device, VkPipeline object, [[maybe_unused]] const VkAllocationCallbacks* allocator) { retire(object, "pipeline"); }
 FfxErrorCode capabilities([[maybe_unused]] FfxInterface* backendInterface, FfxDeviceCapabilities* out) { *out = {}; return FFX_OK; }
-FfxErrorCode blob([[maybe_unused]] FfxEffect effect, [[maybe_unused]] FfxPass pass, [[maybe_unused]] FfxBindStage stage, [[maybe_unused]] uint32_t permutation, FfxShaderBlob* out) {
-    static const uint32_t dummy = 0;
-    const FfxShaderBlob value{reinterpret_cast<const uint8_t*>(&dummy), sizeof(dummy)};
-    std::memcpy(out, &value, sizeof(value));
-    return FFX_OK;
-}
 
 unsigned exercise(unsigned failure, bool failed_pipeline_handle = false) {
     live.clear(); allocation_call = 0; fail_call = failure;
@@ -148,7 +142,6 @@ unsigned exercise(unsigned failure, bool failed_pipeline_handle = false) {
     vk.vkCreateComputePipelines = pipeline; vk.vkDestroyPipeline = destroy_pipeline;
     FfxInterface sdk_interface{};
     sdk_interface.scratchBuffer = &backend;
-    sdk_interface.fpGetPermutationBlobByIndex = blob;
     sdk_interface.fpGetDeviceCapabilities = capabilities;
     FfxPipelineDescription description{};
     FfxSamplerDescription samples[2]{};
@@ -158,8 +151,13 @@ unsigned exercise(unsigned failure, bool failed_pipeline_handle = false) {
     }
     description.samplers = samples;
     description.samplerCount = 2;
+    static const uint32_t dummy_spirv = 0;
+    FfxShaderBlob shader_blob{};
+    shader_blob.data = reinterpret_cast<const uint8_t*>(&dummy_spirv);
+    shader_blob.size = sizeof(dummy_spirv);
+    shader_blob.entryName = "CS";
     FfxPipelineState output{};
-    const auto result = CreatePipelineVK(&sdk_interface, FFX_EFFECT_FRAMEINTERPOLATION, 0, 0, &description, 0, &output);
+    const auto result = CreatePipelineVK(&sdk_interface, &shader_blob, &description, 0, &output);
     const auto calls = allocation_call;
     if (failure) {
         if (result == FFX_OK || !live.empty() || effect.nextPipelineLayout || output.pipeline || output.rootSignature)
@@ -257,7 +255,13 @@ unsigned exercise_backend(unsigned failure) {
     return calls;
 }
 
-FfxErrorCode schedule([[maybe_unused]] FfxInterface* backendInterface, [[maybe_unused]] const FfxGpuJobDescription* job) { ++scheduled_jobs; return FFX_OK; }
+FfxErrorCode next_job([[maybe_unused]] FfxInterface* backendInterface, FfxGpuJobDescription** outJob) {
+    static FfxGpuJobDescription job{};
+    job = {};
+    *outJob = &job;
+    ++scheduled_jobs;
+    return FFX_OK;
+}
 void exercise_upload(unsigned failure) {
     live.clear(); mapped_memory.clear(); mapped = false; allocation_call = 0; fail_call = 0; scheduled_jobs = 0;
     const auto physical = fake_handle<VkPhysicalDevice>(1);
@@ -270,16 +274,16 @@ void exercise_upload(unsigned failure) {
     FfxInterface sdk_interface{};
     sdk_interface.device = reinterpret_cast<FfxDevice>(&device);
     sdk_interface.scratchBuffer = scratch.data(); sdk_interface.scratchBufferSize = scratch.size() * sizeof(Block);
-    sdk_interface.fpCreateResource = CreateResourceVK; sdk_interface.fpScheduleGpuJob = schedule;
+    sdk_interface.fpCreateResource = CreateResourceVK; sdk_interface.fpQueryNextGpuJobDesc = next_job;
     uint32_t effect = UINT32_MAX;
     if (CreateBackendContextVK(&sdk_interface, FFX_EFFECT_SHAREDRESOURCES, nullptr, &effect) != FFX_OK)
         throw std::runtime_error("Upload fixture backend setup failed");
     allocation_call = 0; fail_call = failure;
     FfxCreateResourceDescription description{};
-    description.heapType = FFX_HEAP_TYPE_DEFAULT;
-    description.resourceDescription = {FFX_RESOURCE_TYPE_BUFFER, FFX_SURFACE_FORMAT_UNKNOWN, 4, 4, 1, 1,
-        FFX_RESOURCE_FLAGS_NONE, FFX_RESOURCE_USAGE_UAV};
-    description.initialState = FFX_RESOURCE_STATE_UNORDERED_ACCESS;
+    description.heapInfo.heapType = FFX_HEAP_TYPE_DEFAULT;
+    description.resourceDescription = {FFX_API_RESOURCE_TYPE_BUFFER, FFX_API_SURFACE_FORMAT_UNKNOWN, 4, 4, 1, 1,
+        FFX_API_RESOURCE_FLAGS_NONE, FFX_API_RESOURCE_USAGE_UAV};
+    description.initialState = FFX_API_RESOURCE_STATE_UNORDERED_ACCESS;
     description.initData = FfxResourceInitData::FfxResourceInitValue(4, 0);
     FfxResourceInternal resource{};
     const auto result = CreateResourceVK(&sdk_interface, &description, effect, &resource);

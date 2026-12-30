@@ -101,7 +101,7 @@ public:
     void invalidate_history() noexcept;
     uint64_t gpu_memory_bytes() const noexcept;
     static constexpr const char* sdk_commit() noexcept { return "c6efa6bf7f2027b3ec94f28578bb5965eabb9e55"; }
-    static constexpr const char* version() noexcept { return "FSR 3.1.4 / FidelityFX SDK 1.1.4"; }
+    static constexpr const char* version() noexcept { return "FSR 3.1.6 / FidelityFX SDK 2.4.0"; }
 
 private:
     struct Impl;

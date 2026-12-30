@@ -16,7 +16,7 @@ def replace_once(source: str, before: str, after: str) -> str:
 
 
 def transactional_pipeline(source: str) -> str:
-    begin = source.index("FfxErrorCode CreatePipelineVK(FfxInterface* backendInterface,\n")
+    begin = source.index("FfxErrorCode CreatePipelineVK(\n    FfxInterface* backendInterface,\n")
     end = source.index("\nFfxErrorCode DestroyPipelineVK(", begin)
     function = source[begin:end]
     declaration = "    BackendContext_VK::PipelineLayout* pPipelineLayout = &backendContext->pPipelineLayouts[effectContext.nextPipelineLayout++];"
@@ -128,12 +128,51 @@ def provider_record_views(source: str) -> str:
         "    }")
 
 
+def bound_descriptor_pool(source: str) -> str:
+    # FidelityFX SDK 2.4.0 raised FFX_MAX_RESOURCE_COUNT (64->512) and
+    # FFX_MAX_PASS_COUNT (50->200) for ML effects, inflating the global pool to
+    # 73.7M descriptors (~4.7 GiB on drivers with fixed-size descriptor pools
+    # like Intel Mesa ANV). FSR 3.1.6 uses 18 passes (720 sets, <15k descriptors).
+    before = """        VkDescriptorPoolSize poolSizes[] = {
+            { VK_DESCRIPTOR_TYPE_SAMPLER, backendContext->maxEffectContexts * FFX_MAX_RESOURCE_COUNT * FFX_MAX_PASS_COUNT * FFX_MAX_QUEUED_FRAMES * MAX_PIPELINE_USAGE_PER_FRAME },
+            { VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, backendContext->maxEffectContexts * FFX_MAX_RESOURCE_COUNT * FFX_MAX_PASS_COUNT * FFX_MAX_QUEUED_FRAMES * MAX_PIPELINE_USAGE_PER_FRAME },
+            { VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, backendContext->maxEffectContexts * FFX_MAX_RESOURCE_COUNT * FFX_MAX_PASS_COUNT * FFX_MAX_QUEUED_FRAMES * MAX_PIPELINE_USAGE_PER_FRAME },
+            { VK_DESCRIPTOR_TYPE_SAMPLER, backendContext->maxEffectContexts * FFX_MAX_RESOURCE_COUNT * FFX_MAX_PASS_COUNT * FFX_MAX_QUEUED_FRAMES * MAX_PIPELINE_USAGE_PER_FRAME },
+            { VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, backendContext->maxEffectContexts * FFX_MAX_RESOURCE_COUNT * FFX_MAX_PASS_COUNT * FFX_MAX_QUEUED_FRAMES * MAX_PIPELINE_USAGE_PER_FRAME },
+            { VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, backendContext->maxEffectContexts * FFX_MAX_RESOURCE_COUNT * FFX_MAX_PASS_COUNT * FFX_MAX_QUEUED_FRAMES * MAX_PIPELINE_USAGE_PER_FRAME },
+        };
+
+        descriptorPoolCreateInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+        descriptorPoolCreateInfo.pNext = nullptr;
+        descriptorPoolCreateInfo.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
+        descriptorPoolCreateInfo.poolSizeCount = static_cast<uint32_t>(_countof(poolSizes));
+        descriptorPoolCreateInfo.pPoolSizes = poolSizes;
+        descriptorPoolCreateInfo.maxSets = backendContext->maxEffectContexts * FFX_MAX_PASS_COUNT * MAX_PIPELINE_USAGE_PER_FRAME * FFX_MAX_QUEUED_FRAMES;"""
+    after = """        const uint32_t heavenMaxSets = backendContext->maxEffectContexts * 64u * MAX_PIPELINE_USAGE_PER_FRAME * FFX_MAX_QUEUED_FRAMES;
+        const uint32_t heavenDescriptorsPerType = heavenMaxSets * 16u;
+        VkDescriptorPoolSize poolSizes[] = {
+            { VK_DESCRIPTOR_TYPE_SAMPLER, heavenDescriptorsPerType },
+            { VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, heavenDescriptorsPerType },
+            { VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, heavenDescriptorsPerType },
+            { VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, heavenDescriptorsPerType },
+            { VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, heavenDescriptorsPerType },
+        };
+
+        descriptorPoolCreateInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+        descriptorPoolCreateInfo.pNext = nullptr;
+        descriptorPoolCreateInfo.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
+        descriptorPoolCreateInfo.poolSizeCount = static_cast<uint32_t>(_countof(poolSizes));
+        descriptorPoolCreateInfo.pPoolSizes = poolSizes;
+        descriptorPoolCreateInfo.maxSets = heavenMaxSets;"""
+    return replace_once(source, before, after)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    result = provider_record_views(validate_resource_upload(transactional_backend(transactional_pipeline(args.input.read_text()))))
+    result = bound_descriptor_pool(provider_record_views(validate_resource_upload(transactional_backend(transactional_pipeline(args.input.read_text())))))
     # Idempotent write: unchanged output keeps its timestamp, so the generated
     # backend is not recompiled after every CMake reconfigure.
     if not args.output.exists() or args.output.read_text() != result:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile pinned upstream GLSL and emit the SDK's actual shader-blob contract."""
+"""Compile pinned upstream HLSL with DXC and emit the SDK's shader-blob contract."""
 import argparse
 import concurrent.futures
 import hashlib
@@ -20,6 +20,15 @@ OF = ["prepare_luma", "compute_luminance_pyramid", "generate_scd_histogram",
       "filter_optical_flow_pass_v5", "scale_optical_flow_advanced_pass_v5"]
 CATEGORIES = ["cbv", "srvTexture", "uavTexture", "srvBuffer", "uavBuffer", "sampler", "rtAccelStruct"]
 
+# Non-overlapping Vulkan descriptor bindings in set 0 for HLSL b/t/u/s registers.
+# Sampler shift 320 MUST match SAMPLER_BINDING_SHIFT in Kits/FidelityFX/backend/vk/ffx_vk.cpp.
+VK_REGISTER_SHIFTS = [
+    "-fvk-b-shift", "0", "0",
+    "-fvk-t-shift", "64", "0",
+    "-fvk-u-shift", "192", "0",
+    "-fvk-s-shift", "320", "0",
+]
+
 
 def main():
     p = argparse.ArgumentParser()
@@ -33,8 +42,9 @@ def main():
     a.output.parent.mkdir(parents=True, exist_ok=True)
     work = a.output.parent / "spirv"
     work.mkdir(exist_ok=True)
-    gpu = a.sdk / "sdk/include/FidelityFX/gpu"
-    shaders = a.sdk / "sdk/src/backends/vk/shaders"
+    api_gpu = a.sdk / "Kits/FidelityFX/api/internal/gpu"
+    fsr3_gpu = a.sdk / "Kits/FidelityFX/framegeneration/fsr3/include/gpu"
+    shaders = a.sdk / "Kits/FidelityFX/framegeneration/fsr3/internal/shaders"
 
     def compile_one(item):
         effect, pass_id, name, permutation = item
@@ -42,14 +52,19 @@ def main():
         stem = f"ffx_{group}_{name + '_' if name else ''}pass"
         if name.endswith("pass_v5"):
             stem = f"ffx_{group}_{name}"
-        src = shaders / group / (stem + ".glsl")
+        src = shaders / (stem + ".hlsl")
         if not src.is_file():
             raise RuntimeError(f"Missing pinned shader: {src}")
         dest = work / f"{effect}_{pass_id}_{permutation}.spv"
         # Filament creates a Vulkan 1.1 instance. All required subgroup and
         # storage operations are available in its SPIR-V 1.3 environment.
-        args = [a.compiler, "-V", "--target-env", "vulkan1.1", "-S", "comp", "-Os",
-                "-DFFX_GLSL=1", "-DFFX_GPU=1", "-DFFX_HALF=0", f"-I{gpu}", f"-I{gpu / group}"]
+        args = [
+            a.compiler, "-spirv", "-fspv-target-env=vulkan1.1",
+            "-T", "cs_6_2", "-E", "CS", "-O3",
+            "-DFFX_HLSL=1", "-DFFX_GPU=1", "-DFFX_HALF=0",
+            f"-I{api_gpu}", f"-I{fsr3_gpu}", f"-I{shaders}",
+            *VK_REGISTER_SHIFTS,
+        ]
         if effect == "fi":
             definitions = {"LOW_RES_MOTION_VECTORS": permutation & 1,
                            "JITTER_MOTION_VECTORS": (permutation >> 1) & 1,
@@ -62,7 +77,7 @@ def main():
             args += [f"-DFFX_FRAMEINTERPOLATION_OPTION_{key}={value}" for key, value in definitions.items()]
         else:
             args += [f"-DFFX_OPTICALFLOW_OPTION_HDR_COLOR_INPUT={permutation}"]
-        result = subprocess.run(args + [str(src), "-o", str(dest)], capture_output=True, text=True)
+        result = subprocess.run(args + [str(src), "-Fo", str(dest)], capture_output=True, text=True)
         if result.returncode:
             raise RuntimeError(f"{src}:\n{result.stdout}\n{result.stderr}")
         data = dest.read_bytes()
@@ -82,10 +97,10 @@ def main():
     items += [("of", i, name, perm) for i, name in enumerate(OF) for perm in range(2)]
     with concurrent.futures.ThreadPoolExecutor(max_workers=a.jobs) as pool:
         results = list(pool.map(compile_one, items))
-    output = ["// Generated from official FidelityFX SDK 1.1.4 GLSL; do not edit.",
-              '#include "ffx_shader_blobs.h"', '#include <cstring>',
-              '#include <FidelityFX/host/ffx_frameinterpolation.h>',
-              '#include <FidelityFX/host/ffx_opticalflow.h>']
+    output = ["// Generated from official FidelityFX SDK 2.4.0 HLSL via DXC; do not edit.",
+              '#include "ffx_frameinterpolation_shaderblobs.h"',
+              '#include "ffx_opticalflow_shaderblobs.h"',
+              '#include <cstring>']
     names = []
     receipts = []
     for (effect, pass_id, _, perm), data, bindings in results:
@@ -93,7 +108,7 @@ def main():
         names.append((effect, pass_id, perm, key))
         words = struct.unpack(f"<{len(data) // 4}I", data)
         output.append(f"alignas(4) static const uint32_t code_{key}[] = {{" + ','.join(hex(v) for v in words) + "};")
-        fields = [f"reinterpret_cast<const uint8_t*>(code_{key})", str(len(data))]
+        fields = [f"reinterpret_cast<const uint8_t*>(code_{key})", str(len(data)), '"CS"']
         groups = [[b for b in bindings if b["category"] == c] for c in CATEGORIES]
         fields += [str(len(g)) for g in groups]
         for cat, group in zip(CATEGORIES, groups):
@@ -108,23 +123,38 @@ def main():
         output.append(f"static const FfxShaderBlob blob_{key} = {{" + ','.join(fields) + "};")
         receipts.append({"effect": effect, "pass": pass_id, "permutation": perm,
                          "sha256": hashlib.sha256(data).hexdigest(), "descriptors": bindings})
-    output += ['extern "C" FfxErrorCode ffxGetPermutationBlobByIndex(FfxEffect effect, FfxPass pass, FfxBindStage stage, uint32_t options, FfxShaderBlob* out) {',
-               'if (!out || stage != FFX_BIND_COMPUTE_SHADER_STAGE) return FFX_ERROR_INVALID_ARGUMENT;',
-               'const FfxShaderBlob* blob = nullptr;']
+    output += [
+        'extern "C" FfxErrorCode frameInterpolationGetPermutationBlobByIndex(FfxFrameInterpolationPass passId, uint32_t permutationOptions, FfxShaderBlob* outBlob) {',
+        'if (!outBlob) return FFX_ERROR_INVALID_ARGUMENT;',
+        'const FfxShaderBlob* blob = nullptr;',
+        'const uint32_t perm = (permutationOptions & 7u);',
+    ]
     for effect, pass_id, perm, key in names:
-        enum = "FFX_EFFECT_FRAMEINTERPOLATION" if effect == "fi" else "FFX_EFFECT_OPTICALFLOW"
-        mask = "(options & 7u)" if effect == "fi" else "((options >> 2u) & 1u)"
-        output.append(f"if (effect == {enum} && pass == {pass_id} && {mask} == {perm}) blob = &blob_{key};")
-    output += ['if (!blob) return FFX_ERROR_INVALID_ARGUMENT;',
-               'std::memcpy(out, blob, sizeof(*out)); return FFX_OK; }',
-               'extern "C" FfxErrorCode ffxIsWave64(FfxEffect, uint32_t, bool& wave64) { wave64 = false; return FFX_OK; }']
-    # Vulkan GLSL wave32/wave64 source arguments are identical upstream. Let
-    # Vulkan use its native subgroup width; the portable build uses FP32 math.
+        if effect == "fi":
+            output.append(f"if (static_cast<uint32_t>(passId) == {pass_id}u && perm == {perm}u) blob = &blob_{key};")
+    output += [
+        'if (!blob) return FFX_ERROR_INVALID_ARGUMENT;',
+        'std::memcpy(outBlob, blob, sizeof(*outBlob)); return FFX_OK; }',
+        'extern "C" FfxErrorCode frameInterpolationIsWave64(uint32_t, bool& isWave64) { isWave64 = false; return FFX_OK; }',
+        'extern "C" FfxErrorCode opticalflowGetPermutationBlobByIndex(FfxOpticalflowPass passId, uint32_t permutationOptions, FfxShaderBlob* outBlob) {',
+        'if (!outBlob) return FFX_ERROR_INVALID_ARGUMENT;',
+        'const FfxShaderBlob* blob = nullptr;',
+        'const uint32_t perm = ((permutationOptions >> 2u) & 1u);',
+    ]
+    for effect, pass_id, perm, key in names:
+        if effect == "of":
+            output.append(f"if (static_cast<uint32_t>(passId) == {pass_id}u && perm == {perm}u) blob = &blob_{key};")
+    output += [
+        'if (!blob) return FFX_ERROR_INVALID_ARGUMENT;',
+        'std::memcpy(outBlob, blob, sizeof(*outBlob)); return FFX_OK; }',
+        'extern "C" FfxErrorCode opticalflowIsWave64(uint32_t, bool& isWave64) { isWave64 = false; return FFX_OK; }',
+    ]
+    # Let Vulkan use its native subgroup width; the portable build uses FP32 math.
     temporary = a.output.with_suffix(".tmp")
     temporary.write_text('\n'.join(output) + '\n')
     temporary.replace(a.output)
     a.output.with_suffix(".json").write_text(json.dumps({"schema": 2, "precision": "fp32", "target_environment": "vulkan1.1", "spirv_version": "1.3", "spirv_validated": bool(a.validator), "shaders": receipts}, indent=2) + '\n')
-    print(f"Compiled {len(results)} real FSR 3.1 Vulkan shader permutations")
+    print(f"Compiled {len(results)} real FSR 3.1.6 Vulkan shader permutations")
 
 
 if __name__ == "__main__":

@@ -66,8 +66,8 @@ class PackageMetadataTest(unittest.TestCase):
         self.licenses = self.stage / 'licenses'
         self.sdk = self.root / 'SDK source'; self.sdk.mkdir()
         self.headers = self.root / 'verified headers'; self.headers.mkdir()
-        for relative, name in [('LICENSE.txt', 'FidelityFX-SDK.txt'),
-                ('sdk/tools/ffx_shader_compiler/libs/SPIRV-Reflect/LICENSE', 'SPIRV-Reflect.txt')]:
+        for relative, name in [('Kits/FidelityFX/docs/license.md', 'FidelityFX-SDK.txt'),
+                ('third_party/SPIRV-Reflect/LICENSE', 'SPIRV-Reflect.txt')]:
             source = self.sdk / relative; source.parent.mkdir(parents=True, exist_ok=True); source.write_text(name)
             output = self.licenses / 'repository/packaging/licenses' / name
             output.parent.mkdir(parents=True, exist_ok=True); output.write_bytes(source.read_bytes())
@@ -148,9 +148,9 @@ class PackageMetadataTest(unittest.TestCase):
     def test_git_autocrlf_checkout_keeps_exact_pinned_fsr_notices(self):
         """Real Git/collector/notice comparison; SDK provenance remains mocked."""
         notices = [
-            ('LICENSE.txt', 'FidelityFX-SDK.txt',
-             '82cf74fc23885107c7f69249ac3f1dac55898ff68320eb2c753984cae6b2d78a'),
-            ('sdk/tools/ffx_shader_compiler/libs/SPIRV-Reflect/LICENSE', 'SPIRV-Reflect.txt',
+            ('Kits/FidelityFX/docs/license.md', 'FidelityFX-SDK.txt',
+             '32357259b965d6a8001e9e508ba60eda6034027c5923a7d226ffbaff813c2bfb'),
+            ('third_party/SPIRV-Reflect/LICENSE', 'SPIRV-Reflect.txt',
              'c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4')]
         spec = importlib.util.spec_from_file_location('notice_collector', ROOT / 'scripts/collect_licenses.py')
         collector = importlib.util.module_from_spec(spec)

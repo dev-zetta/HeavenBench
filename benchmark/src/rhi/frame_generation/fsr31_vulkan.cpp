@@ -3,9 +3,9 @@
 #include "fsr31_distortion_contract.h"
 
 #include <bit>
-#include <FidelityFX/host/backends/vk/ffx_vk.h>
-#include <FidelityFX/host/ffx_frameinterpolation.h>
-#include <FidelityFX/host/ffx_opticalflow.h>
+#include <backend/vk/ffx_vk.h>
+#include <ffx_frameinterpolation.h>
+#include <ffx_opticalflow.h>
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -26,7 +26,7 @@ bool same_extent(VkExtent2D a, VkExtent2D b) {
     return a.width == b.width && a.height == b.height;
 }
 
-FfxDimensions2D dimensions(VkExtent2D e) { return {e.width, e.height}; }
+FfxApiDimensions2D dimensions(VkExtent2D e) { return {e.width, e.height}; }
 
 bool finite_basis(const std::array<float, 3>& v) {
     float length_squared = 0.0f;
@@ -37,7 +37,7 @@ bool finite_basis(const std::array<float, 3>& v) {
     return std::abs(length_squared - 1.0f) < 0.01f;
 }
 
-FfxResource image_resource(const Fsr31VulkanImage& image, const wchar_t* name) {
+FfxApiResource image_resource(const Fsr31VulkanImage& image, const wchar_t* name) {
     VkImageCreateInfo info{VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO};
     info.imageType = VK_IMAGE_TYPE_2D;
     info.format = image.format;
@@ -48,7 +48,7 @@ FfxResource image_resource(const Fsr31VulkanImage& image, const wchar_t* name) {
     info.usage = image.usage;
     const auto description = ffxGetImageResourceDescriptionVK(image.image, info);
     return ffxGetResourceVK(reinterpret_cast<void*>(image.image), description, name,
-        image.layout == VK_IMAGE_LAYOUT_GENERAL ? FFX_RESOURCE_STATE_UNORDERED_ACCESS : FFX_RESOURCE_STATE_COMPUTE_READ);
+        image.layout == VK_IMAGE_LAYOUT_GENERAL ? FFX_API_RESOURCE_STATE_UNORDERED_ACCESS : FFX_API_RESOURCE_STATE_COMPUTE_READ);
 }
 
 } // namespace
@@ -82,7 +82,7 @@ struct Fsr31Vulkan::Impl {
         if (shared_created) backend.fpDestroyBackendContext(&backend, shared_context);
     }
 
-    FfxResource resource(size_t index) {
+    FfxApiResource resource(size_t index) {
         return backend.fpGetResource(&backend, shared[index]);
     }
 
@@ -126,7 +126,7 @@ struct Fsr31Vulkan::Impl {
         vkGetPhysicalDeviceFormatProperties(config.physical_device, config.color_format, &color_properties);
         constexpr VkFormatFeatureFlags color_required = VK_FORMAT_FEATURE_STORAGE_IMAGE_BIT | VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT;
         if ((color_properties.optimalTilingFeatures & color_required) != color_required ||
-            ffxGetSurfaceFormatVK(config.color_format) == FFX_SURFACE_FORMAT_UNKNOWN) {
+            ffxGetSurfaceFormatVK(config.color_format) == FFX_API_SURFACE_FORMAT_UNKNOWN) {
             return std::unexpected("FSR 3.1 color format must support sampled and storage images");
         }
         const size_t scratch_bytes = ffxGetScratchMemorySizeVK(config.physical_device, 3);
@@ -178,7 +178,7 @@ struct Fsr31Vulkan::Impl {
             if (result != FFX_OK) return std::unexpected(sdk_error("Shared image allocation", result));
             ++shared_count;
         }
-        FfxEffectMemoryUsage shared_memory{}, optical_memory{}, interpolation_memory{};
+        FfxApiEffectMemoryUsage shared_memory{}, optical_memory{}, interpolation_memory{};
         backend.fpGetEffectGpuMemoryUsage(&backend, shared_context, &shared_memory);
         ffxOpticalflowContextGetGpuMemoryUsage(optical_flow.get(), &optical_memory);
         ffxFrameInterpolationContextGetGpuMemoryUsage(interpolation.get(), &interpolation_memory);
@@ -274,7 +274,7 @@ std::expected<bool, std::string> Fsr31Vulkan::record(const Fsr31VulkanFrame& fra
     }
     if (result != FFX_OK) { state.force_reset = true; return std::unexpected(sdk_error("Interpolation prepare", result)); }
 
-    const auto transfer = static_cast<FfxBackbufferTransferFunction>(frame.transfer_function);
+    const auto transfer = static_cast<FfxApiBackbufferTransferFunction>(frame.transfer_function);
     FfxOpticalflowDispatchDescription optical{};
     optical.commandList = commands;
     optical.color = color;

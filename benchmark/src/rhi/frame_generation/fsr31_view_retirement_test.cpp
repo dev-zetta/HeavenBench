@@ -102,19 +102,19 @@ struct Harness {
         std::vector<FfxResourceInternal> imported;
         const auto first = getDynamicResourcesStartIndex(context);
         for (unsigned i = 0; i != count; ++i) {
-            FfxResource resource{};
+            FfxApiResource resource{};
             resource.resource = fake_handle<void*>(1000 + i);
-            resource.state = FFX_RESOURCE_STATE_COMPUTE_READ;
-            resource.description.type = FFX_RESOURCE_TYPE_TEXTURE2D;
-            resource.description.format = FFX_SURFACE_FORMAT_R8G8B8A8_UNORM;
+            resource.state = FFX_API_RESOURCE_STATE_COMPUTE_READ;
+            resource.description.type = FFX_API_RESOURCE_TYPE_TEXTURE2D;
+            resource.description.format = FFX_API_SURFACE_FORMAT_R8G8B8A8_UNORM;
             resource.description.width = resource.description.height = 64;
             resource.description.depth = resource.description.mipCount = 1;
-            resource.description.usage = i < count - uav_count ? FFX_RESOURCE_USAGE_READ_ONLY : FFX_RESOURCE_USAGE_UAV;
+            resource.description.usage = i < count - uav_count ? FFX_API_RESOURCE_USAGE_READ_ONLY : FFX_API_RESOURCE_USAGE_UAV;
             FfxResourceInternal output{};
             require(RegisterResourceVK(&sdk_interface, &resource, context, &output) == FFX_OK,
                 "Actual SDK registration failed");
             imported.push_back(output);
-            backend.pResources[output.internalIndex].currentState = FFX_RESOURCE_STATE_COPY_DEST;
+            backend.pResources[output.internalIndex].currentState = FFX_API_RESOURCE_STATE_COPY_DEST;
         }
         require(UnregisterResourcesVK(&sdk_interface,
             fake_handle<FfxCommandList>(1), context) == FFX_OK,

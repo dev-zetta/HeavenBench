@@ -41,10 +41,13 @@ package_options=(--skip-build --cpu-arch "$CPU_ARCH" --output-dir "$OUTPUT_DIR")
 if [[ "$EXPERIMENTAL_FSR3" == 1 ]]; then
     command -v glslangValidator >/dev/null || { echo 'glslangValidator is required for experimental FSR' >&2; exit 1; }
     command -v spirv-val >/dev/null || { echo 'spirv-val is required for experimental FSR packaging' >&2; exit 1; }
-    sdk="$HEAVEN_BUILD_ROOT/dependencies/fidelityfx-sdk-1.1.4"
+    sdk="$HEAVEN_BUILD_ROOT/dependencies/fidelityfx-sdk-2.4.0"
+    dxc_dir="$HEAVEN_BUILD_ROOT/toolchains/dxc-v1.10.2611"
     python3 "$SCRIPT_DIR/fetch_fsr31.py" --output "$sdk"
+    python3 "$SCRIPT_DIR/fetch_dxc.py" --output "$dxc_dir"
     configuration=(--cmake-arg -DHEAVEN_ENABLE_FSR3=ON --cmake-arg -DHEAVEN_ENABLE_DLSS=OFF \
-        --cmake-arg "-DHEAVEN_FSR31_SOURCE=$sdk" --cmake-arg -DHEAVEN_FSR31_NATIVE_TEST=OFF)
+        --cmake-arg "-DHEAVEN_FSR31_SOURCE=$sdk" --cmake-arg "-DHEAVEN_FSR_DXC=$dxc_dir/bin/dxc" \
+        --cmake-arg -DHEAVEN_FSR31_NATIVE_TEST=OFF)
     package_options+=(--experimental-fsr3 --source-manifest "$SOURCE_MANIFEST")
     mkdir -p "$OUTPUT_DIR/metadata"
     cp "$sdk/heavenbench-source.json" "$OUTPUT_DIR/metadata/fidelityfx-source.json"
