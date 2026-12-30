@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.7 — 2026-12-31
+
+- Changing the UI language or music volume no longer cancels a running benchmark.
+- Stable ImGui IDs (`tr_stable`) keep window and tab state identical across languages.
+- Guard against cyclic or excessively deep `NodeReference` chains when loading scenes.
+- Tessellation cache hygiene: obsolete archive versions and stale staging directories are swept, and superseded entries are dropped on finish.
+- Cloth and flag surfaces now rebuild tangents from UVs and topology instead of normals only.
+- Depth pre-pass targets clamp to at least 1x1; rope and cloth simulations sanitise non-finite or negative time steps.
+- Cap recorded frame statistics at 262144 frames (oldest half dropped) to bound memory in long sessions.
+- CI: frame-generation workflow builds and tests the FSR 3.1 provider on `main` and pull requests.
+- Android advances to versionCode **13**.
+
 ## 1.2.6 — 2026-12-30
 
 - Add UI localization for all **24 official EU languages** (`en`, `bg`, `hr`, `cs`, `da`, `nl`, `et`, `fi`, `fr`, `de`, `el`, `hu`, `ga`, `it`, `lv`, `lt`, `mt`, `pl`, `pt`, `ro`, `sk`, `sl`, `es`, `sv`) backed by `benchmark/translations/eu_24.json` and `scripts/gen_localization_data.py`.
