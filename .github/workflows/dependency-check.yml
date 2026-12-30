@@ -1,0 +1,72 @@
+name: Dependency Check
+
+on:
+  schedule:
+    # Weekly on Monday at 09:30 UTC (after Dependabot's 09:00 UTC window).
+    - cron: '30 9 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: dependency-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-dependencies:
+    name: Check pinned C++, SDK and Android dependencies
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Run dependency checker unit tests
+        run: python3 -B -m unittest tests/check_dependencies_test.py
+
+      - name: Query upstream dependency versions
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          python3 -B scripts/check_dependencies.py --format json --output /tmp/deps.json --markdown-output /tmp/deps.md
+          status=$?
+          set -e
+          cat /tmp/deps.md >> "$GITHUB_STEP_SUMMARY"
+
+          outdated="$(python3 -c 'import json; d=json.load(open("/tmp/deps.json")); print(sum(1 for r in d if r["status"]=="outdated"))')"
+          errors="$(python3 -c 'import json; d=json.load(open("/tmp/deps.json")); print(sum(1 for r in d if r["status"]=="error"))')"
+          echo "outdated=$outdated" >> "$GITHUB_OUTPUT"
+          echo "errors=$errors" >> "$GITHUB_OUTPUT"
+          echo "exit_code=$status" >> "$GITHUB_OUTPUT"
+
+      - name: Sync tracking issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OUTDATED: ${{ steps.check.outputs.outdated }}
+          ERRORS: ${{ steps.check.outputs.errors }}
+        run: |
+          TITLE="chore(deps): upstream C++ & SDK dependency updates"
+          ISSUE_NUM="$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title --jq ".[] | select(.title == \"$TITLE\") | .number" | head -n 1)"
+
+          if [[ "$OUTDATED" -gt 0 ]]; then
+            # Ensure the dependencies label exists (best-effort).
+            gh label create dependencies --description "Pull requests and issues that update a dependency file" --color 0366d6 2>/dev/null || true
+            if [[ -n "$ISSUE_NUM" ]]; then
+              gh issue edit "$ISSUE_NUM" --body-file /tmp/deps.md
+              echo "Updated tracking issue #$ISSUE_NUM"
+            else
+              gh issue create --title "$TITLE" --label dependencies --body-file /tmp/deps.md
+            fi
+          elif [[ "$ERRORS" -eq 0 && -n "$ISSUE_NUM" ]]; then
+            gh issue comment "$ISSUE_NUM" --body "All tracked C++, SDK, and Android pins are now up to date. Closing this tracking issue."
+            gh issue close "$ISSUE_NUM"
+          fi
+
+      - name: Fail job if upstream checks errored
+        if: steps.check.outputs.errors != '0'
+        run: |
+          echo "One or more upstream dependency checks failed; see job summary." >&2
+          exit 1
