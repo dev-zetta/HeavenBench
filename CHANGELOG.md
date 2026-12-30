@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.5 — 2026-12-30
+
+- Migrate optional FSR 3.1 frame generation from FidelityFX SDK **v1.1.4** (FSR 3.1.4, GLSL) to **v2.4.0** (FSR 3.1.6, HLSL), adding SHA-256-verified DXC (`v1.10.2611`) and `SPIRV-Reflect` fetchers (`scripts/fetch_dxc.py`, `scripts/fetch_fsr31.py`), porting `generate_fsr31_shaders.py` to compile all 102 HLSL permutations to Vulkan 1.1 / SPIR-V 1.3 via DXC, updating `Fsr31Vulkan` and both CPU lifetime regressions for v2.4.0 types/contracts, and bounding the v2.4.0 Vulkan global descriptor pool allocation so Intel Mesa ANV and other fixed-pool drivers initialize cleanly.
+- Upgrade Android build toolchain to **Gradle 9.9.4**, **Android Gradle Plugin 9.5.3**, **compileSdk / targetSdk 36**, and **Build Tools 36.0.0**, removing the obsolete `android.useAndroidX=false` property rejected by AGP 9+.
+- Android advances to versionCode **11** with the same application ID and persistent signing identity used by 1.2.0–1.2.4.
+
 ## 1.2.4 — 2026-12-30
 
 - Rebase Google Filament extensions onto public Filament **v1.82.0** (`7784a775b8`), updating HeavenBench's contact-shadow shader guards and host variant/contact-helper contract tests for Filament's new `MATERIAL_HAS_SHADOWING` / `RUNTIME_CONFIG_HAS_SHADOWING` split, and regenerate all 49 production `.filamat` packages and `materials_data.{h,cpp}` for material package version **82**.

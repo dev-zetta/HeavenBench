@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.25)
 # third_party/stb_vorbis.c compiles with the C toolchain, mirroring the
 # top-level project's bundled lz4.c precedent. Our own renderer code is all
 # C++ (the standard is set per-target below); enabling C does not change it.
-project(HeavenBench VERSION 1.2.4 LANGUAGES C CXX)
+project(HeavenBench VERSION 1.2.5 LANGUAGES C CXX)
 
 option(HEAVEN_BUILD_GPU_LAB "Build optional headless GPU hardware diagnostics" OFF)
 option(HEAVEN_BUILD_FILAMENT_TESTS "Build upstream Filament tests on a native desktop" OFF)
@@ -423,6 +423,7 @@ if(HEAVEN_ENABLE_FSR3)
     list(APPEND RHI_SOURCES src/rhi/frame_generation/frame_generation_platform.cpp
         src/rhi/frame_generation/frame_generation_capture.cpp
         src/rhi/frame_generation/frame_generation_present_trace.cpp)
+    find_program(HEAVEN_FSR_GLSLANG glslangValidator REQUIRED)
     set(fg_ui_spirv "${CMAKE_CURRENT_BINARY_DIR}/fg_ui.spv")
     set(fg_ui_header "${CMAKE_CURRENT_BINARY_DIR}/fg_ui_spirv.h")
     add_custom_command(OUTPUT "${fg_ui_header}"
