@@ -56,7 +56,7 @@ bool run_contract() {
         const bool expected_ssr = (key & 0x3b) == 0x39;
         const bool expected_motion = (key & 0x3b) == 0x38;
         const bool expected_depth = dep && !(key & 0x02) && !expected_ssr;
-        const bool expected_standard = !dep && !(key & 0x10) && (!(key & 0x20) || (key & 0x02));
+        const bool expected_standard = !dep && !(key & 0x10);
         const bool expected_valid = expected_standard || expected_depth || expected_ssr;
         check(Variant::isSSRVariant(v) == expected_ssr, "SSR classification", key);
         check(Variant::isMotionVectorsVariant(v) == expected_motion,
@@ -69,7 +69,7 @@ bool run_contract() {
         ssr_count += expected_ssr;
         motion_count += expected_motion;
     }
-    check(valid_count == 28 && depth_count == 14 && ssr_count == 2 && motion_count == 2,
+    check(valid_count == 32 && depth_count == 14 && ssr_count == 2 && motion_count == 2,
             "complete variant partition", 0);
 
     const auto lit = filament::VariantUtils::getLitVariants();
@@ -168,12 +168,12 @@ bool run_contract() {
         }
     }
 
-    // Fog is a color specialization now (the old standard variant bit 0x10 was
-    // removed in Filament 1.81). Verify standard filtering and fog specialization.
+    // Fog (1.81) and SRE shadow-receiver (1.82) are now color specializations
+    // (filterVariant always clears SRE=0x02, while S2D=0x20 remains lit-only).
     for (bool is_lit : {false, true}) {
-        Variant standard(static_cast<Variant::type_t>(0x02));
-        check(Variant::filterVariant(standard, is_lit).key == (is_lit ? 0x02 : 0x00),
-                "material filter preserves standard lit bit", standard.key);
+        Variant standard(static_cast<Variant::type_t>(0x22));
+        check(Variant::filterVariant(standard, is_lit).key == (is_lit ? 0x20 : 0x00),
+                "material filter clears SRE and preserves lit-only S2D", standard.key);
         filament::DynamicSpecConstKey all(0x0f);
         check(filament::DynamicSpecConstKey::filterProgramSpecKey(standard, all,
                 filament::MaterialDomain::SURFACE, is_lit).key == (is_lit ? 0x0f : 0x08),

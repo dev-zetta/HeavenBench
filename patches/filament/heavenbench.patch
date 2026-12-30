@@ -34,7 +34,7 @@ index a3a50a60710cf8e92d676d12fce3a9c905dd5fbb..9e72b5b5b2283a753a8af76be3425493
          add_definitions(-DFILAMENT_SUPPORTS_EGL_ON_LINUX)
          set(FILAMENT_SUPPORTS_X11 FALSE)
 diff --git a/filament/backend/include/backend/DriverEnums.h b/filament/backend/include/backend/DriverEnums.h
-index f9c98f540404e18eea9bb1b342f59a292fa70c79..226c1b2db051872fc607bc2dd833fa85832f7ff9 100644
+index 026d9cc4511a054a953bea2857d58fa02b38f24c..49ccc5c57444d182bcb53556f4dfbafed17aa827 100644
 --- a/filament/backend/include/backend/DriverEnums.h
 +++ b/filament/backend/include/backend/DriverEnums.h
 @@ -23,6 +23,7 @@
@@ -264,7 +264,7 @@ index f1c539dddea7ff7df23427ca1d1ea59144f15ee6..98e91ad30fae0a4d8c063e0aa2965fa3
       * Check if the surface size has changed.
       * @param handle             The handle returned by createSwapChain()
 diff --git a/filament/backend/include/private/backend/DriverAPI.inc b/filament/backend/include/private/backend/DriverAPI.inc
-index ce004b8a863d486eca1d1bda9978402ebe58cb2d..ddd15d1726b3a496ca92f016168129b6b62e40d9 100644
+index a536661acd9b8d06d6cb710cec465baf24a0fac5..bc3b68138e05f890730ebce7a53230b6b8f521fa 100644
 --- a/filament/backend/include/private/backend/DriverAPI.inc
 +++ b/filament/backend/include/private/backend/DriverAPI.inc
 @@ -148,6 +148,8 @@ DECL_DRIVER_API_N(beginFrame,
@@ -611,10 +611,10 @@ index 0000000000000000000000000000000000000000..46da382824776adee2b61248d0dc9306
 +} // namespace filament::backend
 +#endif
 diff --git a/filament/backend/src/metal/MetalDriver.mm b/filament/backend/src/metal/MetalDriver.mm
-index 6c05fad4e2e757e11ab462dc4ceff19febbb22e4..3d372b016522315159eedf1d8ce8c99706ae1f4b 100644
+index b7a3e64ea3a50b3bb1f624e9f2245b3c42bed896..a7b21306a13695de1ce52ecc9982d7440cfb47f6 100644
 --- a/filament/backend/src/metal/MetalDriver.mm
 +++ b/filament/backend/src/metal/MetalDriver.mm
-@@ -2745,6 +2745,10 @@ void MetalDriver::draw(PipelineState ps, Handle<HwRenderPrimitive> rph,
+@@ -2759,6 +2759,10 @@ void MetalDriver::draw(PipelineState ps, Handle<HwRenderPrimitive> rph,
      draw2(indexOffset, indexCount, instanceCount);
  }
  
@@ -626,7 +626,7 @@ index 6c05fad4e2e757e11ab462dc4ceff19febbb22e4..3d372b016522315159eedf1d8ce8c997
      FILAMENT_CHECK_PRECONDITION(!isInRenderPass(mContext))
              << "dispatchCompute must be called outside of a render pass.";
 diff --git a/filament/backend/src/noop/NoopDriver.cpp b/filament/backend/src/noop/NoopDriver.cpp
-index 6f695081b9e8d2556ee5c98ed2c2821b4cc5c46d..8911e0ccb54d8371a518ed9ffdb0d2ce8763dfba 100644
+index 3bb2363143aa16946edc7d2d0f107e77affae432..114654c5a0cd1354ed41b6b3415b52eecd7fe5c3 100644
 --- a/filament/backend/src/noop/NoopDriver.cpp
 +++ b/filament/backend/src/noop/NoopDriver.cpp
 @@ -458,6 +458,10 @@ void NoopDriver::draw(PipelineState pipelineState, Handle<HwRenderPrimitive> rph
@@ -690,7 +690,7 @@ index 2ba9899917c27ef2a0c8640c4279168cd0910987..a69b68f2e7c7dd88311ab654469e4b8a
          void (FILAMENT_GL_APIENTRYP getQueryObjectuiv)(GLuint id, GLenum pname, GLuint* params);
          void (FILAMENT_GL_APIENTRYP getQueryObjectui64v)(GLuint id, GLenum pname, GLuint64* params);
 diff --git a/filament/backend/src/opengl/OpenGLDriver.cpp b/filament/backend/src/opengl/OpenGLDriver.cpp
-index 1d1d06783bbfbe220c76df415f5a0999145cbde2..ba3242f06d7a6b4423bfe52567d2d949219ad5c7 100644
+index 665d2a7953537a6ea91c761d8b8cfdab3d4fe2b8..2a92e04e89605e9c17befe2234944f81cc22c593 100644
 --- a/filament/backend/src/opengl/OpenGLDriver.cpp
 +++ b/filament/backend/src/opengl/OpenGLDriver.cpp
 @@ -23,6 +23,7 @@
@@ -712,7 +712,7 @@ index 1d1d06783bbfbe220c76df415f5a0999145cbde2..ba3242f06d7a6b4423bfe52567d2d949
  namespace {
  
  CallbackHandler::Callback syncCallbackWrapper = [](void* userData) {
-@@ -393,6 +398,7 @@ Dispatcher OpenGLDriver::getDispatcher() const noexcept {
+@@ -399,6 +404,7 @@ void OpenGLDriver::execute(std::function<void(void)> const& fn) {
  void OpenGLDriver::terminate() {
      // wait for the GPU to finish executing all commands
      glFinish();
@@ -720,7 +720,7 @@ index 1d1d06783bbfbe220c76df415f5a0999145cbde2..ba3242f06d7a6b4423bfe52567d2d949
  
      mShaderCompilerService.terminate();
  
-@@ -2417,6 +2423,12 @@ void OpenGLDriver::destroyProgram(Handle<HwProgram> ph) {
+@@ -2433,6 +2439,12 @@ void OpenGLDriver::destroyProgram(Handle<HwProgram> ph) {
      DEBUG_MARKER()
      if (ph) {
          OpenGLProgram const* p = handle_cast<OpenGLProgram*>(ph);
@@ -733,7 +733,7 @@ index 1d1d06783bbfbe220c76df415f5a0999145cbde2..ba3242f06d7a6b4423bfe52567d2d949
          destruct(ph, p);
      }
  }
-@@ -2535,6 +2547,9 @@ void OpenGLDriver::destroySwapChain(Handle<HwSwapChain> sch) {
+@@ -2551,6 +2563,9 @@ void OpenGLDriver::destroySwapChain(Handle<HwSwapChain> sch) {
      if (sch) {
          GLSwapChain const* sc = handle_cast<GLSwapChain*>(sch);
          getBackendState().unbindFramebuffer(GL_FRAMEBUFFER);
@@ -743,7 +743,7 @@ index 1d1d06783bbfbe220c76df415f5a0999145cbde2..ba3242f06d7a6b4423bfe52567d2d949
          mPlatform.destroySwapChain(sc->swapChain);
          destruct(sch, sc);
      }
-@@ -4211,6 +4226,7 @@ void OpenGLDriver::insertEventMarker(char const* string) {
+@@ -4230,6 +4245,7 @@ void OpenGLDriver::insertEventMarker(char const* string) {
  }
  
  void OpenGLDriver::pushGroupMarker(char const* string) {
@@ -751,7 +751,7 @@ index 1d1d06783bbfbe220c76df415f5a0999145cbde2..ba3242f06d7a6b4423bfe52567d2d949
  #ifndef __EMSCRIPTEN__
  #ifdef GL_EXT_debug_marker
  #if DEBUG_GROUP_MARKER_LEVEL & DEBUG_GROUP_MARKER_OPENGL
-@@ -4222,12 +4238,13 @@ void OpenGLDriver::pushGroupMarker(char const* string) {
+@@ -4241,12 +4257,13 @@ void OpenGLDriver::pushGroupMarker(char const* string) {
  
  #if DEBUG_GROUP_MARKER_LEVEL & DEBUG_GROUP_MARKER_BACKEND
      FILAMENT_TRACING_CONTEXT(FILAMENT_TRACING_CATEGORY_FILAMENT);
@@ -766,7 +766,7 @@ index 1d1d06783bbfbe220c76df415f5a0999145cbde2..ba3242f06d7a6b4423bfe52567d2d949
  #ifndef __EMSCRIPTEN__
  #ifdef GL_EXT_debug_marker
  #if DEBUG_GROUP_MARKER_LEVEL & DEBUG_GROUP_MARKER_OPENGL
-@@ -4239,7 +4256,7 @@ void OpenGLDriver::popGroupMarker(int) {
+@@ -4258,7 +4275,7 @@ void OpenGLDriver::popGroupMarker(int) {
  
  #if DEBUG_GROUP_MARKER_LEVEL & DEBUG_GROUP_MARKER_BACKEND
      FILAMENT_TRACING_CONTEXT(FILAMENT_TRACING_CATEGORY_FILAMENT);
@@ -775,7 +775,7 @@ index 1d1d06783bbfbe220c76df415f5a0999145cbde2..ba3242f06d7a6b4423bfe52567d2d949
  #endif
  #endif
  }
-@@ -4571,6 +4588,7 @@ void OpenGLDriver::executeGpuCommandsCompleteOps(bool const afterFinish) noexcep
+@@ -4590,6 +4607,7 @@ void OpenGLDriver::executeGpuCommandsCompleteOps(bool const afterFinish) noexcep
  // ------------------------------------------------------------------------------------------------
  
  void OpenGLDriver::tick(int) {
@@ -783,7 +783,7 @@ index 1d1d06783bbfbe220c76df415f5a0999145cbde2..ba3242f06d7a6b4423bfe52567d2d949
      DEBUG_MARKER()
  #ifndef FILAMENT_SILENCE_NOT_SUPPORTED_BY_ES2
      executeGpuCommandsCompleteOps();
-@@ -4587,6 +4605,11 @@ void OpenGLDriver::beginFrame(
+@@ -4606,6 +4624,11 @@ void OpenGLDriver::beginFrame(
      auto& gl = getBackendState();
      insertEventMarker("beginFrame");
      mPlatform.beginFrame(monotonic_clock_ns, refreshIntervalNs, frameId);
@@ -795,15 +795,15 @@ index 1d1d06783bbfbe220c76df415f5a0999145cbde2..ba3242f06d7a6b4423bfe52567d2d949
      if (UTILS_UNLIKELY(!mTexturesWithStreamsAttached.empty())) {
          OpenGLPlatform& platform = mPlatform;
          for (GLTexture const* t : mTexturesWithStreamsAttached) {
-@@ -4701,6 +4724,7 @@ void OpenGLDriver::finish(int) {
-         getJobWorker()->drain();
+@@ -4723,6 +4746,7 @@ void OpenGLDriver::finish(int) {
      }
+     waitIfWorkerSyncPending();
      glFinish();
 +    if (mGpuProfiler) mGpuProfiler->poll();
  #ifndef FILAMENT_SILENCE_NOT_SUPPORTED_BY_ES2
      executeGpuCommandsCompleteOps(true);
      assert_invariant(mGpuCommandCompleteOps.empty());
-@@ -5159,6 +5183,7 @@ void OpenGLDriver::draw2(uint32_t const indexOffset, uint32_t const indexCount,
+@@ -5181,6 +5205,7 @@ void OpenGLDriver::draw2(uint32_t const indexOffset, uint32_t const indexCount,
              rp->gl.getIndicesType(),
              reinterpret_cast<const void*>(indexOffset << rp->gl.indicesShift),
              GLsizei(instanceCount));
@@ -811,7 +811,7 @@ index 1d1d06783bbfbe220c76df415f5a0999145cbde2..ba3242f06d7a6b4423bfe52567d2d949
  #endif
  
  #if FILAMENT_ENABLE_MATDBG
-@@ -5194,6 +5219,7 @@ void OpenGLDriver::drawArrays(uint32_t const vertexOffset, uint32_t const vertex
+@@ -5216,6 +5241,7 @@ void OpenGLDriver::drawArrays(uint32_t const vertexOffset, uint32_t const vertex
      GLRenderPrimitive const* const rp = mBoundRenderPrimitive;
      glDrawArraysInstanced(GLenum(rp->type), GLint(vertexOffset), GLsizei(vertexCount),
              GLsizei(instanceCount));
@@ -819,7 +819,7 @@ index 1d1d06783bbfbe220c76df415f5a0999145cbde2..ba3242f06d7a6b4423bfe52567d2d949
  #endif
  
  #if FILAMENT_ENABLE_MATDBG
-@@ -5227,6 +5253,7 @@ void OpenGLDriver::draw2GLES2(uint32_t const indexOffset, uint32_t const indexCo
+@@ -5249,6 +5275,7 @@ void OpenGLDriver::draw2GLES2(uint32_t const indexOffset, uint32_t const indexCo
      assert_invariant(instanceCount == 1);
      glDrawElements(GLenum(rp->type), GLsizei(indexCount), rp->gl.getIndicesType(),
              reinterpret_cast<const void*>(indexOffset << rp->gl.indicesShift));
@@ -827,7 +827,7 @@ index 1d1d06783bbfbe220c76df415f5a0999145cbde2..ba3242f06d7a6b4423bfe52567d2d949
  
  #if FILAMENT_ENABLE_MATDBG
      CHECK_GL_ERROR_NON_FATAL()
-@@ -5255,6 +5282,10 @@ void OpenGLDriver::draw(PipelineState state, Handle<HwRenderPrimitive> rph,
+@@ -5277,6 +5304,10 @@ void OpenGLDriver::draw(PipelineState state, Handle<HwRenderPrimitive> rph,
      }
  }
  
@@ -839,10 +839,10 @@ index 1d1d06783bbfbe220c76df415f5a0999145cbde2..ba3242f06d7a6b4423bfe52567d2d949
      DEBUG_MARKER()
      getShaderCompilerService().tick();
 diff --git a/filament/backend/src/opengl/OpenGLDriver.h b/filament/backend/src/opengl/OpenGLDriver.h
-index 4e1ffc9ace7d8094932fc560c1c40be9c05edf5e..87641229756b0cfb7ef24b677066eed7745fed4d 100644
+index 9e24607d17a58d57b28af5738697a06f62f1438e..fb8678c9fb204912f803dae31346687d4c4ac6fc 100644
 --- a/filament/backend/src/opengl/OpenGLDriver.h
 +++ b/filament/backend/src/opengl/OpenGLDriver.h
-@@ -75,6 +75,8 @@
+@@ -76,6 +76,8 @@
  
  namespace filament::backend {
  
@@ -851,7 +851,7 @@ index 4e1ffc9ace7d8094932fc560c1c40be9c05edf5e..87641229756b0cfb7ef24b677066eed7
  class OpenGLPlatform;
  class OpenGLState;
  class PixelBufferDescriptor;
-@@ -230,6 +232,7 @@ public:
+@@ -232,6 +234,7 @@ public:
  private:
      OpenGLPlatform& mPlatform;
      OpenGLContext mContext;
@@ -1466,7 +1466,7 @@ index afc261e281f39644104ec3e1164b732a3de176c2..24404d4337a963b8c3be94ea91503c9a
      // VK_GOOGLE_display_timing device extension
      bool mGoogleDisplayTimingEnabled = false;
 diff --git a/filament/backend/src/vulkan/VulkanDriver.cpp b/filament/backend/src/vulkan/VulkanDriver.cpp
-index 86cf3c240192da1552261ef1305cf275b60d22d4..76872329a27770a9332f09136ca6b997d911f621 100644
+index cf3689d382a5e9e21d18facdd893bbe933bb81f8..7a25a3c53d9380d3431b64f81a77b7e7dc7490ca 100644
 --- a/filament/backend/src/vulkan/VulkanDriver.cpp
 +++ b/filament/backend/src/vulkan/VulkanDriver.cpp
 @@ -24,6 +24,7 @@
@@ -1493,7 +1493,7 @@ index 86cf3c240192da1552261ef1305cf275b60d22d4..76872329a27770a9332f09136ca6b997
  #ifndef NDEBUG
  #include <set>  // For VulkanDriver::debugCommandBegin
  #endif
-@@ -64,9 +67,33 @@ using namespace bluevk;
+@@ -64,8 +67,30 @@ using namespace bluevk;
  
  namespace filament::backend {
  
@@ -1505,8 +1505,6 @@ index 86cf3c240192da1552261ef1305cf275b60d22d4..76872329a27770a9332f09136ca6b997
 +
  namespace {
  
- static constexpr uint8_t MAX_TICKS_BETWEEN_GC = 3;
-+
 +// Keep the verified device workaround narrow. Several large passes in one
 +// submission reset the graphics ring on this RADV combination.
 +bool needsRenderPassSubmissionSplit(VulkanContext const& context) noexcept {
@@ -1523,11 +1521,10 @@ index 86cf3c240192da1552261ef1305cf275b60d22d4..76872329a27770a9332f09136ca6b997
 +// Keep small reductions and mip levels batched. Splitting only geometry-heavy
 +// passes still reproduced the reset with X11 presentation.
 +constexpr uint32_t MIN_SPLIT_RENDER_PASS_WIDTH = 640;
-+
  void updateYUVStagingTexture(VulkanPlatform* platform, VulkanCommandBuffer& commands,
          resource_ptr<VulkanTexture> texture) {
      Platform::ExternalImageHandle externalHandle = texture->getYUVStagingHandle();
-@@ -265,6 +292,7 @@ VulkanDriver::VulkanDriver(VulkanPlatform* platform, VulkanContext& context,
+@@ -264,6 +289,7 @@ VulkanDriver::VulkanDriver(VulkanPlatform* platform, VulkanContext& context,
            // createDefaultRenderTarget() from being ordered with makeCurrent().
            mDefaultRenderTarget(
                    fvkmemory::resource_ptr<VulkanRenderTarget>::construct(&mResourceManager)),
@@ -1535,7 +1532,7 @@ index 86cf3c240192da1552261ef1305cf275b60d22d4..76872329a27770a9332f09136ca6b997
            mAllocator(createAllocator(mPlatform->getInstance(), mPlatform->getPhysicalDevice(),
                    mPlatform->getDevice())),
            mContext(context),
-@@ -304,6 +332,10 @@ VulkanDriver::VulkanDriver(VulkanPlatform* platform, VulkanContext& context,
+@@ -303,6 +329,10 @@ VulkanDriver::VulkanDriver(VulkanPlatform* platform, VulkanContext& context,
            mStereoscopicEyeCount(driverConfig.stereoscopicEyeCount),
            mAsynchronousMode(driverConfig.asynchronousMode) {
  
@@ -1546,7 +1543,7 @@ index 86cf3c240192da1552261ef1305cf275b60d22d4..76872329a27770a9332f09136ca6b997
      if (mAsynchronousMode != AsynchronousMode::NONE) {
          mJobQueue = JobQueue::create();
          // In Phase 1, always use AmortizationWorker for Vulkan, until Phase 2 is implemented, even
-@@ -405,6 +437,7 @@ void VulkanDriver::terminate() {
+@@ -404,6 +434,7 @@ void VulkanDriver::terminate() {
      // Flush and wait here to make sure all queued commands are executed and resources that are tied
      // to those commands are no longer referenced.
      finish(0);
@@ -1554,7 +1551,7 @@ index 86cf3c240192da1552261ef1305cf275b60d22d4..76872329a27770a9332f09136ca6b997
  
      mCurrentSwapChain = {};
      mDefaultRenderTarget = {};
-@@ -476,6 +509,10 @@ void VulkanDriver::terminate() {
+@@ -475,6 +506,10 @@ void VulkanDriver::terminate() {
  
  void VulkanDriver::tick(int) {
      mCommands.updateFences();
@@ -1565,7 +1562,7 @@ index 86cf3c240192da1552261ef1305cf275b60d22d4..76872329a27770a9332f09136ca6b997
  
      // Destroy the resources of the readbacks that completed on the readPixels thread.
      mReadPixels.gc();
-@@ -520,6 +557,11 @@ void VulkanDriver::collectGarbage() {
+@@ -504,6 +539,11 @@ void VulkanDriver::collectGarbage() {
  void VulkanDriver::beginFrame(int64_t monotonic_clock_ns,
          int64_t refreshIntervalNs, uint32_t frameId) {
      FVK_PROFILE_MARKER(PROFILE_NAME_BEGINFRAME);
@@ -1577,7 +1574,7 @@ index 86cf3c240192da1552261ef1305cf275b60d22d4..76872329a27770a9332f09136ca6b997
  
      // if frameId is 0, it means we're not associated to a particular frame, which is the case
      // for standalone views. And in this case we skip the frame info timing collection.
-@@ -665,6 +707,7 @@ void VulkanDriver::finish(int dummy) {
+@@ -700,6 +740,7 @@ void VulkanDriver::finish(int dummy) {
  
      // This wait() is still necessary to update the fence status.
      mCommands.wait();
@@ -1585,7 +1582,7 @@ index 86cf3c240192da1552261ef1305cf275b60d22d4..76872329a27770a9332f09136ca6b997
  
      // Every command buffer has completed, so reclaim them now. This releases their ages, which
      // lets the buffer updates that follow finish() take the staging buffer bypass.
-@@ -1248,6 +1291,8 @@ void VulkanDriver::createSyncR(Handle<HwSync> sh, utils::ImmutableCString&& tag)
+@@ -1283,6 +1324,8 @@ void VulkanDriver::createSyncR(Handle<HwSync> sh, utils::ImmutableCString&& tag)
          fenceStatus = cmdBuff->getFenceStatus();
          // If we're currently recording, flush so that the fence only applies
          // to commands already issued.
@@ -1594,7 +1591,7 @@ index 86cf3c240192da1552261ef1305cf275b60d22d4..76872329a27770a9332f09136ca6b997
          mCommands.flush();
      } else {
          fenceStatus = mCommands.getMostRecentFenceStatus();
-@@ -2536,6 +2581,10 @@ void VulkanDriver::endRenderPass(int) {
+@@ -2571,6 +2614,10 @@ void VulkanDriver::endRenderPass(int) {
      mCurrentRenderPass.commandBuffer = nullptr;
  
      mPipelineCache.resetBoundDynamicState();
@@ -1605,7 +1602,7 @@ index 86cf3c240192da1552261ef1305cf275b60d22d4..76872329a27770a9332f09136ca6b997
  }
  
  void VulkanDriver::nextSubpass(int) {
-@@ -2887,6 +2936,7 @@ void VulkanDriver::bindPipelineImpl(PipelineState const& pipelineState,
+@@ -2922,6 +2969,7 @@ void VulkanDriver::bindPipelineImpl(PipelineState const& pipelineState,
      auto vbi = resource_ptr<VulkanVertexBufferInfo>::cast(&mResourceManager,
              pipelineState.vertexBufferInfo);
  
@@ -1613,7 +1610,7 @@ index 86cf3c240192da1552261ef1305cf275b60d22d4..76872329a27770a9332f09136ca6b997
      RasterState const& rasterState = pipelineState.rasterState;
      PolygonOffset const& depthOffset = pipelineState.polygonOffset;
  
-@@ -2895,6 +2945,11 @@ void VulkanDriver::bindPipelineImpl(PipelineState const& pipelineState,
+@@ -2930,6 +2978,11 @@ void VulkanDriver::bindPipelineImpl(PipelineState const& pipelineState,
  
      // Update the VK raster state.
      auto rt = mCurrentRenderPass.renderTarget;
@@ -1625,7 +1622,7 @@ index 86cf3c240192da1552261ef1305cf275b60d22d4..76872329a27770a9332f09136ca6b997
  
      VulkanPipelineCache::RasterState const vulkanRasterState{
          .cullMode = fvkutils::getCullMode(rasterState.culling),
-@@ -2910,6 +2965,8 @@ void VulkanDriver::bindPipelineImpl(PipelineState const& pipelineState,
+@@ -2945,6 +2998,8 @@ void VulkanDriver::bindPipelineImpl(PipelineState const& pipelineState,
          .colorWriteMask = (VkColorComponentFlags) (rasterState.colorWrite ? 0xf : 0x0),
          .rasterizationSamples = rt->getSamples(),
          .depthClamp = rasterState.depthClamp,
@@ -1634,7 +1631,7 @@ index 86cf3c240192da1552261ef1305cf275b60d22d4..76872329a27770a9332f09136ca6b997
          .colorTargetCount = rt->getColorTargetCount(mCurrentRenderPass),
          .colorBlendOp = rasterState.blendEquationRGB,
          .alphaBlendOp = rasterState.blendEquationAlpha,
-@@ -2927,7 +2984,13 @@ void VulkanDriver::bindPipelineImpl(PipelineState const& pipelineState,
+@@ -2962,7 +3017,13 @@ void VulkanDriver::bindPipelineImpl(PipelineState const& pipelineState,
      VkVertexInputBindingDescription const* bufferDesc =  vbi->getBufferDescriptions();
  
      // Push state changes to the VulkanPipelineCache instance. This is fast and does not make VK calls.
@@ -1649,7 +1646,7 @@ index 86cf3c240192da1552261ef1305cf275b60d22d4..76872329a27770a9332f09136ca6b997
      mPipelineCache.bindRasterState(vulkanRasterState);
      mPipelineCache.bindStencilState(pipelineState.stencilState);
      mPipelineCache.bindPrimitiveTopology(topology);
-@@ -3084,6 +3147,9 @@ void VulkanDriver::draw2(uint32_t indexOffset, uint32_t indexCount, uint32_t ins
+@@ -3119,6 +3180,9 @@ void VulkanDriver::draw2(uint32_t indexOffset, uint32_t indexCount, uint32_t ins
      VkCommandBuffer cmdbuffer = mCurrentRenderPass.commandBuffer->buffer();
  
      vkCmdDrawIndexed(cmdbuffer, indexCount, instanceCount, firstIndex, vertexOffset, firstInstId);
@@ -1659,7 +1656,7 @@ index 86cf3c240192da1552261ef1305cf275b60d22d4..76872329a27770a9332f09136ca6b997
  }
  
  void VulkanDriver::drawArrays(uint32_t vertexOffset, uint32_t vertexCount,
-@@ -3095,6 +3161,9 @@ void VulkanDriver::drawArrays(uint32_t vertexOffset, uint32_t vertexCount,
+@@ -3130,6 +3194,9 @@ void VulkanDriver::drawArrays(uint32_t vertexOffset, uint32_t vertexCount,
      VkCommandBuffer cmdbuffer = mCurrentRenderPass.commandBuffer->buffer();
  
      vkCmdDraw(cmdbuffer, vertexCount, instanceCount, vertexOffset, firstInstId);
@@ -1669,7 +1666,7 @@ index 86cf3c240192da1552261ef1305cf275b60d22d4..76872329a27770a9332f09136ca6b997
  }
  
  void VulkanDriver::draw(PipelineState state, Handle<HwRenderPrimitive> rph,
-@@ -3107,6 +3176,73 @@ void VulkanDriver::draw(PipelineState state, Handle<HwRenderPrimitive> rph,
+@@ -3142,6 +3209,73 @@ void VulkanDriver::draw(PipelineState state, Handle<HwRenderPrimitive> rph,
      draw2(indexOffset, indexCount, instanceCount);
  }
  
@@ -1743,7 +1740,7 @@ index 86cf3c240192da1552261ef1305cf275b60d22d4..76872329a27770a9332f09136ca6b997
  void VulkanDriver::dispatchCompute(Handle<HwProgram> program, math::uint3 workGroupCount) {
      // FIXME: implement me
  }
-@@ -3206,6 +3342,8 @@ void VulkanDriver::resetState(int) {
+@@ -3241,6 +3375,8 @@ void VulkanDriver::resetState(int) {
  }
  
  void VulkanDriver::endCommandRecording() {
@@ -1753,15 +1750,19 @@ index 86cf3c240192da1552261ef1305cf275b60d22d4..76872329a27770a9332f09136ca6b997
      invalidateBoundState();
  }
 diff --git a/filament/backend/src/vulkan/VulkanDriver.h b/filament/backend/src/vulkan/VulkanDriver.h
-index 7e46d48e9742d1fa0f496f6145f7094e6dace161..b338df1d9be4e13b5b5409709b6e4a1292e83f02 100644
+index dc84130557b0aee26d9461722411a7fb2a8ba1dd..6dffe46fb8b2c3ca38332dbd9e20d1941ff79416 100644
 --- a/filament/backend/src/vulkan/VulkanDriver.h
 +++ b/filament/backend/src/vulkan/VulkanDriver.h
-@@ -51,8 +51,12 @@
+@@ -51,12 +51,16 @@
  #include <utils/Allocator.h>
  #include <utils/compiler.h>
  
 +#include <memory>
 +
+ namespace test {
+ struct SkipFrameTestPeer;
+ } // namespace test
+ 
  namespace filament::backend {
  
 +class GpuProfiler;
@@ -1769,7 +1770,7 @@ index 7e46d48e9742d1fa0f496f6145f7094e6dace161..b338df1d9be4e13b5b5409709b6e4a12
  class VulkanPlatform;
  
  // The maximum number of attachments for any renderpass (color + resolve + depth)
-@@ -157,11 +161,13 @@ private:
+@@ -162,11 +166,13 @@ private:
      JobWorker* getJobWorker() const noexcept { return mJobWorker.get(); }
  
      VulkanPlatform* mPlatform = nullptr;
@@ -1783,7 +1784,7 @@ index 7e46d48e9742d1fa0f496f6145f7094e6dace161..b338df1d9be4e13b5b5409709b6e4a12
      VmaAllocator mAllocator = VK_NULL_HANDLE;
      VkDebugReportCallbackEXT mDebugCallback = VK_NULL_HANDLE;
  
-@@ -212,6 +218,7 @@ private:
+@@ -217,6 +223,7 @@ private:
          fvkutils::DescriptorSetMask descriptorSetMask = {};
  
          std::pair<bool, BindInDrawBundle> bindInDraw = {false, {}};
@@ -1791,7 +1792,7 @@ index 7e46d48e9742d1fa0f496f6145f7094e6dace161..b338df1d9be4e13b5b5409709b6e4a12
      } mPipelineState {};
  
      struct {
-@@ -228,6 +235,7 @@ private:
+@@ -233,6 +240,7 @@ private:
      struct {
          // Indicates whether a render primitive has been bound for draw.
          bool bound = false;
@@ -1985,7 +1986,7 @@ index 0000000000000000000000000000000000000000..1dcd3f7829a97f9f6bc7adcda01a9965
 +} // namespace filament::backend
 +#endif
 diff --git a/filament/backend/src/vulkan/VulkanPipelineCache.cpp b/filament/backend/src/vulkan/VulkanPipelineCache.cpp
-index c5c9cc17d708921a6c36f3528692f5c43439c594..7f7c74b64c54e6ed7fd9454d7835d5c746f6e91e 100644
+index 683cf03bc315d5b5574b6e88ea2a65f8e1344782..665d83608ea6a4315a17e4f0066c5eb65698d08c 100644
 --- a/filament/backend/src/vulkan/VulkanPipelineCache.cpp
 +++ b/filament/backend/src/vulkan/VulkanPipelineCache.cpp
 @@ -289,6 +289,11 @@ VulkanPipelineCache::VulkanPipelineCache(DriverBase& driver, VulkanPlatform& pla
@@ -2252,7 +2253,7 @@ index c5c9cc17d708921a6c36f3528692f5c43439c594..7f7c74b64c54e6ed7fd9454d7835d5c7
                  mTotalPipelineBinarySize = (mTotalPipelineBinarySize >= evictedSize)
                          ? (mTotalPipelineBinarySize - evictedSize)
 diff --git a/filament/backend/src/vulkan/VulkanPipelineCache.h b/filament/backend/src/vulkan/VulkanPipelineCache.h
-index 70e5f6df292d94d0cefc75484430b26b0bcb8675..acd6ef6c923dc377b38dbaeeefa93cf7a5559553 100644
+index 8a68a326d7d8c27ac9faadc802415416bf43d9b4..1bfaf6bc9dc84aa3d2715d0df96426fe2b9edb5e 100644
 --- a/filament/backend/src/vulkan/VulkanPipelineCache.h
 +++ b/filament/backend/src/vulkan/VulkanPipelineCache.h
 @@ -20,6 +20,8 @@
@@ -2264,7 +2265,7 @@ index 70e5f6df292d94d0cefc75484430b26b0bcb8675..acd6ef6c923dc377b38dbaeeefa93cf7
  
  #include <backend/DriverEnums.h>
  #include <backend/TargetBufferInfo.h>
-@@ -78,7 +80,9 @@ public:
+@@ -82,7 +84,9 @@ public:
          VkBlendFactor         dstAlphaBlendFactor : 5;
          VkColorComponentFlags colorWriteMask : 4;
          uint8_t               rasterizationSamples : 4;// offset = 4 bytes
@@ -2275,7 +2276,7 @@ index 70e5f6df292d94d0cefc75484430b26b0bcb8675..acd6ef6c923dc377b38dbaeeefa93cf7
          uint8_t               colorTargetCount;        // offset = 5 bytes
          BlendEquation         colorBlendOp : 4;        // offset = 6 bytes
          BlendEquation         alphaBlendOp : 4;
-@@ -130,7 +134,8 @@ public:
+@@ -134,7 +138,8 @@ public:
  
      // Each of the following methods are fast and do not make Vulkan calls.
      void bindLayout(VkPipelineLayout layout) noexcept;
@@ -2285,7 +2286,7 @@ index 70e5f6df292d94d0cefc75484430b26b0bcb8675..acd6ef6c923dc377b38dbaeeefa93cf7
      void bindRasterState(RasterState const& rasterState) noexcept;
      void bindStencilState(StencilState const& stencilState) noexcept;
      void bindRenderPass(fvkmemory::resource_ptr<VulkanRenderPass> renderPass,
-@@ -149,6 +154,9 @@ public:
+@@ -153,6 +158,9 @@ public:
      // Destroys all managed Vulkan objects. This should be called before changing the VkDevice.
      void terminate() noexcept;
      void gc() noexcept;
@@ -2294,8 +2295,8 @@ index 70e5f6df292d94d0cefc75484430b26b0bcb8675..acd6ef6c923dc377b38dbaeeefa93cf7
 +    }
  
  private:
-     // PIPELINE CACHE KEY
-@@ -234,17 +242,17 @@ private:
+     friend struct ::test::SkipFrameTestPeer;
+@@ -240,17 +248,17 @@ private:
      #pragma clang diagnostic pop
  #endif
  
@@ -2318,7 +2319,7 @@ index 70e5f6df292d94d0cefc75484430b26b0bcb8675..acd6ef6c923dc377b38dbaeeefa93cf7
      };
  
      using PipelineMap = tsl::robin_map<PipelineKey, PipelineCacheEntry,
-@@ -305,6 +313,9 @@ private:
+@@ -311,6 +319,9 @@ private:
  
      // Current bindings for the pipeline.
      PipelineKey mBoundPipeline = {};
@@ -2328,7 +2329,7 @@ index 70e5f6df292d94d0cefc75484430b26b0bcb8675..acd6ef6c923dc377b38dbaeeefa93cf7
  
      // Dynamic state currently recorded in the active command buffer.
      PipelineKey mBoundDynamicState = {};
-@@ -344,6 +355,10 @@ private:
+@@ -350,6 +361,10 @@ private:
  
      // Name of the bound program, used for perfetto tracing.
      utils::CString mBoundProgram;
@@ -2733,7 +2734,7 @@ index 0000000000000000000000000000000000000000..f882225a09f45a96c8a9a1f0aecd24ec
 +
 +#endif // TNT_FILAMENT_BACKEND_VULKANPIPELINELIFETIME_H
 diff --git a/filament/backend/src/vulkan/VulkanReadPixels.cpp b/filament/backend/src/vulkan/VulkanReadPixels.cpp
-index 1c7be9eb7efb4841477af8138e7274871a43a90a..e92f3beed9d0851a5528eda40c06e9aa466bacd0 100644
+index fd261fb7f34c78a65aebfc60dcc741acc685dc3e..e92f3beed9d0851a5528eda40c06e9aa466bacd0 100644
 --- a/filament/backend/src/vulkan/VulkanReadPixels.cpp
 +++ b/filament/backend/src/vulkan/VulkanReadPixels.cpp
 @@ -30,6 +30,7 @@
@@ -2925,7 +2926,7 @@ index 1c7be9eb7efb4841477af8138e7274871a43a90a..e92f3beed9d0851a5528eda40c06e9aa
      if (!srcTexture->transitionLayout(cmdbuffer, srcRange, VulkanLayout::TRANSFER_SRC)) {
          // transitionLayout() emits nothing when the image is already in TRANSFER_SRC, which would
          // leave this command buffer with no barrier at all, and therefore nothing tying the copy to
-@@ -339,16 +398,38 @@ void VulkanReadPixels::run(fvkmemory::resource_ptr<VulkanTexture> srcTexture, ui
+@@ -339,36 +398,38 @@ void VulkanReadPixels::run(fvkmemory::resource_ptr<VulkanTexture> srcTexture, ui
      vkCmdCopyImageToBuffer(cmdbuffer, srcTexture->getVkImage(),
              fvkutils::getVkLayout(VulkanLayout::TRANSFER_SRC), stagingBuffer, 1, &region);
  
@@ -2947,6 +2948,26 @@ index 1c7be9eb7efb4841477af8138e7274871a43a90a..e92f3beed9d0851a5528eda40c06e9aa
      // Restore the source image layout.
      srcTexture->transitionLayout(cmdbuffer, srcRange, srcLayout);
  
+-    // Make the copy's writes visible to the host mapping read by the handler thread. Signaling a
+-    // fence and waiting on the host does not guarantee host visibility, because "the access scope
+-    // of a memory dependency defined by a fence only includes device access", so an explicit
+-    // memory barrier is required (with HOST_COHERENT, making writes available to the host domain
+-    // automatically makes them visible to host reads).
+-    //   https://docs.vulkan.org/spec/latest/chapters/synchronization.html#synchronization-fences-waiting
+-    //   https://docs.vulkan.org/spec/latest/chapters/synchronization.html#synchronization-host-access-types
+-    VkBufferMemoryBarrier const hostBarrier = {
+-        .sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER,
+-        .srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT,
+-        .dstAccessMask = VK_ACCESS_HOST_READ_BIT,
+-        .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+-        .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+-        .buffer = stagingBuffer,
+-        .offset = 0,
+-        .size = stagingSize,
+-    };
+-    vkCmdPipelineBarrier(cmdbuffer, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_HOST_BIT, 0,
+-            0, nullptr, 1, &hostBarrier, 0, nullptr);
+-
 -    vkEndCommandBuffer(cmdbuffer);
 +    if (!succeeded(vkEndCommandBuffer(cmdbuffer), "vkEndCommandBuffer")) {
 +        return;
@@ -2967,7 +2988,7 @@ index 1c7be9eb7efb4841477af8138e7274871a43a90a..e92f3beed9d0851a5528eda40c06e9aa
      VkSubmitInfo const submitInfo{
              .sType = VK_STRUCTURE_TYPE_SUBMIT_INFO,
              .waitSemaphoreCount = 0,
-@@ -359,34 +440,62 @@ void VulkanReadPixels::run(fvkmemory::resource_ptr<VulkanTexture> srcTexture, ui
+@@ -379,34 +440,62 @@ void VulkanReadPixels::run(fvkmemory::resource_ptr<VulkanTexture> srcTexture, ui
              .signalSemaphoreCount = 0,
              .pSignalSemaphores = VK_NULL_HANDLE,
      };
@@ -3043,7 +3064,7 @@ index 1c7be9eb7efb4841477af8138e7274871a43a90a..e92f3beed9d0851a5528eda40c06e9aa
  
              // If MSAA, MoltenVK returns samples in planar layout (Sample 0 is the first
              // width * height pixels). So we can simply ask DataReshaper to read width * height
-@@ -411,8 +520,6 @@ void VulkanReadPixels::run(fvkmemory::resource_ptr<VulkanTexture> srcTexture, ui
+@@ -431,8 +520,6 @@ void VulkanReadPixels::run(fvkmemory::resource_ptr<VulkanTexture> srcTexture, ui
              }
  
              vkUnmapMemory(device, stagingMemory);
@@ -3068,18 +3089,18 @@ index d732ecc35e2eab32030ba88a509a1474b427aa46..8c7f4b3e3e99d64f096727b0161b4959
      VulkanContext const& mContext;
      VkQueue const mQueue;
 diff --git a/filament/backend/src/vulkan/VulkanStagePool.cpp b/filament/backend/src/vulkan/VulkanStagePool.cpp
-index e068ff4fe8a5737f0e10693f822c3ac872c9ff96..a6efdf0e2e12ef1030fd2ac11cda0995b3c97489 100644
+index 771be62cb037fa6f9cbc1b939db6ad018f6db0ce..2d913002c792be841978f462172ccaea7215bf1c 100644
 --- a/filament/backend/src/vulkan/VulkanStagePool.cpp
 +++ b/filament/backend/src/vulkan/VulkanStagePool.cpp
-@@ -25,6 +25,7 @@
- 
+@@ -26,6 +26,7 @@
  #include <utils/Panic.h>
  
+ #include <algorithm>
 +#include <cstdlib>
  #include <limits>
  
  static constexpr uint32_t TIME_BEFORE_EVICTION = 3;
-@@ -230,10 +231,12 @@ fvkmemory::resource_ptr<VulkanStageImage::Resource> VulkanStagePool::acquireImag
+@@ -294,10 +295,12 @@ fvkmemory::resource_ptr<VulkanStageImage::Resource> VulkanStagePool::acquireImag
          .arrayLayers = 1,
          .samples = VK_SAMPLE_COUNT_1_BIT,
          .tiling = tiling,
@@ -3095,7 +3116,7 @@ index e068ff4fe8a5737f0e10693f822c3ac872c9ff96..a6efdf0e2e12ef1030fd2ac11cda0995
      const VmaAllocationCreateInfo allocInfo{
          .flags = isLinear ? VmaAllocationCreateFlags(VMA_ALLOCATION_CREATE_MAPPED_BIT) : 0,
          .usage = isLinear ? VMA_MEMORY_USAGE_CPU_TO_GPU : VMA_MEMORY_USAGE_GPU_ONLY,
-@@ -241,28 +244,35 @@ fvkmemory::resource_ptr<VulkanStageImage::Resource> VulkanStagePool::acquireImag
+@@ -305,25 +308,26 @@ fvkmemory::resource_ptr<VulkanStageImage::Resource> VulkanStagePool::acquireImag
  
      VkImage image;
      VmaAllocation memory;
@@ -3137,6 +3158,10 @@ index e068ff4fe8a5737f0e10693f822c3ac872c9ff96..a6efdf0e2e12ef1030fd2ac11cda0995
      return wrapAsResource(stageImage);
  }
  
+@@ -372,6 +376,12 @@ void VulkanStagePool::evictAll() noexcept {
+     FVK_SYSTRACE_END();
+ }
+ 
 +void VulkanStageImage::Resource::prepareForRead(VkCommandBuffer const commands) const noexcept {
 +    auto const barrier = mImage->mHostLayout.hostWriteBarrier(mImage->image());
 +    bluevk::vkCmdPipelineBarrier(commands, fvkutils::LinearStageImageState::HOST_STAGE,
@@ -3147,7 +3172,7 @@ index e068ff4fe8a5737f0e10693f822c3ac872c9ff96..a6efdf0e2e12ef1030fd2ac11cda0995
      FVK_SYSTRACE_CONTEXT();
      FVK_SYSTRACE_START("stagepool::gc");
 diff --git a/filament/backend/src/vulkan/VulkanStagePool.h b/filament/backend/src/vulkan/VulkanStagePool.h
-index c45deb68ea4232c3c515a3760a4c3ce78125d1d1..ac64ad2e9497631bf16464683c0854d112c0cbd1 100644
+index 2189197d81e53aa605993983c5c08be1f7423e35..530db02d55959c9ad2b87cecf93ae5674b715f46 100644
 --- a/filament/backend/src/vulkan/VulkanStagePool.h
 +++ b/filament/backend/src/vulkan/VulkanStagePool.h
 @@ -22,9 +22,11 @@
@@ -3162,7 +3187,7 @@ index c45deb68ea4232c3c515a3760a4c3ce78125d1d1..ac64ad2e9497631bf16464683c0854d1
  #include <map>
  #include <unordered_map>
  #include <unordered_set>
-@@ -155,6 +157,9 @@ class VulkanStageImage {
+@@ -159,6 +161,9 @@ class VulkanStageImage {
          inline VkImage image() const { return mImage->image(); }
          inline VkImageTiling tiling() const { return mImage->tiling(); }
  
@@ -3172,7 +3197,7 @@ index c45deb68ea4232c3c515a3760a4c3ce78125d1d1..ac64ad2e9497631bf16464683c0854d1
      private:
          Resource() = delete;
          Resource(const Resource& other) = delete;
-@@ -202,6 +207,7 @@ private:
+@@ -206,6 +211,7 @@ private:
      const VkImage mImage;
  
      uint64_t mLastAccessed;
@@ -3180,7 +3205,7 @@ index c45deb68ea4232c3c515a3760a4c3ce78125d1d1..ac64ad2e9497631bf16464683c0854d1
      // Denote as a friend so that it can update mLastAccessed.
      friend class VulkanStagePool;
  };
-@@ -225,11 +231,9 @@ public:
+@@ -229,11 +235,9 @@ public:
      fvkmemory::resource_ptr<VulkanStage::Segment> acquireStage(size_t requestedBytes,
              uint32_t alignment = 0);
  
@@ -4356,10 +4381,10 @@ index 0000000000000000000000000000000000000000..4f6ccf438f9cd2297970c8f1615d0f6a
 +} // namespace filament::backend::fvkutils
 +#endif
 diff --git a/filament/backend/src/webgpu/WebGPUDriver.cpp b/filament/backend/src/webgpu/WebGPUDriver.cpp
-index 3ce10991e4e5b928b2e0f13e1b59b29b017bdfba..13396bb66e998bd7a5da6d3532bdeaa8843e1180 100644
+index e96caf3fba7681919bb15518806a8f5997448438..068df63e01fab6d81b3b2861551e52468adcb466 100644
 --- a/filament/backend/src/webgpu/WebGPUDriver.cpp
 +++ b/filament/backend/src/webgpu/WebGPUDriver.cpp
-@@ -2407,6 +2407,10 @@ void WebGPUDriver::draw(PipelineState pipelineState,
+@@ -2417,6 +2417,10 @@ void WebGPUDriver::draw(PipelineState pipelineState,
      draw2(indexOffset, indexCount, instanceCount);
  }
  
@@ -5376,7 +5401,7 @@ index 0000000000000000000000000000000000000000..188a6a36a43451da59a1bc3cdb658eff
 +    }
 +}
 diff --git a/filament/include/filament/Renderer.h b/filament/include/filament/Renderer.h
-index 269ca839eca5ab4b74384aad7c75df59d37d6309..e74c3c41b98bd7c45231cdf81b8b73da7d7ca7fc 100644
+index 9684290e755629127e4fef1f33d278039a7dfd84..19aafbc6b8c4f9b33a496788b01c3526ccee811e 100644
 --- a/filament/include/filament/Renderer.h
 +++ b/filament/include/filament/Renderer.h
 @@ -20,9 +20,11 @@
@@ -5413,7 +5438,7 @@ index 269ca839eca5ab4b74384aad7c75df59d37d6309..e74c3c41b98bd7c45231cdf81b8b73da
      /**
       * Use FrameRateOptions to set the desired frame rate and control how quickly the system
       * reacts to GPU load changes.
-@@ -445,6 +455,17 @@ public:
+@@ -505,6 +515,17 @@ public:
       */
      void setRenderingDeadline(std::chrono::steady_clock::time_point monotonic_clock);
  
@@ -6398,7 +6423,7 @@ index fce1c0cc951096bcb94b049dadcb9295489c925b..0cfe06a1b394a5e9beff9540e0ce8008
          float bilateralThreshold = 0.0625f;
          float scale = 1.0f;
 diff --git a/filament/src/RenderPass.cpp b/filament/src/RenderPass.cpp
-index b17fc71c64734bfc6e34b47f77f78ce37b87b4bf..fb3ac831c3b9df9eba6e645a4d896fc84d1cf2c9 100644
+index ed5ca6341f348c76db51f3b27578c806132b5e5c..2c7ded065dad5bc2d87232f632c9f854059966a3 100644
 --- a/filament/src/RenderPass.cpp
 +++ b/filament/src/RenderPass.cpp
 @@ -109,7 +109,9 @@ void RenderPass::DescriptorSetHandleDeleter::operator()(DescriptorSetHandle hand
@@ -6412,7 +6437,7 @@ index b17fc71c64734bfc6e34b47f77f78ce37b87b4bf..fb3ac831c3b9df9eba6e645a4d896fc8
  
      // compute the number of commands we need
      updateSummedPrimitiveCounts(
-@@ -962,6 +964,34 @@ void RenderPass::Executor::overrideScissor(backend::Viewport const& scissor) noe
+@@ -965,6 +967,34 @@ void RenderPass::Executor::overrideScissor(backend::Viewport const& scissor) noe
      mScissor = scissor;
  }
  
@@ -6447,7 +6472,7 @@ index b17fc71c64734bfc6e34b47f77f78ce37b87b4bf..fb3ac831c3b9df9eba6e645a4d896fc8
  void RenderPass::Executor::execute(FEngine const& engine, DriverApi& driver) const noexcept {
      execute(engine, driver, mCommands.begin(), mCommands.end());
  }
-@@ -1026,7 +1056,14 @@ void RenderPass::Executor::execute(FEngine const& engine, DriverApi& driver,
+@@ -1029,7 +1059,14 @@ void RenderPass::Executor::execute(FEngine const& engine, DriverApi& driver,
      CircularBuffer const& circularBuffer = driver.getCircularBuffer();
  
      // b/479079631: Log the number of commands in this render pass.
@@ -6463,7 +6488,7 @@ index b17fc71c64734bfc6e34b47f77f78ce37b87b4bf..fb3ac831c3b9df9eba6e645a4d896fc8
      if (Platform* platform = engine.getPlatform(); platform->hasDebugUpdateStatFunc()) {
          platform->debugUpdateStat("filament.renderer.render_pass.command_count", commandCount);
      }
-@@ -1108,6 +1145,8 @@ void RenderPass::Executor::execute(FEngine const& engine, DriverApi& driver,
+@@ -1111,6 +1148,8 @@ void RenderPass::Executor::execute(FEngine const& engine, DriverApi& driver,
              first--;
              while (++first != batchLast) {
                  assert_invariant(first->key != uint64_t(Pass::SENTINEL));
@@ -6472,7 +6497,7 @@ index b17fc71c64734bfc6e34b47f77f78ce37b87b4bf..fb3ac831c3b9df9eba6e645a4d896fc8
  
                  /*
                   * Be careful when changing code below, this is the hot inner-loop
-@@ -1136,6 +1175,15 @@ void RenderPass::Executor::execute(FEngine const& engine, DriverApi& driver,
+@@ -1139,6 +1178,15 @@ void RenderPass::Executor::execute(FEngine const& engine, DriverApi& driver,
                  // per-renderable uniform
                  PrimitiveInfo const info = first->info;
                  pipeline.rasterState = info.rasterState;
@@ -6488,7 +6513,7 @@ index b17fc71c64734bfc6e34b47f77f78ce37b87b4bf..fb3ac831c3b9df9eba6e645a4d896fc8
                  pipeline.vertexBufferInfo = info.vbih;
                  pipeline.primitiveType = info.type;
                  assert_invariant(pipeline.vertexBufferInfo);
-@@ -1218,6 +1266,20 @@ void RenderPass::Executor::execute(FEngine const& engine, DriverApi& driver,
+@@ -1221,6 +1269,20 @@ void RenderPass::Executor::execute(FEngine const& engine, DriverApi& driver,
  
                  pipeline.program = mi->getProgram(info.materialVariant, info.dynamicSpecConstKey);
  
@@ -6509,7 +6534,7 @@ index b17fc71c64734bfc6e34b47f77f78ce37b87b4bf..fb3ac831c3b9df9eba6e645a4d896fc8
                  if (UTILS_UNLIKELY(memcmp(&pipeline, &currentPipeline, sizeof(PipelineState)) != 0)) {
                      currentPipeline = pipeline;
                      driver.bindPipeline(pipeline);
-@@ -1269,10 +1331,12 @@ void RenderPass::Executor::execute(FEngine const& engine, DriverApi& driver,
+@@ -1272,10 +1334,12 @@ void RenderPass::Executor::execute(FEngine const& engine, DriverApi& driver,
  
  RenderPass::Executor::Executor(RenderPass const& pass, Command const* b, Command const* e) noexcept
          : mCommands(b, e),
@@ -6523,10 +6548,10 @@ index b17fc71c64734bfc6e34b47f77f78ce37b87b4bf..fb3ac831c3b9df9eba6e645a4d896fc8
            mPolygonOffsetOverride(false),
            mScissorOverride(false) {
 diff --git a/filament/src/RenderPass.h b/filament/src/RenderPass.h
-index 343678089808f398cb1b2f45e697b9444d9c9d69..a9e24cc2e5fcaab90c90a11d6b20b0c5be3f910e 100644
+index 7ea039f6b7f792e7660da88e031b5ecb085a4e4c..a329365b9e8ef25b4accd91489f155aa680b6eb6 100644
 --- a/filament/src/RenderPass.h
 +++ b/filament/src/RenderPass.h
-@@ -385,10 +385,13 @@ public:
+@@ -388,10 +388,13 @@ public:
  
          // these fields are constant after creation
          utils::Slice<const Command> mCommands;
@@ -6540,7 +6565,7 @@ index 343678089808f398cb1b2f45e697b9444d9c9d69..a9e24cc2e5fcaab90c90a11d6b20b0c5
          // this stores either the scissor-viewport or the scissor override
          backend::Viewport mScissor{ 0, 0, INT32_MAX, INT32_MAX };
  
-@@ -406,6 +409,8 @@ public:
+@@ -409,6 +412,8 @@ public:
          void execute(FEngine const& engine, backend::DriverApi& driver,
                  Command const* first, Command const* last) const noexcept;
  
@@ -6549,7 +6574,7 @@ index 343678089808f398cb1b2f45e697b9444d9c9d69..a9e24cc2e5fcaab90c90a11d6b20b0c5
          static backend::Viewport applyScissorViewport(
                  backend::Viewport const& scissorViewport,
                  backend::Viewport const& scissor) noexcept;
-@@ -429,6 +434,11 @@ public:
+@@ -432,6 +437,11 @@ public:
  
          void overrideScissor(backend::Viewport const& scissor) noexcept;
  
@@ -6561,7 +6586,7 @@ index 343678089808f398cb1b2f45e697b9444d9c9d69..a9e24cc2e5fcaab90c90a11d6b20b0c5
          void execute(FEngine const& engine, backend::DriverApi& driver) const noexcept;
      };
  
-@@ -442,6 +452,7 @@ public:
+@@ -445,6 +455,7 @@ public:
      }
  
  private:
@@ -6569,7 +6594,7 @@ index 343678089808f398cb1b2f45e697b9444d9c9d69..a9e24cc2e5fcaab90c90a11d6b20b0c5
      friend class FRenderer;
      friend class RenderPassBuilder;
      friend class RenderPassBuilder;
-@@ -504,6 +515,7 @@ private:
+@@ -507,6 +518,7 @@ private:
  
      FScene::RenderableSoa const& mRenderableSoa;
      ColorPassDescriptorSet const* const mColorPassDescriptorSet;
@@ -6577,7 +6602,7 @@ index 343678089808f398cb1b2f45e697b9444d9c9d69..a9e24cc2e5fcaab90c90a11d6b20b0c5
      backend::Viewport mScissorViewport{ 0, 0, INT32_MAX, INT32_MAX };
      Command const* /* const */ mCommandBegin = nullptr;   // Pointer to the first command
      Command const* /* const */ mCommandEnd = nullptr;     // Pointer to one past the last command
-@@ -531,6 +543,7 @@ class RenderPassBuilder {
+@@ -534,6 +546,7 @@ class RenderPassBuilder {
      Variant mVariant{};
      DynamicSpecConstKey mDynamicSpecConstKey{};
      ColorPassDescriptorSet const* mColorPassDescriptorSet = nullptr;
@@ -6585,7 +6610,7 @@ index 343678089808f398cb1b2f45e697b9444d9c9d69..a9e24cc2e5fcaab90c90a11d6b20b0c5
      FScene::VisibleMaskType mVisibilityMask = std::numeric_limits<FScene::VisibleMaskType>::max();
  
      using CustomCommandRecord = std::tuple<
-@@ -558,6 +571,11 @@ public:
+@@ -561,6 +574,11 @@ public:
          return mCommandTypeFlags;
      }
  
@@ -6598,7 +6623,7 @@ index 343678089808f398cb1b2f45e697b9444d9c9d69..a9e24cc2e5fcaab90c90a11d6b20b0c5
      RenderPassBuilder& geometry(
              FScene::RenderableSoa const& soa, utils::Range<uint32_t> const vr) noexcept {
 diff --git a/filament/src/Renderer.cpp b/filament/src/Renderer.cpp
-index e0fe2d6a3ee040b1ff21bbb765f7a9fa7ec27425..8969cbd82de2e509b1cd977ecdeca70e2f250b26 100644
+index 5d93bb0d1ae8ef82764e3cd4cb333bbaa01d1afe..7d0cdb5fd46e0f037a8bd4589662d910c71fb1e1 100644
 --- a/filament/src/Renderer.cpp
 +++ b/filament/src/Renderer.cpp
 @@ -20,10 +20,12 @@
@@ -6921,7 +6946,7 @@ index 6ef81be313435d7ff57e8f78276fd22dd9c65955..3a91bf757c4b5785974af55ceb58ef7e
      downcast(this)->setStencilBufferEnabled(enabled);
  }
 diff --git a/filament/src/details/Material.cpp b/filament/src/details/Material.cpp
-index 938cdf4f8ea3700128cd296a1a9484fe5c7d66be..21155a4d7eb9b9376ab804afe55487ebe25ef3db 100644
+index f7944e2613b6431bc35603e714d8fb170e2c86c3..ed78b30be8787577171b019a3c6f352268483f96 100644
 --- a/filament/src/details/Material.cpp
 +++ b/filament/src/details/Material.cpp
 @@ -20,6 +20,7 @@
@@ -7072,7 +7097,7 @@ index 938cdf4f8ea3700128cd296a1a9484fe5c7d66be..21155a4d7eb9b9376ab804afe55487eb
  bool FMaterial::computeHasMotionVectorsVariant() const noexcept {
      // The SKN permutation isn't checked separately: it can only be missing with the `skinning`
      // variant filter, and such materials already can't render skinned geometry in any pass.
-@@ -464,6 +584,11 @@ void FMaterial::applyPendingEdits() noexcept {
+@@ -466,6 +586,11 @@ void FMaterial::applyPendingEdits() noexcept {
  }
  
  void FMaterial::setPendingEdits(std::unique_ptr<MaterialParser> pendingEdits) noexcept {
@@ -7126,7 +7151,7 @@ index 9dd74cf647bb15a090534ae9384fe5046f03b9cf..22cd3c8a0cbe39ba9b24233f437f117f
      // reserve some space to construct the default material instance
      FMaterialInstance* mDefaultMaterialInstance = nullptr;
 diff --git a/filament/src/details/Renderer.cpp b/filament/src/details/Renderer.cpp
-index dfa3b661842aec0500e084ff5f419d82b83e8d1e..1e0c3c36b3801479b0ff6fad5ac71526cf503781 100644
+index 14b2080fbfd2e8c71ce44963c06c8645c093699e..c9842504684f64bef6f79057188ba0b06d99f1dd 100644
 --- a/filament/src/details/Renderer.cpp
 +++ b/filament/src/details/Renderer.cpp
 @@ -27,6 +27,8 @@
@@ -7138,7 +7163,7 @@ index dfa3b661842aec0500e084ff5f419d82b83e8d1e..1e0c3c36b3801479b0ff6fad5ac71526
  #include "details/Scene.h"
  #include "details/SwapChain.h"
  #include "details/Texture.h"
-@@ -366,6 +368,11 @@ void FRenderer::skipFrame(uint64_t const vsyncSteadyClockTimeNano) {
+@@ -396,6 +398,11 @@ void FRenderer::skipFrame(uint64_t const vsyncSteadyClockTimeNano, SkipFrameHint
      }
  
      mFrameId++;
@@ -7150,7 +7175,7 @@ index dfa3b661842aec0500e084ff5f419d82b83e8d1e..1e0c3c36b3801479b0ff6fad5ac71526
      FILAMENT_TRACING_FRAME_ID(FILAMENT_TRACING_CATEGORY_FILAMENT, mFrameId);
  
      FEngine& engine = mEngine;
-@@ -457,6 +464,13 @@ bool FRenderer::beginFrame(FSwapChain* swapChain, uint64_t vsyncSteadyClockTimeN
+@@ -486,6 +493,13 @@ bool FRenderer::beginFrame(FSwapChain* swapChain, uint64_t vsyncSteadyClockTimeN
      }
  
      mFrameId++;
@@ -7164,7 +7189,7 @@ index dfa3b661842aec0500e084ff5f419d82b83e8d1e..1e0c3c36b3801479b0ff6fad5ac71526
      FILAMENT_TRACING_FRAME_ID(FILAMENT_TRACING_CATEGORY_FILAMENT, mFrameId);
  
      // get the timestamp as soon as possible
-@@ -500,12 +514,21 @@ bool FRenderer::beginFrame(FSwapChain* swapChain, uint64_t vsyncSteadyClockTimeN
+@@ -529,12 +543,21 @@ bool FRenderer::beginFrame(FSwapChain* swapChain, uint64_t vsyncSteadyClockTimeN
          // user ignored us, we'd still want mSwapChain to be set.
          mSwapChain = swapChain;
  
@@ -7186,7 +7211,7 @@ index dfa3b661842aec0500e084ff5f419d82b83e8d1e..1e0c3c36b3801479b0ff6fad5ac71526
          auto const presentationTime = mPresentationTime;
          auto const desiredPresentationTime = mDesiredPresentationTime;
          auto const renderingDeadline = mRenderingDeadline;
-@@ -596,6 +619,10 @@ void FRenderer::endFrame() {
+@@ -625,6 +648,10 @@ void FRenderer::endFrame() {
      mSwapChain->commit(driver);
      mSwapChain = nullptr;
  
@@ -7197,7 +7222,7 @@ index dfa3b661842aec0500e084ff5f419d82b83e8d1e..1e0c3c36b3801479b0ff6fad5ac71526
      mFrameInfoManager.endFrame(driver);
      mFrameSkipper.submitFrame(driver);
  
-@@ -717,6 +744,13 @@ void FRenderer::renderStandaloneView(FView const* view) {
+@@ -746,6 +773,13 @@ void FRenderer::renderStandaloneView(FView const* view) {
          FEngine& engine = mEngine;
          FEngine::DriverApi& driver = engine.getDriverApi();
  
@@ -7211,7 +7236,7 @@ index dfa3b661842aec0500e084ff5f419d82b83e8d1e..1e0c3c36b3801479b0ff6fad5ac71526
          engine.prepare(driver);
  
          driver.beginFrame(
-@@ -724,6 +758,10 @@ void FRenderer::renderStandaloneView(FView const* view) {
+@@ -753,6 +787,10 @@ void FRenderer::renderStandaloneView(FView const* view) {
                  mDisplayInfo.refreshRate == 0.0 ? 0 : int64_t(
                          1'000'000'000.0 / mDisplayInfo.refreshRate), 0);
  
@@ -7222,7 +7247,7 @@ index dfa3b661842aec0500e084ff5f419d82b83e8d1e..1e0c3c36b3801479b0ff6fad5ac71526
          // because we don't have a "present" call, we use flush so the driver can submit
          // the command buffer; we do this before driver.endFrame() to mimic what would
          // happen with Renderer::beginFrame/endFrame.
-@@ -731,6 +769,9 @@ void FRenderer::renderStandaloneView(FView const* view) {
+@@ -760,6 +798,9 @@ void FRenderer::renderStandaloneView(FView const* view) {
  
          engine.submitFrame();
  
@@ -7232,7 +7257,7 @@ index dfa3b661842aec0500e084ff5f419d82b83e8d1e..1e0c3c36b3801479b0ff6fad5ac71526
          driver.endFrame(0);
  
          // engine.flush() has already been called by renderInternal(), but we need an extra one
-@@ -762,6 +803,12 @@ void FRenderer::render(FView const* view) {
+@@ -791,6 +832,12 @@ void FRenderer::render(FView const* view) {
  
  void FRenderer::renderInternal(DriverApi& driver, FView const* view, bool const flush) {
      FEngine& engine = mEngine;
@@ -7245,7 +7270,7 @@ index dfa3b661842aec0500e084ff5f419d82b83e8d1e..1e0c3c36b3801479b0ff6fad5ac71526
  
      FILAMENT_CHECK_PRECONDITION(!view->hasPostProcessPass() ||
              engine.hasFeatureLevel(FeatureLevel::FEATURE_LEVEL_1))
-@@ -1352,6 +1399,7 @@ void FRenderer::renderJob(DriverApi& driver, LinearAllocatorArena& arena, FView&
+@@ -1381,6 +1428,7 @@ void FRenderer::renderJob(DriverApi& driver, LinearAllocatorArena& arena, FView&
      // This one doesn't need to be a FrameGraph pass because it always happens by construction
      // (i.e. it won't be culled, unless everything is culled), so no need to complexify things.
      passBuilder.variant(variant);
@@ -7253,7 +7278,7 @@ index dfa3b661842aec0500e084ff5f419d82b83e8d1e..1e0c3c36b3801479b0ff6fad5ac71526
  
      // We need to specify the ColorPassDescriptorSet (which is in fact a collection of descriptor
      // sets) because the layout can change based on the material used, and that's only known
-@@ -1474,27 +1522,95 @@ void FRenderer::renderJob(DriverApi& driver, LinearAllocatorArena& arena, FView&
+@@ -1503,27 +1551,95 @@ void FRenderer::renderJob(DriverApi& driver, LinearAllocatorArena& arena, FView&
  
      const_cast<RenderPass&>(pass).finalize(engine, driver);
  
@@ -7366,10 +7391,10 @@ index dfa3b661842aec0500e084ff5f419d82b83e8d1e..1e0c3c36b3801479b0ff6fad5ac71526
          assert_invariant(fg.getDescriptor(colorPassOutput.linearColor).samples <= 1);
          // TODO: we have to "uncompress" (i.e. detonemap) the color buffer here because it's used
 diff --git a/filament/src/details/Renderer.h b/filament/src/details/Renderer.h
-index 86b0c1c2a0c07f20b9a3bdf7b30bb92456073d63..b1de2681599fb24bb4d6f1223febb2cc22569532 100644
+index 1baa27f6e1accfaea4463ae5c75bb8edce1dc3f4..9a29ac2ca9eb271e70a01b558581347cce50eea5 100644
 --- a/filament/src/details/Renderer.h
 +++ b/filament/src/details/Renderer.h
-@@ -87,6 +87,11 @@ public:
+@@ -86,6 +86,11 @@ public:
  
      FEngine& getEngine() const noexcept { return mEngine; }
  
@@ -7381,7 +7406,7 @@ index 86b0c1c2a0c07f20b9a3bdf7b30bb92456073d63..b1de2681599fb24bb4d6f1223febb2cc
      math::float4 getShaderUserTime() const { return mShaderUserTime; }
  
      void setMaterialTimeEpoch(int64_t monotonic_clock_ns);
-@@ -239,6 +244,7 @@ private:
+@@ -245,6 +250,7 @@ private:
      backend::Handle<backend::HwRenderTarget> mRenderTargetHandle;
      FSwapChain* mSwapChain = nullptr;
      size_t mCommandsHighWatermark = 0;
@@ -8577,14 +8602,14 @@ index a5b6ee4c9e2df17c06abda41fd452862d5459883..1827f91e45098704691971e5c36e525e
 +}
 +} // namespace utils::profiling
 diff --git a/shaders/src/common_shading.fs b/shaders/src/common_shading.fs
-index 8d214efde6c79e50169602adab55d78a00e77b66..2e87727c5a78e95b3a08e65634d3ed7e0b43e536 100644
+index 8d214efde6c79e50169602adab55d78a00e77b66..be3936e92ae12b0378532fd3170958130f9ee722 100644
 --- a/shaders/src/common_shading.fs
 +++ b/shaders/src/common_shading.fs
 @@ -1,6 +1,9 @@
  // These variables should be in a struct but some GPU drivers ignore the
  // precision qualifier on individual struct members
  highp mat3  shading_tangentToWorld;   // TBN matrix
-+#if defined(VARIANT_HAS_SHADOWING) && defined(HAS_ATTRIBUTE_TANGENTS)
++#if defined(MATERIAL_HAS_SHADOWING) && defined(HAS_ATTRIBUTE_TANGENTS)
 +highp vec3  shading_contactShadowNormal; // actual receiver triangle normal, before divergent lighting
 +#endif
  highp vec3  shading_position;         // position of the fragment in world space
@@ -8785,14 +8810,14 @@ index 5eb08579d4ceb26df583a41f2a791804c57629f9..8db5662c53148fa9d198ab4a467c6567
 +#endif
 +}
 diff --git a/shaders/src/surface_light_directional.fs b/shaders/src/surface_light_directional.fs
-index b2eb5d6dfe4293388cf74677441cf9ba05ef6a0a..44c58b271d8907cccf20d10ede0ed08fed5c8cb6 100644
+index df053afb2c8b4ac6c5340e2a93c177c25259b0a5..13c9ac19581063543ac2059a937346e935ee6cc2 100644
 --- a/shaders/src/surface_light_directional.fs
 +++ b/shaders/src/surface_light_directional.fs
 @@ -31,6 +31,142 @@ Light getDirectionalLight() {
      return light;
  }
  
-+#if defined(VARIANT_HAS_SHADOWING) && defined(HAS_ATTRIBUTE_TANGENTS) && \
++#if defined(MATERIAL_HAS_SHADOWING) && defined(HAS_ATTRIBUTE_TANGENTS) && \
 +        defined(SUN_AS_AREA_LIGHT) && MATERIAL_FEATURE_LEVEL >= 1
 +
 +// CDF of the tangent disk X coordinate under UNIFORM SOLID ANGLE on
@@ -8947,7 +8972,7 @@ index b2eb5d6dfe4293388cf74677441cf9ba05ef6a0a..44c58b271d8907cccf20d10ede0ed08f
          }
  
 diff --git a/shaders/src/surface_main.vs b/shaders/src/surface_main.vs
-index 22d9349b823bbb36c9f34fc566387ed4bc642b95..3257e9585d8fc02ae302813e7123eb729cd962a2 100644
+index 97bd49ba677357fb0404dc467f74dbd10e265c23..a9af636be4b86dc22b3d72caeb7c1218a7bb36bc 100644
 --- a/shaders/src/surface_main.vs
 +++ b/shaders/src/surface_main.vs
 @@ -6,6 +6,12 @@
@@ -9002,23 +9027,25 @@ index b1018bb1e4140946827d36d614218a5f9af43468..bca6598bfda4c3b45c1bf6e96fa9ddbd
  #endif
  #if defined(MATERIAL_HAS_REFRACTION) && !defined(MATERIAL_HAS_DIFFUSE_TRANSMISSION)
 diff --git a/shaders/src/surface_shading_parameters.fs b/shaders/src/surface_shading_parameters.fs
-index 13623ab6ef2b76236c97b70383a915d24f501b9a..085110e131270f7a0498eb118668b7d527e0b18a 100644
+index 13623ab6ef2b76236c97b70383a915d24f501b9a..f24ef13abc3ea908b5820f0372442c17debd03c2 100644
 --- a/shaders/src/surface_shading_parameters.fs
 +++ b/shaders/src/surface_shading_parameters.fs
-@@ -41,6 +41,19 @@ void computeShadingParams() {
+@@ -41,6 +41,21 @@ void computeShadingParams() {
           frameUniforms.worldFromViewMatrix[2].xyz; // ortho camera backward dir
      shading_view = normalize(sv);
  
-+#if defined(VARIANT_HAS_SHADOWING) && defined(HAS_ATTRIBUTE_TANGENTS)
-+    // Vertex normals may be smoothed or predate vertex displacement. Detect
-+    // contact rays entering the actual receiver at their origin. Evaluate
-+    // derivatives before alpha discard and divergent lighting/shadow tests.
-+    highp vec3 plane = cross(dFdx(shading_position), dFdy(shading_position));
-+    highp float planeLength2 = dot(plane, plane);
-+    shading_contactShadowNormal = planeLength2 > 1e-30
-+            ? plane * inversesqrt(planeLength2) : shading_geometricNormal;
-+    if (dot(shading_contactShadowNormal, shading_view) < 0.0) {
-+        shading_contactShadowNormal = -shading_contactShadowNormal;
++#if defined(MATERIAL_HAS_SHADOWING) && defined(HAS_ATTRIBUTE_TANGENTS)
++    if (RUNTIME_CONFIG_HAS_SHADOWING) {
++        // Vertex normals may be smoothed or predate vertex displacement. Detect
++        // contact rays entering the actual receiver at their origin. Evaluate
++        // derivatives before alpha discard and divergent lighting/shadow tests.
++        highp vec3 plane = cross(dFdx(shading_position), dFdy(shading_position));
++        highp float planeLength2 = dot(plane, plane);
++        shading_contactShadowNormal = planeLength2 > 1e-30
++                ? plane * inversesqrt(planeLength2) : shading_geometricNormal;
++        if (dot(shading_contactShadowNormal, shading_view) < 0.0) {
++            shading_contactShadowNormal = -shading_contactShadowNormal;
++        }
 +    }
 +#endif
 +

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.4 — 2026-12-30
+
+- Rebase Google Filament extensions onto public Filament **v1.82.0** (`7784a775b8`), updating HeavenBench's contact-shadow shader guards and host variant/contact-helper contract tests for Filament's new `MATERIAL_HAS_SHADOWING` / `RUNTIME_CONFIG_HAS_SHADOWING` split, and regenerate all 49 production `.filamat` packages and `materials_data.{h,cpp}` for material package version **82**.
+- Update bundled `lib/lz4` verbatim from **v1.10.0** to **v1.12.0**.
+- Add `.github/dependabot.yml` (weekly updates for GitHub Actions, Docker, and Android Gradle) and a scheduled `.github/workflows/dependency-check.yml` workflow backed by `scripts/check_dependencies.py` (with unit tests in `tests/check_dependencies_test.py`) to monitor all 12 custom C++, SDK, and Android pins against upstream releases and commits.
+- Android advances to versionCode **10** with the same application ID and persistent signing identity used by 1.2.0–1.2.3.
+
 ## 1.2.3 — 2026-12-28
 
 - Restructure the two largest translation units (`benchmark/src/main.cpp` and `benchmark/src/rhi/filament_backend.cpp`) into focused modules under `benchmark/src/app/` and `benchmark/src/rhi/filament_backend_*.cpp`, decomposing `Application::main_loop()` into 13 named per-frame steps without changing runtime behavior.

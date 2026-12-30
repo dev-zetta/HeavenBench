@@ -5,151 +5,151 @@
 #include <cstdint>
 #include <cstddef>
 
-extern const std::uint8_t k_heaven_lit_filamat[665806];
+extern const std::uint8_t k_heaven_lit_filamat[479332];
 inline constexpr std::size_t k_heaven_lit_filamat_size = sizeof(k_heaven_lit_filamat);
 
-extern const std::uint8_t k_heaven_lit_twosided_filamat[743044];
+extern const std::uint8_t k_heaven_lit_twosided_filamat[548426];
 inline constexpr std::size_t k_heaven_lit_twosided_filamat_size = sizeof(k_heaven_lit_twosided_filamat);
 
-extern const std::uint8_t k_heaven_lit_doublesided_filamat[650177];
+extern const std::uint8_t k_heaven_lit_doublesided_filamat[468887];
 inline constexpr std::size_t k_heaven_lit_doublesided_filamat_size = sizeof(k_heaven_lit_doublesided_filamat);
 
-extern const std::uint8_t k_heaven_unlit_filamat[115377];
+extern const std::uint8_t k_heaven_unlit_filamat[100476];
 inline constexpr std::size_t k_heaven_unlit_filamat_size = sizeof(k_heaven_unlit_filamat);
 
-extern const std::uint8_t k_heaven_lit_clearcoat_filamat[678498];
+extern const std::uint8_t k_heaven_lit_clearcoat_filamat[485808];
 inline constexpr std::size_t k_heaven_lit_clearcoat_filamat_size = sizeof(k_heaven_lit_clearcoat_filamat);
 
-extern const std::uint8_t k_heaven_lit_aniso_filamat[659442];
+extern const std::uint8_t k_heaven_lit_aniso_filamat[474752];
 inline constexpr std::size_t k_heaven_lit_aniso_filamat_size = sizeof(k_heaven_lit_aniso_filamat);
 
-extern const std::uint8_t k_heaven_lit_colored_penumbra_filamat[663690];
+extern const std::uint8_t k_heaven_lit_colored_penumbra_filamat[478024];
 inline constexpr std::size_t k_heaven_lit_colored_penumbra_filamat_size = sizeof(k_heaven_lit_colored_penumbra_filamat);
 
-extern const std::uint8_t k_heaven_window_filamat[810071];
+extern const std::uint8_t k_heaven_window_filamat[602594];
 inline constexpr std::size_t k_heaven_window_filamat_size = sizeof(k_heaven_window_filamat);
 
-extern const std::uint8_t k_heaven_subsurface_filamat[750144];
+extern const std::uint8_t k_heaven_subsurface_filamat[552470];
 inline constexpr std::size_t k_heaven_subsurface_filamat_size = sizeof(k_heaven_subsurface_filamat);
 
-extern const std::uint8_t k_heaven_cloth_filamat[639170];
+extern const std::uint8_t k_heaven_cloth_filamat[462400];
 inline constexpr std::size_t k_heaven_cloth_filamat_size = sizeof(k_heaven_cloth_filamat);
 
-extern const std::uint8_t k_heaven_foliage_shadow_filamat[663915];
+extern const std::uint8_t k_heaven_foliage_shadow_filamat[492177];
 inline constexpr std::size_t k_heaven_foliage_shadow_filamat_size = sizeof(k_heaven_foliage_shadow_filamat);
 
-extern const std::uint8_t k_heaven_grass_filamat[576329];
+extern const std::uint8_t k_heaven_grass_filamat[423260];
 inline constexpr std::size_t k_heaven_grass_filamat_size = sizeof(k_heaven_grass_filamat);
 
-extern const std::uint8_t k_heaven_godrays_filamat[121096];
+extern const std::uint8_t k_heaven_godrays_filamat[105643];
 inline constexpr std::size_t k_heaven_godrays_filamat_size = sizeof(k_heaven_godrays_filamat);
 
-extern const std::uint8_t k_heaven_clouds_filamat[135089];
+extern const std::uint8_t k_heaven_clouds_filamat[115384];
 inline constexpr std::size_t k_heaven_clouds_filamat_size = sizeof(k_heaven_clouds_filamat);
 
-extern const std::uint8_t k_heaven_smoke_filamat[507219];
+extern const std::uint8_t k_heaven_smoke_filamat[367592];
 inline constexpr std::size_t k_heaven_smoke_filamat_size = sizeof(k_heaven_smoke_filamat);
 
-extern const std::uint8_t k_heaven_sky_filamat[134825];
+extern const std::uint8_t k_heaven_sky_filamat[114051];
 inline constexpr std::size_t k_heaven_sky_filamat_size = sizeof(k_heaven_sky_filamat);
 
-extern const std::uint8_t k_heaven_volumetric_fog_filamat[118583];
+extern const std::uint8_t k_heaven_volumetric_fog_filamat[102615];
 inline constexpr std::size_t k_heaven_volumetric_fog_filamat_size = sizeof(k_heaven_volumetric_fog_filamat);
 
-extern const std::uint8_t k_heaven_blit_filamat[112907];
+extern const std::uint8_t k_heaven_blit_filamat[98284];
 inline constexpr std::size_t k_heaven_blit_filamat_size = sizeof(k_heaven_blit_filamat);
 
-extern const std::uint8_t k_heaven_heat_haze_filamat[183580];
+extern const std::uint8_t k_heaven_heat_haze_filamat[154436];
 inline constexpr std::size_t k_heaven_heat_haze_filamat_size = sizeof(k_heaven_heat_haze_filamat);
 
-extern const std::uint8_t k_heaven_debug_arrow_filamat[111690];
+extern const std::uint8_t k_heaven_debug_arrow_filamat[97074];
 inline constexpr std::size_t k_heaven_debug_arrow_filamat_size = sizeof(k_heaven_debug_arrow_filamat);
 
-extern const std::uint8_t k_heaven_flame_filamat[148677];
+extern const std::uint8_t k_heaven_flame_filamat[126064];
 inline constexpr std::size_t k_heaven_flame_filamat_size = sizeof(k_heaven_flame_filamat);
 
-extern const std::uint8_t k_heaven_glow_filamat[139145];
+extern const std::uint8_t k_heaven_glow_filamat[117166];
 inline constexpr std::size_t k_heaven_glow_filamat_size = sizeof(k_heaven_glow_filamat);
 
-extern const std::uint8_t k_heaven_lens_flare_filamat[152088];
+extern const std::uint8_t k_heaven_lens_flare_filamat[128366];
 inline constexpr std::size_t k_heaven_lens_flare_filamat_size = sizeof(k_heaven_lens_flare_filamat);
 
-extern const std::uint8_t k_heaven_firefly_filamat[146961];
+extern const std::uint8_t k_heaven_firefly_filamat[123487];
 inline constexpr std::size_t k_heaven_firefly_filamat_size = sizeof(k_heaven_firefly_filamat);
 
-extern const std::uint8_t k_heaven_rain_filamat[183928];
+extern const std::uint8_t k_heaven_rain_filamat[153326];
 inline constexpr std::size_t k_heaven_rain_filamat_size = sizeof(k_heaven_rain_filamat);
 
-extern const std::uint8_t k_heaven_splash_filamat[134168];
+extern const std::uint8_t k_heaven_splash_filamat[114720];
 inline constexpr std::size_t k_heaven_splash_filamat_size = sizeof(k_heaven_splash_filamat);
 
-extern const std::uint8_t k_heaven_glass_filamat[485844];
+extern const std::uint8_t k_heaven_glass_filamat[324158];
 inline constexpr std::size_t k_heaven_glass_filamat_size = sizeof(k_heaven_glass_filamat);
 
-extern const std::uint8_t k_heaven_volumetric_clouds_filamat[215901];
+extern const std::uint8_t k_heaven_volumetric_clouds_filamat[178653];
 inline constexpr std::size_t k_heaven_volumetric_clouds_filamat_size = sizeof(k_heaven_volumetric_clouds_filamat);
 
-extern const std::uint8_t k_heaven_ssgi_filamat[141111];
+extern const std::uint8_t k_heaven_ssgi_filamat[122830];
 inline constexpr std::size_t k_heaven_ssgi_filamat_size = sizeof(k_heaven_ssgi_filamat);
 
-extern const std::uint8_t k_heaven_hdr_encode_filamat[127802];
+extern const std::uint8_t k_heaven_hdr_encode_filamat[109749];
 inline constexpr std::size_t k_heaven_hdr_encode_filamat_size = sizeof(k_heaven_hdr_encode_filamat);
 
-extern const std::uint8_t k_heaven_depth_filamat[266866];
+extern const std::uint8_t k_heaven_depth_filamat[212724];
 inline constexpr std::size_t k_heaven_depth_filamat_size = sizeof(k_heaven_depth_filamat);
 
-extern const std::uint8_t k_heaven_depth_masked_filamat[282820];
+extern const std::uint8_t k_heaven_depth_masked_filamat[226550];
 inline constexpr std::size_t k_heaven_depth_masked_filamat_size = sizeof(k_heaven_depth_masked_filamat);
 
-extern const std::uint8_t k_heaven_grass_depth_filamat[155119];
+extern const std::uint8_t k_heaven_grass_depth_filamat[131612];
 inline constexpr std::size_t k_heaven_grass_depth_filamat_size = sizeof(k_heaven_grass_depth_filamat);
 
-extern const std::uint8_t k_heaven_height_sample_filamat[105703];
+extern const std::uint8_t k_heaven_height_sample_filamat[90409];
 inline constexpr std::size_t k_heaven_height_sample_filamat_size = sizeof(k_heaven_height_sample_filamat);
 
-extern const std::uint8_t k_heaven_motion_filamat[342632];
+extern const std::uint8_t k_heaven_motion_filamat[278649];
 inline constexpr std::size_t k_heaven_motion_filamat_size = sizeof(k_heaven_motion_filamat);
 
-extern const std::uint8_t k_heaven_motion_masked_filamat[355110];
+extern const std::uint8_t k_heaven_motion_masked_filamat[289791];
 inline constexpr std::size_t k_heaven_motion_masked_filamat_size = sizeof(k_heaven_motion_masked_filamat);
 
-extern const std::uint8_t k_heaven_motion_grass_filamat[184387];
+extern const std::uint8_t k_heaven_motion_grass_filamat[155904];
 inline constexpr std::size_t k_heaven_motion_grass_filamat_size = sizeof(k_heaven_motion_grass_filamat);
 
-extern const std::uint8_t k_heaven_temporal_extract_filamat[132444];
+extern const std::uint8_t k_heaven_temporal_extract_filamat[114379];
 inline constexpr std::size_t k_heaven_temporal_extract_filamat_size = sizeof(k_heaven_temporal_extract_filamat);
 
-extern const std::uint8_t k_heaven_temporal_smoke_filamat[278612];
+extern const std::uint8_t k_heaven_temporal_smoke_filamat[232599];
 inline constexpr std::size_t k_heaven_temporal_smoke_filamat_size = sizeof(k_heaven_temporal_smoke_filamat);
 
-extern const std::uint8_t k_heaven_temporal_flame_filamat[232607];
+extern const std::uint8_t k_heaven_temporal_flame_filamat[195641];
 inline constexpr std::size_t k_heaven_temporal_flame_filamat_size = sizeof(k_heaven_temporal_flame_filamat);
 
-extern const std::uint8_t k_heaven_temporal_glow_filamat[198971];
+extern const std::uint8_t k_heaven_temporal_glow_filamat[166036];
 inline constexpr std::size_t k_heaven_temporal_glow_filamat_size = sizeof(k_heaven_temporal_glow_filamat);
 
-extern const std::uint8_t k_heaven_temporal_firefly_filamat[210952];
+extern const std::uint8_t k_heaven_temporal_firefly_filamat[175812];
 inline constexpr std::size_t k_heaven_temporal_firefly_filamat_size = sizeof(k_heaven_temporal_firefly_filamat);
 
-extern const std::uint8_t k_heaven_temporal_rain_filamat[273986];
+extern const std::uint8_t k_heaven_temporal_rain_filamat[227359];
 inline constexpr std::size_t k_heaven_temporal_rain_filamat_size = sizeof(k_heaven_temporal_rain_filamat);
 
-extern const std::uint8_t k_heaven_temporal_lens_flare_filamat[231818];
+extern const std::uint8_t k_heaven_temporal_lens_flare_filamat[194044];
 inline constexpr std::size_t k_heaven_temporal_lens_flare_filamat_size = sizeof(k_heaven_temporal_lens_flare_filamat);
 
-extern const std::uint8_t k_heaven_temporal_clouds_filamat[173269];
+extern const std::uint8_t k_heaven_temporal_clouds_filamat[146663];
 inline constexpr std::size_t k_heaven_temporal_clouds_filamat_size = sizeof(k_heaven_temporal_clouds_filamat);
 
-extern const std::uint8_t k_heaven_temporal_volumetric_clouds_filamat[487676];
+extern const std::uint8_t k_heaven_temporal_volumetric_clouds_filamat[395911];
 inline constexpr std::size_t k_heaven_temporal_volumetric_clouds_filamat_size = sizeof(k_heaven_temporal_volumetric_clouds_filamat);
 
-extern const std::uint8_t k_heaven_heat_haze_field_filamat[198586];
+extern const std::uint8_t k_heaven_heat_haze_field_filamat[166560];
 inline constexpr std::size_t k_heaven_heat_haze_field_filamat_size = sizeof(k_heaven_heat_haze_field_filamat);
 
-extern const std::uint8_t k_heaven_fg_distortion_filamat[134124];
+extern const std::uint8_t k_heaven_fg_distortion_filamat[114843];
 inline constexpr std::size_t k_heaven_fg_distortion_filamat_size = sizeof(k_heaven_fg_distortion_filamat);
 
-extern const std::uint8_t k_heaven_fg_composite_filamat[121348];
+extern const std::uint8_t k_heaven_fg_composite_filamat[104451];
 inline constexpr std::size_t k_heaven_fg_composite_filamat_size = sizeof(k_heaven_fg_composite_filamat);
 
 #endif // HEAVENBENCH_RHI_MATERIALS_DATA_H

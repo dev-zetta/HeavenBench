@@ -100,7 +100,7 @@ def source_contract(units):
     map_sample = evaluator.index("visibility = shadow(")
     require(map_sample < guard_start < evaluator.index("visibility *= 1.0 - ssContactShadowOcclusion"),
             "helper may suppress contact only after original map sampling")
-    require(evaluator.index("if (light.NoL > 0.0)") < map_sample,
+    require(evaluator.index("if (RUNTIME_CONFIG_HAS_SHADOWING && light.NoL > 0.0)") < map_sample,
             "NoL gate must retain the original map/contact scope")
     require("directionalShadows & 0x2" in evaluator[:guard_start]
             and "visibility > 0.0" in evaluator[:guard_start],
@@ -143,6 +143,7 @@ bool gl_HelperInvocation;
 int object_uniforms_flagsChannels;
 constexpr int FILAMENT_OBJECT_CONTACT_SHADOWS_BIT = 1 << 8;
 constexpr int sampler0_shadowMap = 0;
+constexpr bool RUNTIME_CONFIG_HAS_SHADOWING = true;
 Light currentLight;
 float shadowVisibility, contactOcclusion;
 int mapCalls, contactCalls, sunCalls, rayCalls, stepCalls;
@@ -186,7 +187,7 @@ def check_program(predicate, evaluator):
         for sun in (False, True):
             name = f"p{profile}_sun{int(sun)}"
             define = [f"#define {macro} 1\n" for index, macro in enumerate(MACROS) if profile & (1 << index)]
-            define += ["#define VARIANT_HAS_SHADOWING 1\n#define MATERIAL_CAN_SKIP_LIGHTING 1\n#define MATERIAL_FEATURE_LEVEL 1\n"]
+            define += ["#define MATERIAL_HAS_SHADOWING 1\n#define MATERIAL_CAN_SKIP_LIGHTING 1\n#define MATERIAL_FEATURE_LEVEL 1\n"]
             if sun:
                 define += ["#define SUN_AS_AREA_LIGHT 1\n#define HAS_ATTRIBUTE_TANGENTS 1\n"]
             pieces += define
