@@ -19,7 +19,7 @@ usage() {
 Usage: scripts/build_android.sh [--abi arm64-v8a|x86_64] [--jobs N]
        [--host-build-dir DIR] [--package-only]
 
-Requires Linux, Java 17+, Android SDK API 35/build-tools 35.0.0, pinned NDK
+Requires Linux, Java 17+, Android SDK API 36/build-tools 36.0.0, pinned NDK
 28.2.13676358, and the renderer's normal Linux host-build prerequisites.
 Set ANDROID_HOME (or ANDROID_SDK_ROOT). Native and Java SDL sources come from
 the same checksum-pinned SDL2 release; SDL and Gradle are fetched into build/.
@@ -31,7 +31,7 @@ It contains no proprietary Heaven assets; import a desktop-produced assets.zip.
 --host-build-dir DIR  Reuse a Linux host build for Filament generators
 --package-only        Repackage already-built shared libraries
 
-HEAVEN_GRADLE may select an installed Gradle 8.13 binary. HEAVEN_BUILD_ROOT
+HEAVEN_GRADLE may select an installed Gradle 9.9.4 binary. HEAVEN_BUILD_ROOT
 selects the common generated output root. This helper does not publish APKs,
 install SDK components, or accept Android SDK license terms automatically.
 EOF

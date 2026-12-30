@@ -219,7 +219,7 @@ def sign_apk(input_apk, output_dir, expected_certificate, apksigner=None, *, zip
         pin_text = pin.read_text(encoding='ascii')
         require(re.fullmatch(r'[0-9a-fA-F]{64}(?:\r?\n)?', pin_text), 'Certificate pin must contain exactly one SHA-256.')
         expected = pin_text.strip().lower()
-        sdk = Path(environment.get('ANDROID_HOME', '')) / 'build-tools/35.0.0'
+        sdk = Path(environment.get('ANDROID_HOME', '')) / 'build-tools/36.0.0'
         tools = {}
         for name, explicit in (('apksigner', apksigner), ('zipalign', zipalign), ('aapt', aapt)):
             require(explicit is not None or environment.get('ANDROID_HOME'), 'Explicit signing tools or ANDROID_HOME are required.')

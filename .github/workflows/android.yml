@@ -47,7 +47,10 @@ jobs:
           set -euo pipefail
           export JAVA_HOME="${JAVA_HOME_17_X64:?Java 17 is required for APK signing}"
           export PATH="$JAVA_HOME/bin:$PATH"
-          tools="${ANDROID_HOME:?Android SDK is required}/build-tools/35.0.0"
+          tools="${ANDROID_HOME:?Android SDK is required}/build-tools/36.0.0"
+          if [[ ! -d "$tools" ]]; then
+            printf 'y\n' | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" >/dev/null
+          fi
           shopt -s nullglob
           apks=(build/release/android/HeavenBench-*-android-arm64-v8a-debug.apk)
           [[ ${#apks[@]} == 1 ]] || { echo 'Expected exactly one built APK' >&2; exit 1; }
