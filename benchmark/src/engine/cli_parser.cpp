@@ -14,6 +14,7 @@
  * "  <name> <value_label>   <help>\n", one line per entry in table order.
  */
 #include "engine/cli_parser.h"
+#include "engine/localization.h"
 #include "engine/capture_camera_motion.h"
 #include "engine/config_file.h"
 #include "engine/render_presets.h"
@@ -272,6 +273,7 @@ const std::unordered_map<std::string_view, std::string_view>& flag_schema_keys()
         {"--rain-intensity",        "weather.rain_intensity"},
         {"--dry-down-seconds",      "weather.dry_down_seconds"},
         {"--music-volume",          "music.volume"},
+        {"--language",              "ui.language"},
         {"--soft-shadow-quality",   "quality.soft_shadow_level"},
         {"--contact-shadow-quality","quality.contact_shadow_level"},
         {"--cloud-quality",         "quality.cloud_quality"},
@@ -764,6 +766,16 @@ const std::vector<FlagSpec>& flag_table() {
                     d.warn(std::format("WARN: --music-volume '{}' out of [0,1]; clamped to {:.2f}",
                                        buf, parsed.value));
                 c.music.volume = parsed.value;
+            }});
+        t.push_back({"--language", Arity::Value, "CODE",
+            "UI language ISO 639-1 code (24 EU languages; default: en)",
+            [](BenchConfig& c, std::string_view v, Diagnostics& d) {
+                if (is_valid_language_code(v)) {
+                    c.language = normalize_language_code(v);
+                } else {
+                    d.warn(std::format("WARN: --language '{}' is unsupported; retaining '{}'",
+                                       v, c.language));
+                }
             }});
 
         // ── Quality family (shared helpers, atof-style leniency) ─

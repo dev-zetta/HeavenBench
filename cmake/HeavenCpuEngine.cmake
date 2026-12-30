@@ -15,6 +15,8 @@ set(HEAVEN_CPU_ENGINE_SOURCES
     ${HEAVEN_REPO_ROOT}/benchmark/src/engine/tessellation_cache_archive.cpp
     ${HEAVEN_REPO_ROOT}/benchmark/src/engine/cli_parser.cpp
     ${HEAVEN_REPO_ROOT}/benchmark/src/engine/config_file.cpp
+    ${HEAVEN_REPO_ROOT}/benchmark/src/engine/localization.cpp
+    ${HEAVEN_REPO_ROOT}/benchmark/src/engine/localization_data.cpp
     ${HEAVEN_REPO_ROOT}/benchmark/src/engine/render_presets.cpp
     ${HEAVEN_REPO_ROOT}/benchmark/src/engine/tessellation_levels.cpp
     ${HEAVEN_REPO_ROOT}/benchmark/src/engine/render_test_scene_catalog.cpp

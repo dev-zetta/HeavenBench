@@ -51,7 +51,8 @@ enum class SettingId {
     TessFactor,
     TessDistance,
 
-    // ── Settings (Reload) ──
+    // ── Settings (Reload + Live interface) ──
+    Language,
     Width,
     Height,
     Fullscreen,

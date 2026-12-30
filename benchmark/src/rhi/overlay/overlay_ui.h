@@ -184,7 +184,9 @@ private:
 
     // The top Menu_Bar stays available while running, with Cancel replacing
     // Benchmark. The caller services cancellation and configuration changes.
-    void build_menu_bar(const BenchmarkStatus& status, OverlayIntents& intents);
+    void build_menu_bar(const BenchmarkStatus& status,
+                        const BenchConfig&     working,
+                        OverlayIntents&        intents);
 
     // The single consolidated configuration window. All six setting groups
     // (Graphics, Display, Environment, Camera, Geometry, Audio) live here as

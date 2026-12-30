@@ -7,6 +7,7 @@
  * the caller what the user asked for.
  */
 #include "rhi/overlay/overlay_ui.h"
+#include "engine/localization.h"
 #include "engine/render_test_scene_catalog.h"
 #include "engine/tessellation_levels.h"
 
@@ -32,12 +33,13 @@ namespace heaven {
 OverlayIntents OverlayUI::build(const BenchmarkStatus& status,
                                 const BenchConfig&     working,
                                 const ConfigUiState&   ui_state) {
+    set_active_language(working.language);
     OverlayIntents intents;
 
     // Keep the toolbar and any open settings accessible throughout playback.
     // The menu's first action changes from Benchmark to Cancel while running;
     // opening settings alone does not mutate the benchmark state.
-    build_menu_bar(status, intents);
+    build_menu_bar(status, working, intents);
     if (status.state == BenchmarkState::Running) {
         build_running_overlay(status);
     }
@@ -76,7 +78,7 @@ void OverlayUI::draw_driver_notice() {
     ImGui::SetNextWindowSize(
         ImVec2(std::min(560.0f, viewport->WorkSize.x),
                std::min(360.0f, viewport->WorkSize.y)), ImGuiCond_Appearing);
-    if (ImGui::Begin("Graphics driver", &driver_notice_open_,
+    if (ImGui::Begin(tr_id("Graphics driver", "Graphics driver").c_str(), &driver_notice_open_,
                      ImGuiWindowFlags_NoSavedSettings)) {
         ImGui::TextWrapped("%s", driver_description_.c_str());
         ImGui::Separator();
@@ -88,14 +90,14 @@ void OverlayUI::draw_driver_notice() {
             ImGui::TextWrapped("Driver help: %s", driver_check_.help_url.c_str());
         }
         ImGui::Spacing();
-        if (ImGui::Button("Copy driver details")) {
+        if (ImGui::Button(tr_id("Copy driver details", "Copy driver details").c_str())) {
             const std::string details = driver_description_ + "\n" +
                 driver_check_.summary + "\n" + driver_check_.recommendation +
                 "\n" + driver_check_.help_url;
             ImGui::SetClipboardText(details.c_str());
         }
         ImGui::SameLine();
-        if (ImGui::Button("Dismiss")) driver_notice_open_ = false;
+        if (ImGui::Button(tr_id("Dismiss", "Dismiss").c_str())) driver_notice_open_ = false;
         ImGui::TextWrapped("Rendering can continue. Reopen this advice in Diagnostics.");
     }
     ImGui::End();
@@ -399,7 +401,8 @@ void OverlayUI::draw_debug_sidebar(const DebugSidebarInfo& info,
 // ── Menu bar (all interactive states) ─────────────────────────────────────────
 
 void OverlayUI::build_menu_bar(const BenchmarkStatus& status,
-                               OverlayIntents& intents) {
+                               const BenchConfig&     working,
+                               OverlayIntents&        intents) {
     // The main controls retain their order: Benchmark/Cancel, Settings, Quit. The six
     // per-section entries (Graphics / Display / Environment / Camera /
     // Geometry / Audio) were collapsed into a single Settings entry now that
@@ -412,49 +415,70 @@ void OverlayUI::build_menu_bar(const BenchmarkStatus& status,
     }
 
     if (status.state == BenchmarkState::Running) {
-        if (ImGui::MenuItem("Cancel")) intents.cancel = true;
-    } else if (ImGui::MenuItem("Benchmark")) {
+        if (ImGui::MenuItem(tr_id("Cancel", "Cancel").c_str())) intents.cancel = true;
+    } else if (ImGui::MenuItem(tr_id("Benchmark", "Benchmark").c_str())) {
         intents.start_benchmark = true;
     }
 
     // Settings opens the consolidated configuration window on Graphics, where
     // the broad rendering preset and highest-impact controls appear first.
-    if (ImGui::MenuItem("Settings")) {
+    if (ImGui::MenuItem(tr_id("Settings", "Settings").c_str())) {
         intents.open_panel = OverlayIntents::Panel::Quality;
     }
 
     // Quit terminates the application. The caller honours quit before
     // start_benchmark, so activating both in one frame quits without starting a
     // run.
-    if (ImGui::MenuItem("Quit")) {
+    if (ImGui::MenuItem(tr_id("Quit", "Quit").c_str())) {
         intents.quit = true;
     }
 
     // Append the informational dialog after the existing controls so opening
     // Credits never makes cancellation, settings or quitting depend on it.
-    if (ImGui::MenuItem("Credits")) {
+    if (ImGui::MenuItem(tr_id("Credits", "Credits").c_str())) {
         credits_open_ = true;
-        ImGui::SetWindowFocus("Credits##credits");
+        ImGui::SetWindowFocus(tr_id("Credits", "Credits##credits").c_str());
+    }
+
+    // Visible language switcher in the top menu bar (all 24 official EU
+    // languages). Selecting a language emits a Live SettingId::Language edit.
+    const Language cur_lang = parse_language_code(working.language);
+    const LanguageInfo& cur_info = language_info(cur_lang);
+    const std::string lang_menu =
+        std::string(cur_info.code_upper) + "###language_menu";
+    if (ImGui::BeginMenu(lang_menu.c_str())) {
+        for (const LanguageInfo& info : supported_languages()) {
+            const std::string item =
+                std::string(info.native_name) + " (" + std::string(info.code) + ")";
+            if (ImGui::MenuItem(item.c_str(), nullptr, info.id == cur_lang)) {
+                intents.edits.push_back(ConfigurationEdit{
+                    SettingId::Language, SettingValue{std::string(info.code)}});
+            }
+        }
+        ImGui::EndMenu();
     }
 
     // Keep optional diagnostics after all primary controls. Compact surfaces
     // use a short menu label; REC remains a visible capture indicator there.
     const float spacing = ImGui::GetStyle().ItemSpacing.x * 4.0f;
-    const float diagnostics_width = ImGui::CalcTextSize("Diagnostics").x + spacing;
+    const char* diag_text = tr("Diagnostics");
+    const char* rec_text = tr("Recording");
+    const float diagnostics_width = ImGui::CalcTextSize(diag_text).x + spacing;
     const float recording_width = microprofiler_.recording()
-        ? ImGui::CalcTextSize("Recording").x + spacing : 0.0f;
+        ? ImGui::CalcTextSize(rec_text).x + spacing : 0.0f;
     const bool compact = ImGui::GetContentRegionAvail().x < diagnostics_width + recording_width;
-    const char* diagnostics_label = compact
-        ? (microprofiler_.recording() ? "REC" : "More") : "Diagnostics";
-    if (ImGui::BeginMenu(diagnostics_label)) {
-        if (microprofiler_.recording()) ImGui::TextUnformatted("Recording");
-        if (ImGui::MenuItem("Microprofiler", "F6", microprofiler_.is_open()))
+    const std::string diagnostics_label = compact
+        ? (microprofiler_.recording() ? std::string("REC") : tr_id("More", "More"))
+        : tr_id("Diagnostics", "Diagnostics");
+    if (ImGui::BeginMenu(diagnostics_label.c_str())) {
+        if (microprofiler_.recording()) ImGui::TextUnformatted(rec_text);
+        if (ImGui::MenuItem(tr_id("Microprofiler", "Microprofiler").c_str(), "F6", microprofiler_.is_open()))
             microprofiler_.toggle();
-        if (ImGui::MenuItem("Graphics driver advice")) driver_notice_open_ = true;
+        if (ImGui::MenuItem(tr_id("Graphics driver advice", "Graphics driver advice").c_str())) driver_notice_open_ = true;
         ImGui::EndMenu();
     }
     if (!compact && microprofiler_.recording()) {
-        if (ImGui::MenuItem("Recording##microprofile_indicator")) microprofiler_.set_open(true);
+        if (ImGui::MenuItem(tr_id("Recording", "Recording##microprofile_indicator").c_str())) microprofiler_.set_open(true);
     }
 
     ImGui::EndMainMenuBar();
@@ -479,7 +503,7 @@ void OverlayUI::draw_credits() {
     ImGui::SetNextWindowSize(size, ImGuiCond_Always);
     constexpr ImGuiWindowFlags flags = ImGuiWindowFlags_NoSavedSettings |
         ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize;
-    if (ImGui::Begin("Credits##credits", &credits_open_, flags)) {
+    if (ImGui::Begin(tr_id("Credits", "Credits##credits").c_str(), &credits_open_, flags)) {
         const float close_height = std::max(44.0f, font * 2.5f);
         const float text_height = std::max(1.0f, ImGui::GetContentRegionAvail().y -
             close_height - ImGui::GetStyle().ItemSpacing.y);
@@ -506,7 +530,7 @@ void OverlayUI::draw_credits() {
             ImGui::PopTextWrapPos();
         }
         ImGui::EndChild();
-        if (ImGui::Button("Close##credits_close",
+        if (ImGui::Button(tr_id("Close", "Close##credits_close").c_str(),
                 ImVec2(std::min(ImGui::GetContentRegionAvail().x, font * 8.0f), close_height))) {
             credits_open_ = false;
         }
@@ -615,8 +639,8 @@ void render_control(const CatalogEntry& entry,
     // controls that share a label (none today, but cheap insurance) never
     // collide in ImGui's id stack.
     const std::string ui_label =
-        std::string(entry.label) + "##" +
-        std::to_string(static_cast<int>(entry.id));
+        tr_id(entry.label, (std::string(entry.label) + "##" +
+              std::to_string(static_cast<int>(entry.id))).c_str());
 
     switch (entry.widget) {
         case Widget::Checkbox: {
@@ -688,7 +712,26 @@ void render_control(const CatalogEntry& entry,
         }
         case Widget::Combo: {
             const SettingValue cur = entry.read(working);
-            if (entry.id == SettingId::RenderTestScene) {
+            if (entry.id == SettingId::Language) {
+                const Language cur_lang = parse_language_code(sv_string(cur));
+                const LanguageInfo& cur_info = language_info(cur_lang);
+                const std::string preview =
+                    std::string(cur_info.native_name) + " (" + std::string(cur_info.code) + ")";
+                if (ImGui::BeginCombo(ui_label.c_str(), preview.c_str())) {
+                    for (const LanguageInfo& info : supported_languages()) {
+                        const std::string item =
+                            std::string(info.native_name) + " (" + std::string(info.code) + ")";
+                        const bool selected = (info.id == cur_lang);
+                        if (ImGui::Selectable(item.c_str(), selected)) {
+                            emit_edit(intents, entry.id, SettingValue{std::string(info.code)});
+                        }
+                        if (selected) {
+                            ImGui::SetItemDefaultFocus();
+                        }
+                    }
+                    ImGui::EndCombo();
+                }
+            } else if (entry.id == SettingId::RenderTestScene) {
                 const auto scenes = render_test_scene_catalog();
                 const auto& current = std::get<std::string>(cur);
                 const auto selected = std::ranges::find(scenes, current, &RenderTestSceneInfo::id);
@@ -710,7 +753,7 @@ void render_control(const CatalogEntry& entry,
                 // QualityLevel combo: Low / Medium / High mapped to [0,2]. The
                 // selected index is emitted as a QualityLevel so the catalog's
                 // apply_to (clamp_quality_level) coerces it directly.
-                constexpr std::array kQualityItems = {"Low", "Medium", "High"};
+                const std::array kQualityItems = {tr("Low"), tr("Medium"), tr("High")};
                 int idx = std::clamp(static_cast<int>(std::get<QualityLevel>(cur)),
                                      0, 2);
                 if (ImGui::Combo(ui_label.c_str(), &idx, kQualityItems.data(),
@@ -875,7 +918,7 @@ void render_panel_body(Panel                panel,
         }
         const std::string_view section = catalog_section(e.id);
         if (section != current_section) {
-            ImGui::SeparatorText(std::string(section).c_str());
+            ImGui::SeparatorText(tr(section));
             current_section = section;
             if (section == "Textures - high VRAM impact") {
                 const auto gib = [](uint64_t bytes) {
@@ -938,7 +981,7 @@ void render_panel_body(Panel                panel,
     }
 
     if (panel == Panel::Quality) {
-        ImGui::SeparatorText("Additional rendering features");
+        ImGui::SeparatorText(tr("Additional rendering features"));
         for (const auto& feature : additional_feature_impacts()) {
             ImGui::TextUnformatted(feature.feature.data(),
                                   feature.feature.data() + feature.feature.size());
@@ -959,11 +1002,10 @@ void render_panel_body(Panel                panel,
     // the Active_Configuration in a Reload setting.
     if (ui_state.dirty) {
         ImGui::Separator();
-        ImGui::TextUnformatted("Unsaved changes \xE2\x80\x94 Reload to apply");
-        if (ImGui::Button(
-                (std::string("Apply / Reload##") +
-                 std::to_string(static_cast<int>(panel)))
-                    .c_str())) {
+        ImGui::TextUnformatted(tr("Unsaved changes \xE2\x80\x94 Reload to apply"));
+        const std::string reload_id =
+            std::string("Apply / Reload##") + std::to_string(static_cast<int>(panel));
+        if (ImGui::Button(tr_id("Apply / Reload", reload_id.c_str()).c_str())) {
             intents.reload = true;
         }
     }
@@ -1043,7 +1085,7 @@ void OverlayUI::build_config_window(const BenchConfig&   working,
     ImGui::SetNextWindowPos(ImVec2(20.0f, 60.0f), ImGuiCond_FirstUseEver);
 #endif
 
-    if (ImGui::Begin("Settings##cfg", &config_window_open_)) {
+    if (ImGui::Begin(tr_id("Settings", "Settings##cfg").c_str(), &config_window_open_)) {
         ImGui::PushTextWrapPos(0.0f);
         ImGui::TextDisabled("Performance estimates describe enabled workloads, not measured FPS. "
                             "Impact varies with hardware, resolution, scene and quality.");
@@ -1072,7 +1114,8 @@ void OverlayUI::build_config_window(const BenchConfig&   working,
                 if (pending_tab_ == tab.intent) {
                     flags |= ImGuiTabItemFlags_SetSelected;
                 }
-                if (ImGui::BeginTabItem(tab.label, nullptr, flags)) {
+                const std::string tab_label = tr_id(tab.label, tab.label);
+                if (ImGui::BeginTabItem(tab_label.c_str(), nullptr, flags)) {
                     // The Display tab leads with the Resolution picker (a
                     // predefined dropdown of the monitor's modes + common
                     // windowed sizes) in place of the raw Width/Height fields,
@@ -1080,7 +1123,7 @@ void OverlayUI::build_config_window(const BenchConfig&   working,
                     const bool res_combo =
                         tab.panel == Panel::Settings && have_resolutions;
                     if (res_combo) {
-                        ImGui::SeparatorText("Display");
+                        ImGui::SeparatorText(tr("Display"));
                         build_resolution_combo(working, intents);
                         if (const auto impact = catalog_performance_impact(SettingId::Width))
                             draw_performance_impact(*impact);
@@ -1138,7 +1181,7 @@ void OverlayUI::build_resolution_combo(const BenchConfig& working,
     const std::string preview =
         std::to_string(cur_w) + " x " + std::to_string(cur_h);
 
-    if (ImGui::BeginCombo("Resolution", preview.c_str())) {
+    if (ImGui::BeginCombo(tr_id("Resolution", "Resolution").c_str(), preview.c_str())) {
         for (const auto& [w, h] : resolutions_) {
             const bool selected = (w == cur_w && h == cur_h);
             const std::string item =
@@ -1173,7 +1216,7 @@ void OverlayUI::build_resolution_combo(const BenchConfig& working,
 
 void OverlayUI::build_config_toolbar(const ConfigUiState& ui_state,
                                      OverlayIntents&      intents) {
-    ImGui::SeparatorText("Configuration");
+    ImGui::SeparatorText(tr("Configuration"));
 
     const std::string seed = ui_state.current_config_name.empty()
         ? std::string("config.json")
@@ -1187,9 +1230,9 @@ void OverlayUI::build_config_toolbar(const ConfigUiState& ui_state,
     // Save: a path InputText + Save button. The
     // builder raises only the save intent and the path; the Main_Loop performs
     // the write through the Config_File module.
-    input_text_string("Save path", save_path_);
+    input_text_string(tr_id("Save path", "Save path").c_str(), save_path_);
     ImGui::SameLine();
-    if (ImGui::Button("Save")) {
+    if (ImGui::Button(tr_id("Save", "Save").c_str())) {
         intents.save      = true;
         intents.save_path = save_path_;
     }
@@ -1198,9 +1241,9 @@ void OverlayUI::build_config_toolbar(const ConfigUiState& ui_state,
     // the load intent; an empty path withholds the intent and
     // shows an inline "no file selected" note instead. The
     // note is UI-local — no Config_File diagnostic, no I/O.
-    input_text_string("Load path", load_path_);
+    input_text_string(tr_id("Load path", "Load path").c_str(), load_path_);
     ImGui::SameLine();
-    if (ImGui::Button("Load")) {
+    if (ImGui::Button(tr_id("Load", "Load").c_str())) {
         if (!load_path_.empty()) {
             intents.load      = true;
             intents.load_path = load_path_;
@@ -1210,7 +1253,7 @@ void OverlayUI::build_config_toolbar(const ConfigUiState& ui_state,
         }
     }
     if (load_no_file_) {
-        ImGui::TextUnformatted("no file selected");
+        ImGui::TextUnformatted(tr("no file selected"));
     }
 
     // Diagnostics area: render every surfaced Diagnostic_Message in the order
@@ -1218,22 +1261,22 @@ void OverlayUI::build_config_toolbar(const ConfigUiState& ui_state,
     // raises dismiss_diagnostics. When there are no
     // diagnostics and the last operation succeeded, show the success line
     // instead.
-    ImGui::SeparatorText("Diagnostics");
+    ImGui::SeparatorText(tr("Diagnostics"));
     if (!ui_state.diagnostics.empty()) {
         for (const std::string& msg : ui_state.diagnostics) {
             ImGui::TextWrapped("%s", msg.c_str());
         }
-        if (ImGui::Button("Dismiss")) {
+        if (ImGui::Button(tr_id("Dismiss", "Dismiss").c_str())) {
             intents.dismiss_diagnostics = true;
         }
     } else if (ui_state.success) {
         if (!ui_state.success_detail.empty()) {
-            ImGui::Text("Success: %s", ui_state.success_detail.c_str());
+            ImGui::Text("%s: %s", tr("Success"), ui_state.success_detail.c_str());
         } else {
-            ImGui::TextUnformatted("Success");
+            ImGui::TextUnformatted(tr("Success"));
         }
     } else {
-        ImGui::TextDisabled("No diagnostics.");
+        ImGui::TextDisabled("%s", tr("No diagnostics."));
     }
 }
 
@@ -1273,10 +1316,11 @@ void OverlayUI::build_running_overlay(const BenchmarkStatus& status) {
     ImGui::SetNextWindowBgAlpha(0.5f);
     if (ImGui::Begin("##benchmark_running", nullptr, flags)) {
         // The "Benchmarking..." status label.
-        ImGui::TextUnformatted(status.diagnostic ? "Diagnostic tour - unscored" : "Benchmarking...");
+        ImGui::TextUnformatted(status.diagnostic ? tr("Diagnostic tour - unscored") : tr("Benchmarking..."));
 
         // Scene position as (Scene_Index + 1) / Scene_Count.
-        ImGui::Text("Scene %zu / %zu",
+        ImGui::Text("%s %zu / %zu",
+                    tr("Scene"),
                     static_cast<size_t>(status.scene_index + 1),
                     status.scene_count);
 
@@ -1296,7 +1340,7 @@ void OverlayUI::build_running_overlay(const BenchmarkStatus& status) {
         ImGui::Separator();
 
         // Cancel hint. ESC itself is handled in the main loop.
-        ImGui::TextUnformatted("Cancel in toolbar or press ESC");
+        ImGui::TextUnformatted(tr("Cancel in toolbar or press ESC"));
     }
     ImGui::End();
 }
@@ -1313,12 +1357,12 @@ void OverlayUI::build_result_report(const BenchmarkStatus& status,
         ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings;
 
     ImGui::SetNextWindowBgAlpha(0.85f);
-    if (ImGui::Begin("Benchmark Result", nullptr, flags)) {
+    if (ImGui::Begin(tr_id("Benchmark Result", "Benchmark Result").c_str(), nullptr, flags)) {
         const HardwareScoreResult& perf = status.result.performance;
         ImGui::TextUnformatted(
             format_application_title(application_build_info_).c_str());
         ImGui::Text("Score version: %d", perf.score_version);
-        ImGui::SeparatorText("Scores");
+        ImGui::SeparatorText(tr("Scores"));
         if (status.result.diagnostic) {
             ImGui::TextUnformatted("Diagnostic run - unscored");
             ImGui::TextWrapped("%s. Frame statistics describe accepted real renders.",
@@ -1330,7 +1374,7 @@ void OverlayUI::build_result_report(const BenchmarkStatus& status,
             ImGui::Text("GPU: %lld", round_score(perf.scores.gpu));
         }
 
-        ImGui::SeparatorText("Overall");
+        ImGui::SeparatorText(tr("Overall"));
         ImGui::Text("Average FPS: %.1f",
                     round_fps(perf.metrics.average_fps));
         ImGui::Text("Path geomean: %.1f FPS",
@@ -1363,14 +1407,14 @@ void OverlayUI::build_result_report(const BenchmarkStatus& status,
         // The overlay performs no gathering, formatting, or
         // placeholder logic: the snapshot strings are rendered straight, already
         // carrying any Unknown_Value_Placeholder substituted at gather time.
-        ImGui::SeparatorText("System");
+        ImGui::SeparatorText(tr("System"));
         ImGui::TextUnformatted(status.result.system.platform.c_str());
         ImGui::TextUnformatted(status.result.system.cpu.c_str());
         ImGui::TextUnformatted(status.result.system.gpu.c_str());
 
         // The labelled Settings block lists Render API / Display mode / Quality
         // preset, likewise read straight from the snapshot.
-        ImGui::SeparatorText("Settings");
+        ImGui::SeparatorText(tr("Settings"));
         ImGui::TextUnformatted(status.result.settings.render_api.c_str());
         ImGui::TextUnformatted(status.result.settings.display_mode.c_str());
         ImGui::TextUnformatted(status.result.settings.quality_preset.c_str());
@@ -1379,7 +1423,7 @@ void OverlayUI::build_result_report(const BenchmarkStatus& status,
 
         // Dismiss removes the report within one frame; the
         // caller maps this to BenchmarkSystem::dismiss_result().
-        if (ImGui::Button("Dismiss")) {
+        if (ImGui::Button(tr_id("Dismiss", "Dismiss").c_str())) {
             intents.dismiss_result = true;
         }
     }

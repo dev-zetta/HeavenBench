@@ -8,6 +8,7 @@
  * validation parity). No Filament symbol is referenced.
  */
 #include "rhi/overlay/settings_catalog.h"
+#include "engine/localization.h"
 #include "engine/render_test_scene_catalog.h"
 #include "engine/render_presets.h"
 
@@ -238,6 +239,8 @@ constexpr std::array kCatalogUiOrder = {
         case SettingId::TessScale:
             return "Displacement";
 
+        case SettingId::Language:
+            return "Interface";
         case SettingId::Width:
         case SettingId::Height:
         case SettingId::Fullscreen:
@@ -510,6 +513,18 @@ const std::vector<CatalogEntry>& build_catalog() {
                         *mode == VariableRateShadingMode::Rate2x2) cfg.variable_rate_shading = *mode;
                 }
                 return cfg.variable_rate_shading;
+            }});
+        c.push_back(CatalogEntry{
+            SettingId::Language, Panel::Settings, Apply::Live,
+            Widget::Combo, "Language", 0.0f, 0.0f,
+            [](const BenchConfig& cfg) -> SettingValue { return normalize_language_code(cfg.language); },
+            [](BenchConfig& cfg, const SettingValue& v) -> SettingValue {
+                const std::string code = as_string(v);
+                if (is_valid_language_code(code)) {
+                    cfg.language = normalize_language_code(code);
+                    set_active_language(cfg.language);
+                }
+                return cfg.language;
             }});
         c.push_back(CatalogEntry{
             SettingId::Hdr, Panel::Settings, Apply::Reload,
@@ -1092,6 +1107,8 @@ std::optional<PerformanceImpact> catalog_performance_impact(SettingId id) noexce
             return PerformanceImpact{"GPU: Usually little change above zero | Loading: May increase", "Positive values change displacement fade, not geometry draw distance or base subdivision. Changed values can rebuild the prepared cache. Zero disables displacement and bounded surface preparation, retaining neutral subdivision."};
         case SettingId::TessScale:
             return PerformanceImpact{"GPU: Usually little change above zero | Loading: May increase", "Positive values change relief amplitude rather than base subdivision. Changed values can rebuild the prepared cache. Zero disables relief and bounded surface preparation, retaining neutral subdivision."};
+        case SettingId::Language:
+            return std::nullopt;
         case SettingId::Width:
         case SettingId::Height:
             return PerformanceImpact{"GPU / VRAM: High as resolution rises", "More output pixels increase shading, screen-space effects and render-target memory. Doubling both dimensions creates four times as many pixels."};

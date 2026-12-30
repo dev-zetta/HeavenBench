@@ -131,7 +131,8 @@ bool run_settings_impact_coverage() {
     for (const auto& entry : settings_catalog()) {
         const auto impact = catalog_performance_impact(entry.id);
         const bool relevant = entry.panel != Panel::Sound &&
-            entry.id != SettingId::QualityPresetLabel;
+            entry.id != SettingId::QualityPresetLabel &&
+            entry.id != SettingId::Language;
         check(impact.has_value() == relevant, "impact coverage does not match the editable rendering controls");
         if (impact) {
             check(!impact->estimate.empty() && !impact->explanation.empty(),

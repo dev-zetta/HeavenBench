@@ -208,6 +208,9 @@ const std::set<std::string_view>& phase8_value_flags() {
         // Grouped named levels, ordered preset/manual overrides, invalid values
         // and saved-control replay are covered by unit_tessellation_levels.cpp.
         "--tess-level",
+        // EU 24-language parsing and config round-trip are covered by
+        // unit_localization.cpp.
+        "--language",
     };
     return v;
 }

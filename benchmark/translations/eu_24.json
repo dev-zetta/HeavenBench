@@ -1,0 +1,682 @@
+{
+  "Benchmark": {
+    "bg": "Тест", "hr": "Testiranje", "cs": "Benchmark", "da": "Benchmark", "nl": "Benchmark",
+    "et": "Jõudlustest", "fi": "Suorituskykytesti", "fr": "Benchmark", "de": "Benchmark",
+    "el": "Δοκιμή", "hu": "Teljesítményteszt", "ga": "Tagarmharc", "it": "Benchmark",
+    "lv": "Veiktspējas tests", "lt": "Testas", "mt": "Test", "pl": "Benchmark",
+    "pt": "Benchmark", "ro": "Benchmark", "sk": "Benchmark", "sl": "Preizkus",
+    "es": "Benchmark", "sv": "Prestandatest"
+  },
+  "Cancel": {
+    "bg": "Отказ", "hr": "Odustani", "cs": "Zrušit", "da": "Annuller", "nl": "Annuleren",
+    "et": "Tühista", "fi": "Peruuta", "fr": "Annuler", "de": "Abbrechen",
+    "el": "Ακύρωση", "hu": "Mégse", "ga": "Cealaigh", "it": "Annulla",
+    "lv": "Atcelt", "lt": "Atšaukti", "mt": "Ikkanċella", "pl": "Anuluj",
+    "pt": "Cancelar", "ro": "Anulare", "sk": "Zrušiť", "sl": "Prekliči",
+    "es": "Cancelar", "sv": "Avbryt"
+  },
+  "Settings": {
+    "bg": "Настройки", "hr": "Postavke", "cs": "Nastavení", "da": "Indstillinger", "nl": "Instellingen",
+    "et": "Seaded", "fi": "Asetukset", "fr": "Paramètres", "de": "Einstellungen",
+    "el": "Ρυθμίσεις", "hu": "Beállítások", "ga": "Socruithe", "it": "Impostazioni",
+    "lv": "Iestatījumi", "lt": "Nustatymai", "mt": "Issettjar", "pl": "Ustawienia",
+    "pt": "Definições", "ro": "Setări", "sk": "Nastavenia", "sl": "Nastavitve",
+    "es": "Ajustes", "sv": "Inställningar"
+  },
+  "Quit": {
+    "bg": "Изход", "hr": "Izlaz", "cs": "Ukončit", "da": "Afslut", "nl": "Afsluiten",
+    "et": "Välju", "fi": "Lopeta", "fr": "Quitter", "de": "Beenden",
+    "el": "Έξοδος", "hu": "Kilépés", "ga": "Scoir", "it": "Esci",
+    "lv": "Iziet", "lt": "Išeiti", "mt": "Oħroġ", "pl": "Wyjdź",
+    "pt": "Sair", "ro": "Ieșire", "sk": "Ukončiť", "sl": "Izhod",
+    "es": "Salir", "sv": "Avsluta"
+  },
+  "Credits": {
+    "bg": "Автори", "hr": "Zasluge", "cs": "Autoři", "da": "Om", "nl": "Credits",
+    "et": "Tiitrid", "fi": "Tekijät", "fr": "Crédits", "de": "Mitwirkende",
+    "el": "Συντελεστές", "hu": "Névjegy", "ga": "Creidiúintí", "it": "Crediti",
+    "lv": "Autori", "lt": "Kūrėjai", "mt": "Krediti", "pl": "Autorzy",
+    "pt": "Créditos", "ro": "Credite", "sk": "Autori", "sl": "Zasluge",
+    "es": "Créditos", "sv": "Medverkande"
+  },
+  "Diagnostics": {
+    "bg": "Диагностика", "hr": "Dijagnostika", "cs": "Diagnostika", "da": "Diagnostik", "nl": "Diagnostiek",
+    "et": "Diagnostika", "fi": "Diagnostiikka", "fr": "Diagnostics", "de": "Diagnose",
+    "el": "Διαγνωστικά", "hu": "Diagnosztika", "ga": "Diagnóisic", "it": "Diagnostica",
+    "lv": "Diagnostika", "lt": "Diagnostika", "mt": "Dijanjostika", "pl": "Diagnostyka",
+    "pt": "Diagnóstico", "ro": "Diagnostic", "sk": "Diagnostika", "sl": "Diagnostika",
+    "es": "Diagnóstico", "sv": "Diagnostik"
+  },
+  "More": {
+    "bg": "Още", "hr": "Više", "cs": "Více", "da": "Mere", "nl": "Meer",
+    "et": "Veel", "fi": "Lisää", "fr": "Plus", "de": "Mehr",
+    "el": "Περισσότερα", "hu": "Több", "ga": "Tuilleadh", "it": "Altro",
+    "lv": "Vairāk", "lt": "Daugiau", "mt": "Aktar", "pl": "Więcej",
+    "pt": "Mais", "ro": "Mai mult", "sk": "Viac", "sl": "Več",
+    "es": "Más", "sv": "Mer"
+  },
+  "Language": {
+    "bg": "Език", "hr": "Jezik", "cs": "Jazyk", "da": "Sprog", "nl": "Taal",
+    "et": "Keel", "fi": "Kieli", "fr": "Langue", "de": "Sprache",
+    "el": "Γλώσσα", "hu": "Nyelv", "ga": "Teanga", "it": "Lingua",
+    "lv": "Valoda", "lt": "Kalba", "mt": "Lingwa", "pl": "Język",
+    "pt": "Idioma", "ro": "Limbă", "sk": "Jazyk", "sl": "Jezik",
+    "es": "Idioma", "sv": "Språk"
+  },
+  "Interface": {
+    "bg": "Интерфейс", "hr": "Sučelje", "cs": "Rozhraní", "da": "Brugerflade", "nl": "Interface",
+    "et": "Liides", "fi": "Käyttöliittymä", "fr": "Interface", "de": "Oberfläche",
+    "el": "Διεπαφή", "hu": "Felület", "ga": "Comhéadan", "it": "Interfaccia",
+    "lv": "Saskarne", "lt": "Sąsaja", "mt": "Interfaċċja", "pl": "Interfejs",
+    "pt": "Interface", "ro": "Interfață", "sk": "Rozhranie", "sl": "Vmesnik",
+    "es": "Interfaz", "sv": "Gränssnitt"
+  },
+  "Microprofiler": {
+    "bg": "Микропрофилър", "hr": "Mikroprofiler", "cs": "Mikroprofiler", "da": "Mikroprofiler", "nl": "Microprofiler",
+    "et": "Mikroprofileerija", "fi": "Mikroprofiloija", "fr": "Microprofileur", "de": "Mikroprofiler",
+    "el": "Μικροπροφίλ", "hu": "Mikroprofilozó", "ga": "Micreaphróifíleoir", "it": "Microprofiler",
+    "lv": "Mikroprofilētājs", "lt": "Mikroprofiliuotojas", "mt": "Mikroprofiler", "pl": "Mikroprofiler",
+    "pt": "Microprofiler", "ro": "Microprofiler", "sk": "Mikroprofiler", "sl": "Mikroprofiler",
+    "es": "Microperfilador", "sv": "Mikroprofiler"
+  },
+  "Graphics driver advice": {
+    "bg": "Съвети за графичния драйвер", "hr": "Savjeti za grafički upravljački program", "cs": "Tipy pro grafický ovladač", "da": "Råd om grafikdriver", "nl": "Advies voor grafisch stuurprogramma",
+    "et": "Graafikadraiveri soovitused", "fi": "Näytönohjainajurin ohje", "fr": "Conseils sur le pilote graphique", "de": "Grafiktreiber-Hinweise",
+    "el": "Συμβουλές προγράμματος οδήγησης", "hu": "Grafikus illesztőprogram tippek", "ga": "Comhairle tiománaí grafaice", "it": "Consigli sul driver grafico",
+    "lv": "Grafikas draivera ieteikumi", "lt": "Vaizdo tvarkyklės patarimai", "mt": "Pariri dwar id-drajver grafiku", "pl": "Porady dotyczące sterownika GPU",
+    "pt": "Conselhos do controlador gráfico", "ro": "Sfaturi pentru driverul grafic", "sk": "Tipy pre grafický ovládač", "sl": "Nasveti za grafični gonilnik",
+    "es": "Consejos del controlador gráfico", "sv": "Råd om grafikdrivrutin"
+  },
+  "Recording": {
+    "bg": "Запис", "hr": "Snimanje", "cs": "Záznam", "da": "Optager", "nl": "Opname",
+    "et": "Salvestamine", "fi": "Tallennus", "fr": "Enregistrement", "de": "Aufnahme",
+    "el": "Εγγραφή", "hu": "Rögzítés", "ga": "Taifeadadh", "it": "Registrazione",
+    "lv": "Ierakstīšana", "lt": "Įrašymas", "mt": "Reġistrazzjoni", "pl": "Nagrywanie",
+    "pt": "Gravação", "ro": "Înregistrare", "sk": "Záznam", "sl": "Snemanje",
+    "es": "Grabación", "sv": "Inspelning"
+  },
+  "Graphics": {
+    "bg": "Графика", "hr": "Grafika", "cs": "Grafika", "da": "Grafik", "nl": "Grafisch",
+    "et": "Graafika", "fi": "Grafiikka", "fr": "Graphismes", "de": "Grafik",
+    "el": "Γραφικά", "hu": "Grafika", "ga": "Grafaic", "it": "Grafica",
+    "lv": "Grafika", "lt": "Grafika", "mt": "Grafika", "pl": "Grafika",
+    "pt": "Gráficos", "ro": "Grafică", "sk": "Grafika", "sl": "Grafika",
+    "es": "Gráficos", "sv": "Grafik"
+  },
+  "Display": {
+    "bg": "Дисплей", "hr": "Zaslon", "cs": "Zobrazení", "da": "Skærm", "nl": "Beeldscherm",
+    "et": "Kuva", "fi": "Näyttö", "fr": "Affichage", "de": "Anzeige",
+    "el": "Οθόνη", "hu": "Kijelző", "ga": "Taispeáint", "it": "Schermo",
+    "lv": "Displejs", "lt": "Ekranas", "mt": "Wiri", "pl": "Wyświetlacz",
+    "pt": "Ecrã", "ro": "Afișaj", "sk": "Zobrazenie", "sl": "Zaslon",
+    "es": "Pantalla", "sv": "Skärm"
+  },
+  "Environment": {
+    "bg": "Среда", "hr": "Okruženje", "cs": "Prostředí", "da": "Miljø", "nl": "Omgeving",
+    "et": "Keskkond", "fi": "Ympäristö", "fr": "Environnement", "de": "Umgebung",
+    "el": "Περιβάλλον", "hu": "Környezet", "ga": "Timpeallacht", "it": "Ambiente",
+    "lv": "Vide", "lt": "Aplinka", "mt": "Ambjent", "pl": "Środowisko",
+    "pt": "Ambiente", "ro": "Mediu", "sk": "Prostredie", "sl": "Okolje",
+    "es": "Entorno", "sv": "Miljö"
+  },
+  "Camera": {
+    "bg": "Камера", "hr": "Kamera", "cs": "Kamera", "da": "Kamera", "nl": "Camera",
+    "et": "Kaamera", "fi": "Kamera", "fr": "Caméra", "de": "Kamera",
+    "el": "Κάμερα", "hu": "Kamera", "ga": "Ceamara", "it": "Fotocamera",
+    "lv": "Kamera", "lt": "Kamera", "mt": "Kamera", "pl": "Kamera",
+    "pt": "Câmara", "ro": "Cameră", "sk": "Kamera", "sl": "Kamera",
+    "es": "Cámara", "sv": "Kamera"
+  },
+  "Geometry": {
+    "bg": "Геометрия", "hr": "Geometrija", "cs": "Geometrie", "da": "Geometri", "nl": "Geometrie",
+    "et": "Geomeetria", "fi": "Geometria", "fr": "Géométrie", "de": "Geometrie",
+    "el": "Γεωμετρία", "hu": "Geometria", "ga": "Geoiméadracht", "it": "Geometria",
+    "lv": "Ģeometrija", "lt": "Geometrija", "mt": "Ġeometrija", "pl": "Geometria",
+    "pt": "Geometria", "ro": "Geometrie", "sk": "Geometria", "sl": "Geometrija",
+    "es": "Geometría", "sv": "Geometri"
+  },
+  "Audio": {
+    "bg": "Аудио", "hr": "Zvuk", "cs": "Zvuk", "da": "Lyd", "nl": "Audio",
+    "et": "Heli", "fi": "Ääni", "fr": "Audio", "de": "Audio",
+    "el": "Ήχος", "hu": "Hang", "ga": "Fuaim", "it": "Audio",
+    "lv": "Audio", "lt": "Garsas", "mt": "Awdjo", "pl": "Dźwięk",
+    "pt": "Áudio", "ro": "Audio", "sk": "Zvuk", "sl": "Zvok",
+    "es": "Audio", "sv": "Ljud"
+  },
+  "Resolution": {
+    "bg": "Разделителна способност", "hr": "Razlučivost", "cs": "Rozlišení", "da": "Opløsning", "nl": "Resolutie",
+    "et": "Eraldusvõime", "fi": "Resoluutio", "fr": "Résolution", "de": "Auflösung",
+    "el": "Ανάλυση", "hu": "Felbontás", "ga": "Taifeach", "it": "Risoluzione",
+    "lv": "Izšķirtspēja", "lt": "Raiška", "mt": "Riżoluzzjoni", "pl": "Rozdzielczość",
+    "pt": "Resolução", "ro": "Rezoluție", "sk": "Rozlíšenie", "sl": "Ločljivost",
+    "es": "Resolución", "sv": "Upplösning"
+  },
+  "Width": {
+    "bg": "Ширина", "hr": "Širina", "cs": "Šířka", "da": "Bredde", "nl": "Breedte",
+    "et": "Laius", "fi": "Leveys", "fr": "Largeur", "de": "Breite",
+    "el": "Πλάτος", "hu": "Szélesség", "ga": "Leithead", "it": "Larghezza",
+    "lv": "Platums", "lt": "Plotis", "mt": "Wisa'", "pl": "Szerokość",
+    "pt": "Largura", "ro": "Lățime", "sk": "Šírka", "sl": "Širina",
+    "es": "Ancho", "sv": "Bredd"
+  },
+  "Height": {
+    "bg": "Височина", "hr": "Visina", "cs": "Výška", "da": "Højde", "nl": "Hoogte",
+    "et": "Kõrgus", "fi": "Korkeus", "fr": "Hauteur", "de": "Höhe",
+    "el": "Ύψος", "hu": "Magasság", "ga": "Airde", "it": "Altezza",
+    "lv": "Augstums", "lt": "Aukštis", "mt": "Għoli", "pl": "Wysokość",
+    "pt": "Altura", "ro": "Înălțime", "sk": "Výška", "sl": "Višina",
+    "es": "Alto", "sv": "Höjd"
+  },
+  "Fullscreen": {
+    "bg": "Цял екран", "hr": "Puni zaslon", "cs": "Celá obrazovka", "da": "Fuld skærm", "nl": "Volledig scherm",
+    "et": "Täisekraan", "fi": "Koko näyttö", "fr": "Plein écran", "de": "Vollbild",
+    "el": "Πλήρης οθόνη", "hu": "Teljes képernyő", "ga": "Lánscáileán", "it": "Schermo intero",
+    "lv": "Pilnekrāns", "lt": "Visas ekranas", "mt": "Skrin sħiħ", "pl": "Pełny ekran",
+    "pt": "Ecrã inteiro", "ro": "Ecran complet", "sk": "Celá obrazovka", "sl": "Celozaslonski način",
+    "es": "Pantalla completa", "sv": "Helskärm"
+  },
+  "Configuration": {
+    "bg": "Конфигурация", "hr": "Konfiguracija", "cs": "Konfigurace", "da": "Konfiguration", "nl": "Configuratie",
+    "et": "Konfiguratsioon", "fi": "Kokoonpano", "fr": "Configuration", "de": "Konfiguration",
+    "el": "Διαμόρφωση", "hu": "Konfiguráció", "ga": "Cumraíocht", "it": "Configurazione",
+    "lv": "Konfigurācija", "lt": "Konfigūracija", "mt": "Konfigurazzjoni", "pl": "Konfiguracja",
+    "pt": "Configuração", "ro": "Configurație", "sk": "Konfigurácia", "sl": "Konfiguracija",
+    "es": "Configuración", "sv": "Konfiguration"
+  },
+  "Save": {
+    "bg": "Запази", "hr": "Spremi", "cs": "Uložit", "da": "Gem", "nl": "Opslaan",
+    "et": "Salvesta", "fi": "Tallenna", "fr": "Enregistrer", "de": "Speichern",
+    "el": "Αποθήκευση", "hu": "Mentés", "ga": "Sábháil", "it": "Salva",
+    "lv": "Saglabāt", "lt": "Išsaugoti", "mt": "Issejvja", "pl": "Zapisz",
+    "pt": "Guardar", "ro": "Salvare", "sk": "Uložiť", "sl": "Shrani",
+    "es": "Guardar", "sv": "Spara"
+  },
+  "Load": {
+    "bg": "Зареди", "hr": "Učitaj", "cs": "Načíst", "da": "Indlæs", "nl": "Laden",
+    "et": "Laadi", "fi": "Lataa", "fr": "Charger", "de": "Laden",
+    "el": "Φόρτωση", "hu": "Betöltés", "ga": "Lódáil", "it": "Carica",
+    "lv": "Ielādēt", "lt": "Įkelti", "mt": "Ittella'", "pl": "Wczytaj",
+    "pt": "Carregar", "ro": "Încărcare", "sk": "Načítať", "sl": "Naloži",
+    "es": "Cargar", "sv": "Ladda"
+  },
+  "Save path": {
+    "bg": "Път за запазване", "hr": "Putanja za spremanje", "cs": "Cesta pro uložení", "da": "Gem-sti", "nl": "Opslagpad",
+    "et": "Salvestustee", "fi": "Tallennuspolku", "fr": "Chemin d'enregistrement", "de": "Speicherpfad",
+    "el": "Διαδρομή αποθήκευσης", "hu": "Mentési útvonal", "ga": "Cosán sábhála", "it": "Percorso salvataggio",
+    "lv": "Saglabāšanas ceļš", "lt": "Išsaugojimo kelias", "mt": "Mogħdija tas-salvataġġ", "pl": "Ścieżka zapisu",
+    "pt": "Caminho para guardar", "ro": "Cale salvare", "sk": "Cesta uloženia", "sl": "Pot za shranjevanje",
+    "es": "Ruta de guardado", "sv": "Sökväg för sparande"
+  },
+  "Load path": {
+    "bg": "Път за зареждане", "hr": "Putanja za učitavanje", "cs": "Cesta pro načtení", "da": "Indlæsningssti", "nl": "Laadpad",
+    "et": "Laadimistee", "fi": "Latauspolku", "fr": "Chemin de chargement", "de": "Ladepfad",
+    "el": "Διαδρομή φόρτωσης", "hu": "Betöltési útvonal", "ga": "Cosán lódála", "it": "Percorso caricamento",
+    "lv": "Ielādes ceļš", "lt": "Įkėlimo kelias", "mt": "Mogħdija tat-tagħbija", "pl": "Ścieżka wczytania",
+    "pt": "Caminho para carregar", "ro": "Cale încărcare", "sk": "Cesta načítania", "sl": "Pot za nalaganje",
+    "es": "Ruta de carga", "sv": "Sökväg för laddning"
+  },
+  "Dismiss": {
+    "bg": "Затвори", "hr": "Odbaci", "cs": "Zavřít", "da": "Luk", "nl": "Sluiten",
+    "et": "Sulge", "fi": "Sulje", "fr": "Fermer", "de": "Schließen",
+    "el": "Κλείσιμο", "hu": "Bezárás", "ga": "Dún", "it": "Chiudi",
+    "lv": "Aizvērt", "lt": "Uždaryti", "mt": "Agħlaq", "pl": "Zamknij",
+    "pt": "Fechar", "ro": "Închide", "sk": "Zavrieť", "sl": "Zapri",
+    "es": "Cerrar", "sv": "Stäng"
+  },
+  "Close": {
+    "bg": "Затвори", "hr": "Zatvori", "cs": "Zavřít", "da": "Luk", "nl": "Sluiten",
+    "et": "Sulge", "fi": "Sulje", "fr": "Fermer", "de": "Schließen",
+    "el": "Κλείσιμο", "hu": "Bezárás", "ga": "Dún", "it": "Chiudi",
+    "lv": "Aizvērt", "lt": "Uždaryti", "mt": "Agħlaq", "pl": "Zamknij",
+    "pt": "Fechar", "ro": "Închide", "sk": "Zavrieť", "sl": "Zapri",
+    "es": "Cerrar", "sv": "Stäng"
+  },
+  "Apply / Reload": {
+    "bg": "Приложи / Презареди", "hr": "Primijeni / Ponovno učitaj", "cs": "Použít / Znovu načíst", "da": "Anvend / Genindlæs", "nl": "Toepassen / Herladen",
+    "et": "Rakenda / Laadi uuesti", "fi": "Käytä / Lataa uudelleen", "fr": "Appliquer / Recharger", "de": "Übernehmen / Neu laden",
+    "el": "Εφαρμογή / Επαναφόρτωση", "hu": "Alkalmazás / Újratöltés", "ga": "Cuir i bhfeidhm / Athlódáil", "it": "Applica / Ricarica",
+    "lv": "Lietot / Pārlādēt", "lt": "Taikyti / Perkrauti", "mt": "Applika / Erġa' għabbi", "pl": "Zastosuj / Przeładuj",
+    "pt": "Aplicar / Recarregar", "ro": "Aplică / Reîncarcă", "sk": "Použiť / Znova načítať", "sl": "Uporabi / Ponovno naloži",
+    "es": "Aplicar / Recargar", "sv": "Verkställ / Ladda om"
+  },
+  "Unsaved changes — Reload to apply": {
+    "bg": "Незапазени промени — презаредете за прилагане", "hr": "Nespremljene promjene — ponovno učitajte za primjenu", "cs": "Neuložené změny — pro použití znovu načtěte", "da": "Ugemte ændringer — genindlæs for at anvende", "nl": "Niet-opgeslagen wijzigingen — herlaad om toe te passen",
+    "et": "Salvestamata muudatused — rakendamiseks laadi uuesti", "fi": "Tallentamattomia muutoksia — lataa uudelleen käyttääksesi", "fr": "Modifications non enregistrées — rechargez pour appliquer", "de": "Ungespeicherte Änderungen — zum Übernehmen neu laden",
+    "el": "Μη αποθηκευμένες αλλαγές — επαναφόρτωση για εφαρμογή", "hu": "Nem mentett módosítások — újratöltés szükséges", "ga": "Athruithe gan sábháil — athlódáil chun cur i bhfeidhm", "it": "Modifiche non salvate — ricarica per applicare",
+    "lv": "Nesaglabātas izmaiņas — pārlādējiet, lai lietotu", "lt": "Neišsaugoti pakeitimai — perkraukite, kad pritaikytumėte", "mt": "Bidliet mhux salvati — erġa' għabbi biex tapplika", "pl": "Niezapisane zmiany — przeładuj, aby zastosować",
+    "pt": "Alterações por guardar — recarregue para aplicar", "ro": "Modificări nesalvate — reîncărcați pentru a aplica", "sk": "Neuložené zmeny — pre použitie znova načítajte", "sl": "Neshranjene spremembe — ponovno naložite za uporabo",
+    "es": "Cambios sin guardar — recarga para aplicar", "sv": "Osparade ändringar — ladda om för att verkställa"
+  },
+  "No diagnostics.": {
+    "bg": "Няма диагностични съобщения.", "hr": "Nema dijagnostike.", "cs": "Žádná diagnostika.", "da": "Ingen diagnostik.", "nl": "Geen diagnostiek.",
+    "et": "Diagnostika puudub.", "fi": "Ei diagnostiikkaa.", "fr": "Aucun diagnostic.", "de": "Keine Diagnosemeldungen.",
+    "el": "Χωρίς διαγνωστικά.", "hu": "Nincs diagnosztikai üzenet.", "ga": "Gan diagnóisic.", "it": "Nessuna diagnostica.",
+    "lv": "Nav diagnostikas.", "lt": "Diagnostikos nėra.", "mt": "Ebda dijanjostika.", "pl": "Brak diagnostyki.",
+    "pt": "Sem diagnósticos.", "ro": "Fără diagnostice.", "sk": "Žiadna diagnostika.", "sl": "Ni diagnostike.",
+    "es": "Sin diagnósticos.", "sv": "Ingen diagnostik."
+  },
+  "Success": {
+    "bg": "Успешно", "hr": "Uspješno", "cs": "Úspěch", "da": "Udført", "nl": "Geslaagd",
+    "et": "Õnnestus", "fi": "Onnistui", "fr": "Réussi", "de": "Erfolgreich",
+    "el": "Επιτυχία", "hu": "Sikeres", "ga": "D'éirigh leis", "it": "Riuscito",
+    "lv": "Veiksmīgi", "lt": "Pavyko", "mt": "Suċċess", "pl": "Sukces",
+    "pt": "Sucesso", "ro": "Succes", "sk": "Úspech", "sl": "Uspešno",
+    "es": "Éxito", "sv": "Klart"
+  },
+  "no file selected": {
+    "bg": "не е избран файл", "hr": "nije odabrana datoteka", "cs": "není vybrán žádný soubor", "da": "ingen fil valgt", "nl": "geen bestand geselecteerd",
+    "et": "faili pole valitud", "fi": "tiedostoa ei valittu", "fr": "aucun fichier sélectionné", "de": "keine Datei ausgewählt",
+    "el": "δεν επιλέχθηκε αρχείο", "hu": "nincs fájl kiválasztva", "ga": "níl aon chomhad roghnaithe", "it": "nessun file selezionato",
+    "lv": "nav atlasīts fails", "lt": "nepasirinktas failas", "mt": "ebda fajl magħżul", "pl": "nie wybrano pliku",
+    "pt": "nenhum ficheiro selecionado", "ro": "niciun fișier selectat", "sk": "nie je vybraný žiadny súbor", "sl": "ni izbrane datoteke",
+    "es": "ningún archivo seleccionado", "sv": "ingen fil vald"
+  },
+  "Benchmarking...": {
+    "bg": "Тестване...", "hr": "Testiranje...", "cs": "Probíhá benchmark...", "da": "Kører benchmark...", "nl": "Benchmark uitvoeren...",
+    "et": "Jõudlustest käib...", "fi": "Suoritetaan testiä...", "fr": "Benchmark en cours...", "de": "Benchmark läuft...",
+    "el": "Εκτέλεση δοκιμής...", "hu": "Teszt futtatása...", "ga": "Tagarmharcáil...", "it": "Benchmark in corso...",
+    "lv": "Notiek testēšana...", "lt": "Vykdomas testas...", "mt": "Test għaddej...", "pl": "Trwa benchmark...",
+    "pt": "A executar benchmark...", "ro": "Se rulează benchmark-ul...", "sk": "Prebieha benchmark...", "sl": "Preizkus v teku...",
+    "es": "Ejecutando benchmark...", "sv": "Kör prestandatest..."
+  },
+  "Diagnostic tour - unscored": {
+    "bg": "Диагностичен тур — без оценка", "hr": "Dijagnostički obilazak — bez rezultata", "cs": "Diagnostický průchod — bez skóre", "da": "Diagnostiktur — uden score", "nl": "Diagnostische run — zonder score",
+    "et": "Diagnostiline läbikäik — skoorita", "fi": "Diagnostiikkakierros — ei pisteitä", "fr": "Parcours diagnostique — non noté", "de": "Diagnosedurchlauf — ohne Wertung",
+    "el": "Διαγνωστική διαδρομή — χωρίς βαθμολογία", "hu": "Diagnosztikai futás — pontozás nélkül", "ga": "Turas diagnóiseach — gan scór", "it": "Percorso diagnostico — senza punteggio",
+    "lv": "Diagnostikas brauciens — bez punktiem", "lt": "Diagnostinis turas — be balų", "mt": "Dawra dijanjostika — bla punteġġ", "pl": "Przebieg diagnostyczny — bez wyniku",
+    "pt": "Percurso diagnóstico — sem pontuação", "ro": "Tur diagnostic — fără scor", "sk": "Diagnostický priechod — bez skóre", "sl": "Diagnostični obhod — brez točk",
+    "es": "Recorrido diagnóstico — sin puntuación", "sv": "Diagnostikrunda — utan poäng"
+  },
+  "Cancel in toolbar or press ESC": {
+    "bg": "Откажете от лентата или натиснете ESC", "hr": "Odustanite u alatnoj traci ili pritisnite ESC", "cs": "Zrušte na liště nebo stiskněte ESC", "da": "Annuller i værktøjslinjen eller tryk ESC", "nl": "Annuleer in de werkbalk of druk op ESC",
+    "et": "Tühista tööriistaribal või vajuta ESC", "fi": "Peruuta työkalupalkista tai paina ESC", "fr": "Annuler dans la barre ou appuyer sur Échap", "de": "In der Leiste abbrechen oder ESC drücken",
+    "el": "Ακύρωση στη γραμμή ή πατήστε ESC", "hu": "Mégse az eszköztáron vagy nyomja meg az ESC gombot", "ga": "Cealaigh sa bharra uirlisí nó brúigh ESC", "it": "Annulla nella barra o premi ESC",
+    "lv": "Atceliet rīkjoslā vai nospiediet ESC", "lt": "Atšaukite įrankių juostoje arba spauskite ESC", "mt": "Ikkanċella fil-bar jew agħfas ESC", "pl": "Anuluj na pasku lub naciśnij ESC",
+    "pt": "Cancelar na barra ou prima ESC", "ro": "Anulați din bară sau apăsați ESC", "sk": "Zrušte na lište alebo stlačte ESC", "sl": "Prekličite v orodni vrstici ali pritisnite ESC",
+    "es": "Cancela en la barra o pulsa ESC", "sv": "Avbryt i verktygsfältet eller tryck ESC"
+  },
+  "Benchmark Result": {
+    "bg": "Резултат от теста", "hr": "Rezultat testiranja", "cs": "Výsledek benchmarku", "da": "Benchmarkresultat", "nl": "Benchmarkresultaat",
+    "et": "Jõudlustesti tulemus", "fi": "Testitulos", "fr": "Résultat du benchmark", "de": "Benchmark-Ergebnis",
+    "el": "Αποτέλεσμα δοκιμής", "hu": "Teszteredmény", "ga": "Toradh Tagarmhairc", "it": "Risultato benchmark",
+    "lv": "Testa rezultāts", "lt": "Testo rezultatas", "mt": "Riżultat tat-test", "pl": "Wynik benchmarku",
+    "pt": "Resultado do benchmark", "ro": "Rezultat benchmark", "sk": "Výsledok benchmarku", "sl": "Rezultat preizkusa",
+    "es": "Resultado del benchmark", "sv": "Testresultat"
+  },
+  "Scores": {
+    "bg": "Оценки", "hr": "Rezultati", "cs": "Skóre", "da": "Score", "nl": "Scores",
+    "et": "Skoorid", "fi": "Pisteet", "fr": "Scores", "de": "Punkte",
+    "el": "Βαθμολογίες", "hu": "Pontszámok", "ga": "Scóir", "it": "Punteggi",
+    "lv": "Punkti", "lt": "Balai", "mt": "Punteġġi", "pl": "Wyniki",
+    "pt": "Pontuações", "ro": "Scoruri", "sk": "Skóre", "sl": "Točke",
+    "es": "Puntuaciones", "sv": "Poäng"
+  },
+  "Overall": {
+    "bg": "Общо", "hr": "Ukupno", "cs": "Celkem", "da": "Samlet", "nl": "Totaal",
+    "et": "Kokku", "fi": "Yhteensä", "fr": "Global", "de": "Gesamt",
+    "el": "Σύνολο", "hu": "Összesített", "ga": "Foriomlán", "it": "Complessivo",
+    "lv": "Kopā", "lt": "Bendra", "mt": "B'kollox", "pl": "Ogólny",
+    "pt": "Geral", "ro": "General", "sk": "Celkovo", "sl": "Skupaj",
+    "es": "General", "sv": "Totalt"
+  },
+  "System": {
+    "bg": "Система", "hr": "Sustav", "cs": "Systém", "da": "System", "nl": "Systeem",
+    "et": "Süsteem", "fi": "Järjestelmä", "fr": "Système", "de": "System",
+    "el": "Σύστημα", "hu": "Rendszer", "ga": "Córas", "it": "Sistema",
+    "lv": "Sistēma", "lt": "Sistema", "mt": "Sistema", "pl": "System",
+    "pt": "Sistema", "ro": "Sistem", "sk": "Systém", "sl": "Sistem",
+    "es": "Sistema", "sv": "System"
+  },
+  "Graphics driver": {
+    "bg": "Графичен драйвер", "hr": "Grafički upravljački program", "cs": "Grafický ovladač", "da": "Grafikdriver", "nl": "Grafisch stuurprogramma",
+    "et": "Graafikadraiver", "fi": "Näytönohjainajuri", "fr": "Pilote graphique", "de": "Grafiktreiber",
+    "el": "Πρόγραμμα οδήγησης γραφικών", "hu": "Grafikus illesztőprogram", "ga": "Tiománaí grafaice", "it": "Driver grafico",
+    "lv": "Grafikas draiveris", "lt": "Vaizdo tvarkyklė", "mt": "Drajver grafiku", "pl": "Sterownik graficzny",
+    "pt": "Controlador gráfico", "ro": "Driver grafic", "sk": "Grafický ovládač", "sl": "Grafični gonilnik",
+    "es": "Controlador gráfico", "sv": "Grafikdrivrutin"
+  },
+  "Driver details": {
+    "bg": "Подробности за драйвера", "hr": "Detalji upravljačkog programa", "cs": "Podrobnosti ovladače", "da": "Driverdetaljer", "nl": "Driverdetails",
+    "et": "Draiveri üksikasjad", "fi": "Ajurin tiedot", "fr": "Détails du pilote", "de": "Treiberdetails",
+    "el": "Λεπτομέρειες προγράμματος οδήγησης", "hu": "Illesztőprogram adatai", "ga": "Sonraí an tiománaí", "it": "Dettagli driver",
+    "lv": "Draivera informācija", "lt": "Tvarkyklės informacija", "mt": "Dettalji tad-drajver", "pl": "Szczegóły sterownika",
+    "pt": "Detalhes do controlador", "ro": "Detalii driver", "sk": "Podrobnosti ovládača", "sl": "Podrobnosti gonilnika",
+    "es": "Detalles del controlador", "sv": "Drivrutinsdetaljer"
+  },
+  "Copy driver details": {
+    "bg": "Копирай данните за драйвера", "hr": "Kopiraj detalje upravljačkog programa", "cs": "Kopírovat údaje ovladače", "da": "Kopiér driverdetaljer", "nl": "Driverdetails kopiëren",
+    "et": "Kopeeri draiveri andmed", "fi": "Kopioi ajurin tiedot", "fr": "Copier les détails du pilote", "de": "Treiberdetails kopieren",
+    "el": "Αντιγραφή στοιχείων οδήγησης", "hu": "Illesztőprogram adatainak másolása", "ga": "Cóipeáil sonraí an tiománaí", "it": "Copia dettagli driver",
+    "lv": "Kopēt draivera datus", "lt": "Kopijuoti tvarkyklės duomenis", "mt": "Ikkopja d-dettalji tad-drajver", "pl": "Kopiuj szczegóły sterownika",
+    "pt": "Copiar detalhes do controlador", "ro": "Copiază detaliile driverului", "sk": "Kopírovať údaje ovládača", "sl": "Kopiraj podrobnosti gonilnika",
+    "es": "Copiar detalles del controlador", "sv": "Kopiera drivrutinsdetaljer"
+  },
+  "Low": {
+    "bg": "Ниско", "hr": "Nisko", "cs": "Nízká", "da": "Lav", "nl": "Laag",
+    "et": "Madal", "fi": "Matala", "fr": "Bas", "de": "Niedrig",
+    "el": "Χαμηλή", "hu": "Alacsony", "ga": "Íseal", "it": "Basso",
+    "lv": "Zema", "lt": "Žema", "mt": "Baxx", "pl": "Niska",
+    "pt": "Baixo", "ro": "Scăzut", "sk": "Nízka", "sl": "Nizka",
+    "es": "Bajo", "sv": "Låg"
+  },
+  "Medium": {
+    "bg": "Средно", "hr": "Srednje", "cs": "Střední", "da": "Mellem", "nl": "Gemiddeld",
+    "et": "Keskmine", "fi": "Keskitaso", "fr": "Moyen", "de": "Mittel",
+    "el": "Μεσαία", "hu": "Közepes", "ga": "Meánach", "it": "Medio",
+    "lv": "Vidēja", "lt": "Vidutinė", "mt": "Medju", "pl": "Średnia",
+    "pt": "Médio", "ro": "Mediu", "sk": "Stredná", "sl": "Srednja",
+    "es": "Medio", "sv": "Medel"
+  },
+  "High": {
+    "bg": "Високо", "hr": "Visoko", "cs": "Vysoká", "da": "Høj", "nl": "Hoog",
+    "et": "Kõrge", "fi": "Korkea", "fr": "Élevé", "de": "Hoch",
+    "el": "Υψηλή", "hu": "Magas", "ga": "Ard", "it": "Alto",
+    "lv": "Augsta", "lt": "Aukšta", "mt": "Għoli", "pl": "Wysoka",
+    "pt": "Alto", "ro": "Ridicat", "sk": "Vysoká", "sl": "Visoka",
+    "es": "Alto", "sv": "Hög"
+  },
+  "Ultra": {
+    "bg": "Ултра", "hr": "Ultra", "cs": "Ultra", "da": "Ultra", "nl": "Ultra",
+    "et": "Ultra", "fi": "Ultra", "fr": "Ultra", "de": "Ultra",
+    "el": "Υπέρτατη", "hu": "Ultra", "ga": "Ultra", "it": "Ultra",
+    "lv": "Ultra", "lt": "Ultra", "mt": "Ultra", "pl": "Ultra",
+    "pt": "Ultra", "ro": "Ultra", "sk": "Ultra", "sl": "Ultra",
+    "es": "Ultra", "sv": "Ultra"
+  },
+  "Custom": {
+    "bg": "Потребителски", "hr": "Prilagođeno", "cs": "Vlastní", "da": "Brugerdefineret", "nl": "Aangepast",
+    "et": "Kohandatud", "fi": "Mukautettu", "fr": "Personnalisé", "de": "Benutzerdefiniert",
+    "el": "Προσαρμοσμένη", "hu": "Egyéni", "ga": "Saincheaptha", "it": "Personalizzato",
+    "lv": "Pielāgots", "lt": "Pasirinktinis", "mt": "Personalizzat", "pl": "Własne",
+    "pt": "Personalizado", "ro": "Personalizat", "sk": "Vlastné", "sl": "Po meri",
+    "es": "Personalizado", "sv": "Anpassad"
+  },
+  "Off": {
+    "bg": "Изкл.", "hr": "Isklj.", "cs": "Vypnuto", "da": "Fra", "nl": "Uit",
+    "et": "Väljas", "fi": "Pois", "fr": "Désactivé", "de": "Aus",
+    "el": "Απενεργ.", "hu": "Ki", "ga": "As", "it": "Disattivo",
+    "lv": "Izsl.", "lt": "Išj.", "mt": "Mitfi", "pl": "Wył.",
+    "pt": "Desligado", "ro": "Oprit", "sk": "Vypnuté", "sl": "Izklopljeno",
+    "es": "Desactivado", "sv": "Av"
+  },
+  "Rendering preset": {
+    "bg": "Графичен профил", "hr": "Grafički profil", "cs": "Předvolba vykreslování", "da": "Grafikforudindstilling", "nl": "Rendervoorinstelling",
+    "et": "Renderdamise eelseade", "fi": "Renderöintiesiasetus", "fr": "Préréglage de rendu", "de": "Render-Voreinstellung",
+    "el": "Προεπιλογή απόδοσης", "hu": "Renderelési profil", "ga": "Réamhshocrú rindreála", "it": "Preset di rendering",
+    "lv": "Renderēšanas profils", "lt": "Atvaizdavimo profilis", "mt": "Preset tar-rendering", "pl": "Profil renderowania",
+    "pt": "Predefinição de renderização", "ro": "Preset de randare", "sk": "Predvoľba vykresľovania", "sl": "Prednastavitev upodabljanja",
+    "es": "Preajuste de renderizado", "sv": "Renderingsförval"
+  },
+  "Texture quality": {
+    "bg": "Качество на текстурите", "hr": "Kvaliteta tekstura", "cs": "Kvalita textur", "da": "Tekstur-kvalitet", "nl": "Textuurkwaliteit",
+    "et": "Tekstuuri kvaliteet", "fi": "Tekstuurien laatu", "fr": "Qualité des textures", "de": "Texturqualität",
+    "el": "Ποιότητα υφών", "hu": "Textúra minőség", "ga": "Cáilíocht uigeachta", "it": "Qualità texture",
+    "lv": "Tekstūru kvalitāte", "lt": "Tekstūrų kokybė", "mt": "Kwalità tat-tessuti", "pl": "Jakość tekstur",
+    "pt": "Qualidade das texturas", "ro": "Calitatea texturilor", "sk": "Kvalita textúr", "sl": "Kakovost tekstur",
+    "es": "Calidad de texturas", "sv": "Texturkvalitet"
+  },
+  "Frame generation": {
+    "bg": "Генериране на кадри", "hr": "Generiranje sličica", "cs": "Generování snímků", "da": "Billedgenerering", "nl": "Framegeneratie",
+    "et": "Kaadrite genereerimine", "fi": "Kuvien generointi", "fr": "Génération d'images", "de": "Frame-Generierung",
+    "el": "Δημιουργία καρέ", "hu": "Képkocka-generálás", "ga": "Giniúint frámaí", "it": "Generazione fotogrammi",
+    "lv": "Kadru ģenerēšana", "lt": "Kadrų generavimas", "mt": "Ġenerazzjoni ta' frejms", "pl": "Generowanie klatek",
+    "pt": "Geração de fotogramas", "ro": "Generare cadre", "sk": "Generovanie snímok", "sl": "Generiranje sličic",
+    "es": "Generación de fotogramas", "sv": "Bildgenerering"
+  },
+  "HDR output": {
+    "bg": "HDR изход", "hr": "HDR izlaz", "cs": "HDR výstup", "da": "HDR-output", "nl": "HDR-uitvoer",
+    "et": "HDR väljund", "fi": "HDR-lähtö", "fr": "Sortie HDR", "de": "HDR-Ausgabe",
+    "el": "Έξοδος HDR", "hu": "HDR kimenet", "ga": "Aschur HDR", "it": "Uscita HDR",
+    "lv": "HDR izvade", "lt": "HDR išvestis", "mt": "Output HDR", "pl": "Wyjście HDR",
+    "pt": "Saída HDR", "ro": "Ieșire HDR", "sk": "HDR výstup", "sl": "HDR izhod",
+    "es": "Salida HDR", "sv": "HDR-utdata"
+  },
+  "Tessellation": {
+    "bg": "Теселация", "hr": "Teselacija", "cs": "Teselace", "da": "Tessellering", "nl": "Tessellatie",
+    "et": "Tessellatsioon", "fi": "Tessellaatio", "fr": "Tessellation", "de": "Tesselierung",
+    "el": "Ψηφίδωση", "hu": "Tesszelláció", "ga": "Teisealú", "it": "Tassellazione",
+    "lv": "Teselācija", "lt": "Teseliacija", "mt": "Tessellazzjoni", "pl": "Teselacja",
+    "pt": "Tesselação", "ro": "Teselare", "sk": "Teselácia", "sl": "Teselacija",
+    "es": "Teselación", "sv": "Tessellering"
+  },
+  "Music": {
+    "bg": "Музика", "hr": "Glazba", "cs": "Hudba", "da": "Musik", "nl": "Muziek",
+    "et": "Muusika", "fi": "Musiikki", "fr": "Musique", "de": "Musik",
+    "el": "Μουσική", "hu": "Zene", "ga": "Ceol", "it": "Musica",
+    "lv": "Mūzika", "lt": "Muzika", "mt": "Mużika", "pl": "Muzyka",
+    "pt": "Música", "ro": "Muzică", "sk": "Hudba", "sl": "Glasba",
+    "es": "Música", "sv": "Musik"
+  },
+  "Music volume": {
+    "bg": "Сила на музиката", "hr": "Glasnoća glazbe", "cs": "Hlasitost hudby", "da": "Musiklydstyrke", "nl": "Muziekvolume",
+    "et": "Muusika helitugevus", "fi": "Musiikin voimakkuus", "fr": "Volume de la musique", "de": "Musiklautstärke",
+    "el": "Ένταση μουσικής", "hu": "Zene hangereje", "ga": "Airde an cheoil", "it": "Volume musica",
+    "lv": "Mūzikas skaļums", "lt": "Muzikos garsumas", "mt": "Volum tal-mużika", "pl": "Głośność muzyki",
+    "pt": "Volume da música", "ro": "Volum muzică", "sk": "Hlasitosť hudby", "sl": "Glasnost glasbe",
+    "es": "Volumen de la música", "sv": "Musikvolym"
+  },
+  "Physical camera": {
+    "bg": "Физическа камера", "hr": "Fizička kamera", "cs": "Fyzická kamera", "da": "Fysisk kamera", "nl": "Fysieke camera",
+    "et": "Füüsiline kaamera", "fi": "Fyysinen kamera", "fr": "Caméra physique", "de": "Physische Kamera",
+    "el": "Φυσική κάμερα", "hu": "Fizikai kamera", "ga": "Ceamara fisiceach", "it": "Fotocamera fisica",
+    "lv": "Fiziskā kamera", "lt": "Fizinė kamera", "mt": "Kamera fiżika", "pl": "Kamera fizyczna",
+    "pt": "Câmara física", "ro": "Cameră fizică", "sk": "Fyzická kamera", "sl": "Fizična kamera",
+    "es": "Cámara física", "sv": "Fysisk kamera"
+  },
+  "Time of day (h)": {
+    "bg": "Час от деня (ч)", "hr": "Doba dana (h)", "cs": "Denní doba (h)", "da": "Tidspunkt på dagen (t)", "nl": "Tijd van de dag (u)",
+    "et": "Kellaaeg (h)", "fi": "Vuorokaudenaika (h)", "fr": "Heure du jour (h)", "de": "Tageszeit (h)",
+    "el": "Ώρα ημέρας (ω)", "hu": "Napszak (ó)", "ga": "Am an lae (u)", "it": "Ora del giorno (h)",
+    "lv": "Diennakts laiks (h)", "lt": "Paros metas (val.)", "mt": "Ħin tal-ġurnata (s)", "pl": "Pora dnia (h)",
+    "pt": "Hora do dia (h)", "ro": "Ora zilei (h)", "sk": "Denná doba (h)", "sl": "Čas dneva (h)",
+    "es": "Hora del día (h)", "sv": "Tid på dygnet (h)"
+  },
+  "Rain": {
+    "bg": "Дъжд", "hr": "Kiša", "cs": "Déšť", "da": "Regn", "nl": "Regen",
+    "et": "Vihm", "fi": "Sade", "fr": "Pluie", "de": "Regen",
+    "el": "Βροχή", "hu": "Eső", "ga": "Báisteach", "it": "Pioggia",
+    "lv": "Lietus", "lt": "Lietus", "mt": "Xita", "pl": "Deszcz",
+    "pt": "Chuva", "ro": "Ploaie", "sk": "Dážď", "sl": "Dež",
+    "es": "Lluvia", "sv": "Regn"
+  },
+  "Rain intensity": {
+    "bg": "Интензивност на дъжда", "hr": "Intenzitet kiše", "cs": "Intenzita deště", "da": "Regnintensitet", "nl": "Regenintensiteit",
+    "et": "Vihma tugevus", "fi": "Sateen voimakkuus", "fr": "Intensité de la pluie", "de": "Regenintensität",
+    "el": "Ένταση βροχής", "hu": "Eső intenzitása", "ga": "Déine na báistí", "it": "Intensità pioggia",
+    "lv": "Lietus intensitāte", "lt": "Lietaus intensyvumas", "mt": "Intensità tax-xita", "pl": "Natężenie deszczu",
+    "pt": "Intensidade da chuva", "ro": "Intensitatea ploii", "sk": "Intenzita dažďa", "sl": "Intenzivnost dežja",
+    "es": "Intensidad de la lluvia", "sv": "Regnintensitet"
+  },
+  "Sky": {
+    "bg": "Небе", "hr": "Nebo", "cs": "Obloha", "da": "Himmel", "nl": "Lucht",
+    "et": "Taevas", "fi": "Taivas", "fr": "Ciel", "de": "Himmel",
+    "el": "Ουρανός", "hu": "Égbolt", "ga": "Spéir", "it": "Cielo",
+    "lv": "Debesis", "lt": "Dangus", "mt": "Sema", "pl": "Niebo",
+    "pt": "Céu", "ro": "Cer", "sk": "Obloha", "sl": "Nebo",
+    "es": "Cielo", "sv": "Himmel"
+  },
+  "Clouds": {
+    "bg": "Облаци", "hr": "Oblaci", "cs": "Mraky", "da": "Skyer", "nl": "Wolken",
+    "et": "Pilved", "fi": "Pilvet", "fr": "Nuages", "de": "Wolken",
+    "el": "Σύννεφα", "hu": "Felhők", "ga": "Scamaill", "it": "Nuvole",
+    "lv": "Mākoņi", "lt": "Debesys", "mt": "Sħab", "pl": "Chmury",
+    "pt": "Nuvens", "ro": "Nori", "sk": "Mraky", "sl": "Oblaki",
+    "es": "Nubes", "sv": "Moln"
+  },
+  "Grass": {
+    "bg": "Трева", "hr": "Trava", "cs": "Tráva", "da": "Græs", "nl": "Gras",
+    "et": "Muru", "fi": "Ruoho", "fr": "Herbe", "de": "Gras",
+    "el": "Γρασίδι", "hu": "Fű", "ga": "Féar", "it": "Erba",
+    "lv": "Zāle", "lt": "Žolė", "mt": "Ħaxix", "pl": "Trawa",
+    "pt": "Relva", "ro": "Iarbă", "sk": "Tráva", "sl": "Trava",
+    "es": "Hierba", "sv": "Gräs"
+  },
+  "Particles": {
+    "bg": "Частици", "hr": "Čestice", "cs": "Částice", "da": "Partikler", "nl": "Deeltjes",
+    "et": "Osakesed", "fi": "Hiukkaset", "fr": "Particules", "de": "Partikel",
+    "el": "Σωματίδια", "hu": "Részecskék", "ga": "Cáithníní", "it": "Particelle",
+    "lv": "Daļiņas", "lt": "Dalelės", "mt": "Partiċelli", "pl": "Cząsteczki",
+    "pt": "Partículas", "ro": "Particule", "sk": "Častice", "sl": "Delci",
+    "es": "Partículas", "sv": "Partiklar"
+  },
+  "Soft shadows": {
+    "bg": "Меки сенки", "hr": "Meke sjene", "cs": "Měkké stíny", "da": "Bløde skygger", "nl": "Zachte schaduwen",
+    "et": "Pehmed varjud", "fi": "Pehmeät varjot", "fr": "Ombres douces", "de": "Weiche Schatten",
+    "el": "Απαλές σκιές", "hu": "Lágy árnyékok", "ga": "Scáthanna boga", "it": "Ombre morbide",
+    "lv": "Mīkstās ēnas", "lt": "Minkšti šešėliai", "mt": "Dellijiet rotob", "pl": "Miękkie cienie",
+    "pt": "Sombras suaves", "ro": "Umbre moi", "sk": "Mäkké tiene", "sl": "Mehke sence",
+    "es": "Sombras suaves", "sv": "Mjuka skuggor"
+  },
+  "Contact shadows": {
+    "bg": "Контактни сенки", "hr": "Kontaktne sjene", "cs": "Kontaktní stíny", "da": "Kontaktskygger", "nl": "Contactschaduwen",
+    "et": "Kontaktvarjud", "fi": "Kontaktivarjot", "fr": "Ombres de contact", "de": "Kontaktschatten",
+    "el": "Σκιές επαφής", "hu": "Kontaktárnyékok", "ga": "Scáthanna teagmhála", "it": "Ombre di contatto",
+    "lv": "Kontakta ēnas", "lt": "Kontaktiniai šešėliai", "mt": "Dellijiet ta' kuntatt", "pl": "Cienie kontaktowe",
+    "pt": "Sombras de contacto", "ro": "Umbre de contact", "sk": "Kontaktné tiene", "sl": "Kontaktne sence",
+    "es": "Sombras de contacto", "sv": "Kontaktskuggor"
+  },
+  "Ambient occlusion": {
+    "bg": "Околна оклузия", "hr": "Ambijentalna okluzija", "cs": "Okolní okluze", "da": "Omgivende okklusion", "nl": "Omgevingsocclusie",
+    "et": "Ümbritsev varjutus", "fi": "Ympäristön peitto", "fr": "Occlusion ambiante", "de": "Umgebungsverdeckung",
+    "el": "Περιβαλλοντική απόφραξη", "hu": "Környezeti árnyékolás", "ga": "Clúdach comhthimpeallach", "it": "Occlusione ambientale",
+    "lv": "Apkārtējā oklūzija", "lt": "Aplinkos okliuzija", "mt": "Okklużjoni ambjentali", "pl": "Okluzja otoczenia",
+    "pt": "Oclusão ambiental", "ro": "Ocluzie ambientală", "sk": "Okolitá oklúzia", "sl": "Okoljska okluzija",
+    "es": "Oclusión ambiental", "sv": "Omgivande ocklusion"
+  },
+  "Depth of field": {
+    "bg": "Дълбочина на рязкост", "hr": "Dubina polja", "cs": "Hloubka ostrosti", "da": "Dybdeskarphed", "nl": "Scherptediepte",
+    "et": "Teravussügavus", "fi": "Syväterävyys", "fr": "Profondeur de champ", "de": "Tiefenschärfe",
+    "el": "Βάθος πεδίου", "hu": "Mélységélesség", "ga": "Doimhneacht réimse", "it": "Profondità di campo",
+    "lv": "Asuma dziļums", "lt": "Ryškumo gylis", "mt": "Fond tal-kamp", "pl": "Głębia ostrości",
+    "pt": "Profundidade de campo", "ro": "Adâncime de câmp", "sk": "Hĺbka ostrosti", "sl": "Globinska ostrina",
+    "es": "Profundidad de campo", "sv": "Skärpedjup"
+  },
+  "Reflections (SSR)": {
+    "bg": "Отражения (SSR)", "hr": "Refleksije (SSR)", "cs": "Odrazy (SSR)", "da": "Refleksioner (SSR)", "nl": "Reflecties (SSR)",
+    "et": "Peegeldused (SSR)", "fi": "Heijastukset (SSR)", "fr": "Réflexions (SSR)", "de": "Reflexionen (SSR)",
+    "el": "Αντανακλάσεις (SSR)", "hu": "Tükröződések (SSR)", "ga": "Frithchaitheamh (SSR)", "it": "Riflessi (SSR)",
+    "lv": "Atspīdumi (SSR)", "lt": "Atspindžiai (SSR)", "mt": "Riflessjonijiet (SSR)", "pl": "Odbicia (SSR)",
+    "pt": "Reflexos (SSR)", "ro": "Reflecții (SSR)", "sk": "Odrazy (SSR)", "sl": "Odsevi (SSR)",
+    "es": "Reflejos (SSR)", "sv": "Reflektioner (SSR)"
+  },
+  "Volumetric fog": {
+    "bg": "Обемна мъгла", "hr": "Volumetrijska magla", "cs": "Objemová mlha", "da": "Volumetrisk tåge", "nl": "Volumetrische mist",
+    "et": "Mahuline udu", "fi": "Tilavuussumu", "fr": "Brouillard volumétrique", "de": "Volumetrischer Nebel",
+    "el": "Ογκομετρική ομίχλη", "hu": "Térfogati köd", "ga": "Ceo toirtmhéadrach", "it": "Nebbia volumetrica",
+    "lv": "Tilpuma migla", "lt": "Tūrinis rūkas", "mt": "Ċpar volumetriku", "pl": "Mgła wolumetryczna",
+    "pt": "Nevoeiro volumétrico", "ro": "Ceață volumetrică", "sk": "Objemová hmla", "sl": "Volumetrična megla",
+    "es": "Niebla volumétrica", "sv": "Volumetrisk dimma"
+  },
+  "Volumetric clouds": {
+    "bg": "Обемни облаци", "hr": "Volumetrijski oblaci", "cs": "Objemové mraky", "da": "Volumetriske skyer", "nl": "Volumetrische wolken",
+    "et": "Mahulised pilved", "fi": "Tilavuuspilvet", "fr": "Nuages volumétriques", "de": "Volumetrische Wolken",
+    "el": "Ογκομετρικά σύννεφα", "hu": "Térfogati felhők", "ga": "Scamaill thoirtmhéadracha", "it": "Nuvole volumetriche",
+    "lv": "Tilpuma mākoņi", "lt": "Tūriniai debesys", "mt": "Sħab volumetriku", "pl": "Chmury wolumetryczne",
+    "pt": "Nuvens volumétricas", "ro": "Nori volumetrici", "sk": "Objemové mraky", "sl": "Volumetrični oblaki",
+    "es": "Nubes volumétricas", "sv": "Volumetriska moln"
+  },
+  "God rays": {
+    "bg": "Слънчеви лъчи", "hr": "Sunčeve zrake", "cs": "Sluneční paprsky", "da": "Solstråler", "nl": "Zonnestralen",
+    "et": "Päikesekiired", "fi": "Valonsäteet", "fr": "Rayons de lumière", "de": "Lichtstrahlen",
+    "el": "Ακτίνες φωτός", "hu": "Fénysugarak", "ga": "Gathanna solais", "it": "Raggi di luce",
+    "lv": "Saules stari", "lt": "Šviesos spinduliai", "mt": "Raġġi tad-dawl", "pl": "Promienie światła",
+    "pt": "Raios de luz", "ro": "Raze de lumină", "sk": "Slnečné lúče", "sl": "Sončni žarki",
+    "es": "Rayos de luz", "sv": "Ljusstrålar"
+  },
+  "Scene": {
+    "bg": "Сцена", "hr": "Scena", "cs": "Scéna", "da": "Scene", "nl": "Scène",
+    "et": "Stseen", "fi": "Kohtaus", "fr": "Scène", "de": "Szene",
+    "el": "Σκηνή", "hu": "Jelenet", "ga": "Radharc", "it": "Scena",
+    "lv": "Aina", "lt": "Scena", "mt": "Xena", "pl": "Scena",
+    "pt": "Cena", "ro": "Scenă", "sk": "Scéna", "sl": "Prizor",
+    "es": "Escena", "sv": "Scen"
+  },
+  "Physical exposure": {
+    "bg": "Физическа експозиция", "hr": "Fizička ekspozicija", "cs": "Fyzická expozice", "da": "Fysisk eksponering", "nl": "Fysieke belichting",
+    "et": "Füüsiline säritus", "fi": "Fyysinen valotus", "fr": "Exposition physique", "de": "Physische Belichtung",
+    "el": "Φυσική έκθεση", "hu": "Fizikai expozíció", "ga": "Nochtadh fisiceach", "it": "Esposizione fisica",
+    "lv": "Fiziskā ekspozīcija", "lt": "Fizinė ekspozicija", "mt": "Espożizzjoni fiżika", "pl": "Ekspozycja fizyczna",
+    "pt": "Exposição física", "ro": "Expunere fizică", "sk": "Fyzická expozícia", "sl": "Fizična osvetlitev",
+    "es": "Exposición física", "sv": "Fysisk exponering"
+  },
+  "Lighting & sky": {
+    "bg": "Осветление и небе", "hr": "Osvjetljenje i nebo", "cs": "Osvětlení a obloha", "da": "Belysning og himmel", "nl": "Belichting & lucht",
+    "et": "Valgustus ja taevas", "fi": "Valaistus ja taivas", "fr": "Éclairage et ciel", "de": "Beleuchtung & Himmel",
+    "el": "Φωτισμός και ουρανός", "hu": "Világítás és égbolt", "ga": "Soilsiú & spéir", "it": "Illuminazione e cielo",
+    "lv": "Apgaismojums un debesis", "lt": "Apšvietimas ir dangus", "mt": "Dawl u sema", "pl": "Oświetlenie i niebo",
+    "pt": "Iluminação e céu", "ro": "Iluminare și cer", "sk": "Osvetlenie a obloha", "sl": "Osvetlitev in nebo",
+    "es": "Iluminación y cielo", "sv": "Belysning och himmel"
+  },
+  "Weather & wet surfaces": {
+    "bg": "Време и мокри повърхности", "hr": "Vrijeme i mokre površine", "cs": "Počasí a mokré povrchy", "da": "Vejr og våde overflader", "nl": "Weer & natte oppervlakken",
+    "et": "Ilm ja märjad pinnad", "fi": "Sää ja märät pinnat", "fr": "Météo et surfaces humides", "de": "Wetter & nasse Oberflächen",
+    "el": "Καιρός και υγρές επιφάνειες", "hu": "Időjárás és nedves felületek", "ga": "Aimsir & dromchlaí fliucha", "it": "Meteo e superfici bagnate",
+    "lv": "Laikapstākļi un slapjas virsmas", "lt": "Orai ir šlapi paviršiai", "mt": "Temp u uċuħ imxarrbin", "pl": "Pogoda i mokre powierzchnie",
+    "pt": "Clima e superfícies molhadas", "ro": "Vreme și suprafețe umede", "sk": "Počasie a mokré povrchy", "sl": "Vreme in mokre površine",
+    "es": "Clima y superficies húmedas", "sv": "Väder och våta ytor"
+  },
+  "Geometry detail": {
+    "bg": "Детайлност на геометрията", "hr": "Detalji geometrije", "cs": "Detail geometrie", "da": "Geometridetaljer", "nl": "Geometriedetail",
+    "et": "Geomeetria detail", "fi": "Geometrian yksityiskohdat", "fr": "Détail géométrique", "de": "Geometriedetails",
+    "el": "Λεπτομέρεια γεωμετρίας", "hu": "Geometriai részletesség", "ga": "Mionsonraí geoiméadrachta", "it": "Dettaglio geometrico",
+    "lv": "Ģeometrijas detalizācija", "lt": "Geometrijos detalumas", "mt": "Dettall tal-ġeometrija", "pl": "Szczegółowość geometrii",
+    "pt": "Detalhe geométrico", "ro": "Detaliu geometric", "sk": "Detail geometrie", "sl": "Podrobnost geometrije",
+    "es": "Detalle geométrico", "sv": "Geometridetaljer"
+  },
+  "Simulation": {
+    "bg": "Симулация", "hr": "Simulacija", "cs": "Simulace", "da": "Simulering", "nl": "Simulatie",
+    "et": "Simulatsioon", "fi": "Simulaatio", "fr": "Simulation", "de": "Simulation",
+    "el": "Προσομοίωση", "hu": "Szimuláció", "ga": "Insamhalta", "it": "Simulazione",
+    "lv": "Simulācija", "lt": "Simuliacija", "mt": "Simulazzjoni", "pl": "Symulacja",
+    "pt": "Simulação", "ro": "Simulare", "sk": "Simulácia", "sl": "Simulacija",
+    "es": "Simulación", "sv": "Simulering"
+  },
+  "Atmosphere & post-processing": {
+    "bg": "Атмосфера и постобработка", "hr": "Atmosfera i naknadna obrada", "cs": "Atmosféra a postprocessing", "da": "Atmosfære og efterbehandling", "nl": "Atmosfeer & nabewerking",
+    "et": "Atmosfäär ja järeltöötlus", "fi": "Ilmakehä ja jälkikäsittely", "fr": "Atmosphère et post-traitement", "de": "Atmosphäre & Nachbearbeitung",
+    "el": "Ατμόσφαιρα και μετα-επεξεργασία", "hu": "Atmoszféra és utófeldolgozás", "ga": "Atmaisféar & iarphróiseáil", "it": "Atmosfera e post-elaborazione",
+    "lv": "Atmosfēra un pēcapstrāde", "lt": "Atmosfera ir poapdorojimas", "mt": "Atmosfera u wara l-ipproċessar", "pl": "Atmosfera i postprocessing",
+    "pt": "Atmosfera e pós-processamento", "ro": "Atmosferă și post-procesare", "sk": "Atmosféra a postprocessing", "sl": "Atmosfera in naknadna obdelava",
+    "es": "Atmósfera y posprocesado", "sv": "Atmosfär och efterbearbetning"
+  },
+  "Materials & surface effects": {
+    "bg": "Материали и повърхностни ефекти", "hr": "Materijali i površinski efekti", "cs": "Materiály a povrchové efekty", "da": "Materialer og overfladeeffekter", "nl": "Materialen & oppervlakte-effecten",
+    "et": "Materjalid ja pinnaefektid", "fi": "Materiaalit ja pintatehosteet", "fr": "Matériaux et effets de surface", "de": "Materialien & Oberflächeneffekte",
+    "el": "Υλικά και εφέ επιφάνειας", "hu": "Anyagok és felületi effektek", "ga": "Ábhair & éifeachtaí dromchla", "it": "Materiali ed effetti superficie",
+    "lv": "Materiāli un virsmas efekti", "lt": "Medžiagos ir paviršiaus efektai", "mt": "Materjali u effetti tal-wiċċ", "pl": "Materiały i efekty powierzchniowe",
+    "pt": "Materiais e efeitos de superfície", "ro": "Materiale și efecte de suprafață", "sk": "Materiály a povrchové efekty", "sl": "Materiali in površinski učinki",
+    "es": "Materiales y efectos de superficie", "sv": "Material och yteffekter"
+  },
+  "GPU execution": {
+    "bg": "GPU изпълнение", "hr": "GPU izvođenje", "cs": "Výpočet na GPU", "da": "GPU-afvikling", "nl": "GPU-uitvoering",
+    "et": "GPU täitmine", "fi": "GPU-suoritus", "fr": "Exécution GPU", "de": "GPU-Ausführung",
+    "el": "Εκτέλεση GPU", "hu": "GPU végrehajtás", "ga": "Forghníomhú GPU", "it": "Esecuzione GPU",
+    "lv": "GPU izpilde", "lt": "GPU vykdymas", "mt": "Eżekuzzjoni GPU", "pl": "Wykonanie GPU",
+    "pt": "Execução GPU", "ro": "Execuție GPU", "sk": "Výpočet na GPU", "sl": "Izvajanje GPU",
+    "es": "Ejecución GPU", "sv": "GPU-körning"
+  },
+  "CPU stress benchmark": {
+    "bg": "CPU стрес тест", "hr": "CPU stres test", "cs": "Zátěžový test CPU", "da": "CPU-stresstest", "nl": "CPU-stresstest",
+    "et": "CPU koormustest", "fi": "CPU-rasitustesti", "fr": "Test de charge CPU", "de": "CPU-Stresstest",
+    "el": "Δοκιμή καταπόνησης CPU", "hu": "CPU terheléses teszt", "ga": "Tástáil struis CPU", "it": "Stress test CPU",
+    "lv": "CPU slodzes tests", "lt": "CPU apkrovos testas", "mt": "Test tal-istress tas-CPU", "pl": "Test obciążenia CPU",
+    "pt": "Teste de esforço CPU", "ro": "Test de stres CPU", "sk": "Záťažový test CPU", "sl": "Obremenitveni test CPU",
+    "es": "Prueba de estrés de CPU", "sv": "CPU-stresstest"
+  },
+  "Advanced / metadata": {
+    "bg": "Разширени / метаданни", "hr": "Napredno / metapodaci", "cs": "Pokročilé / metadata", "da": "Avanceret / metadata", "nl": "Geavanceerd / metadata",
+    "et": "Täpsemad / metaandmed", "fi": "Lisäasetukset / metatiedot", "fr": "Avancé / métadonnées", "de": "Erweitert / Metadaten",
+    "el": "Προχωρημένα / μεταδεδομένα", "hu": "Haladó / metaadatok", "ga": "Ardsocruithe / meiteashonraí", "it": "Avanzate / metadati",
+    "lv": "Papildu / metadati", "lt": "Išplėstiniai / metaduomenys", "mt": "Avvanzat / metadejta", "pl": "Zaawansowane / metadane",
+    "pt": "Avançado / metadados", "ro": "Avansat / metadate", "sk": "Pokročilé / metadáta", "sl": "Napredno / metapodatki",
+    "es": "Avanzado / metadatos", "sv": "Avancerat / metadata"
+  },
+  "Additional rendering features": {
+    "bg": "Допълнителни графични функции", "hr": "Dodatne grafičke značajke", "cs": "Další funkce vykreslování", "da": "Yderligere grafikfunktioner", "nl": "Aanvullende renderfuncties",
+    "et": "Täiendavad renderdusfunktsioonid", "fi": "Lisärenderöintiominaisuudet", "fr": "Fonctions de rendu supplémentaires", "de": "Zusätzliche Render-Funktionen",
+    "el": "Επιπλέον λειτουργίες απόδοσης", "hu": "További renderelési funkciók", "ga": "Gnéithe rindreála breise", "it": "Funzioni di rendering aggiuntive",
+    "lv": "Papildu renderēšanas funkcijas", "lt": "Papildomos atvaizdavimo funkcijos", "mt": "Karatteristiċi addizzjonali tar-rendering", "pl": "Dodatkowe funkcje renderowania",
+    "pt": "Funcionalidades de renderização adicionais", "ro": "Funcții suplimentare de randare", "sk": "Ďalšie funkcie vykresľovania", "sl": "Dodatne funkcije upodabljanja",
+    "es": "Funciones de renderizado adicionales", "sv": "Ytterligare renderingsfunktioner"
+  }
+}

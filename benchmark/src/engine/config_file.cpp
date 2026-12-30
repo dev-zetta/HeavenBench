@@ -15,6 +15,7 @@
  * and writer  fill these in.
  */
 #include "engine/config_file.h"
+#include "engine/localization.h"
 #include "engine/render_presets.h"
 #include "engine/render_test_scene_catalog.h"
 
@@ -203,6 +204,20 @@ const std::vector<FieldSpec>& config_schema() {
             }});
         s.push_back(string_field("quality_preset_label",
                                  [](auto& c) -> auto& { return c.quality_preset_label; }));
+        s.push_back(FieldSpec{
+            "ui.language", FieldType::String,
+            [](const JsonValue& v, BenchConfig& c, Diagnostics& d) {
+                const std::string value = v.node.get<std::string>();
+                if (is_valid_language_code(value)) {
+                    c.language = normalize_language_code(value);
+                } else {
+                    d.warn(std::format("WARN: ui.language '{}' is unsupported; retaining '{}'",
+                                       value, c.language));
+                }
+            },
+            [](const BenchConfig& c, JsonObject& o) {
+                o.node["ui.language"] = normalize_language_code(c.language);
+            }});
         s.push_back(FieldSpec{
             "quality_preset", FieldType::String,
             [](const JsonValue& v, BenchConfig& c, Diagnostics& d) {

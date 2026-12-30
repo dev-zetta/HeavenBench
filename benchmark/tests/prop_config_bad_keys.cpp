@@ -170,6 +170,8 @@ bool run_p9_bad_keys_property() {
             // is keyed off the declared FieldType.
             auto draw_valid = [&](const std::string& key,
                                   FieldType t) -> nlohmann::json {
+                if (key == "ui.language")
+                    return "de";
                 if (key == "weather.rain_intensity")
                     return draw_double_in(0.0, 1.0);
                 if (key == "music.volume" || key == "bloom_strength")

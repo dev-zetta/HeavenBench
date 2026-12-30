@@ -10,6 +10,7 @@
 #include "benchmark/input_response.h"
 #include "rhi/filament_backend.h"
 #include "rhi/filament_backend_internal.h"
+#include "rhi/overlay/overlay_font_data.h"
 #include "rhi/filament_util.h"
 #include "rhi/opaque_depth_prepass_policy.h"
 #include "rhi/hdr_surface_formats.h"
@@ -347,20 +348,42 @@ void FilamentBackend::overlay_init(const AppConfig& /*config*/) {
     overlay_view_ = engine_->createView();
     overlay_view_->setName("overlay");
 
-    // Construct the helper. An empty font path makes Dear ImGui fall back
-    // to its built-in "proggy" atlas (compiled into the library) so the
-    // overlay needs NO external font asset. If construction fails for any
-    // reason, log it and leave the overlay disabled — the renderer keeps
-    // running without an overlay (graceful degradation).
+    // Construct an ImGuiContext pre-loaded with our embedded Roboto-Medium TTF
+    // covering all 24 official EU languages (Latin, Latin-1, Latin Extended-A,
+    // Romanian Ș/Ț, Greek, Cyrillic, and common UI punctuation) so the overlay
+    // needs NO external runtime font asset and renders every EU script cleanly.
+    ImGuiContext* prebuilt_ctx = nullptr;
     try {
+        static constexpr ImWchar kEuGlyphRanges[] = {
+            0x0020, 0x00FF,  // Basic Latin + Latin-1 Supplement
+            0x0100, 0x017F,  // Latin Extended-A (Croatian, Czech, Estonian, Hungarian, Irish, Latvian, Lithuanian, Maltese, Polish, Romanian, Slovak, Slovenian)
+            0x0218, 0x021B,  // Romanian comma-below Ș, ș, Ț, ț
+            0x0370, 0x03FF,  // Greek
+            0x0400, 0x04FF,  // Cyrillic (Bulgarian)
+            0x2010, 0x2026,  // Dashes, quotes, ellipsis
+            0x2260, 0x2265,  // Mathematical comparisons
+            0,
+        };
+        prebuilt_ctx = ImGui::CreateContext();
+        ImGui::SetCurrentContext(prebuilt_ctx);
+        ImGui::StyleColorsDark();
+        ImFontConfig font_cfg{};
+        font_cfg.FontDataOwnedByAtlas = false;
+        ImGui::GetIO().Fonts->AddFontFromMemoryTTF(
+            const_cast<std::uint8_t*>(kOverlayFontTtfData),
+            static_cast<int>(kOverlayFontTtfSize),
+            15.0f, &font_cfg, kEuGlyphRanges);
         imgui_helper_ = std::make_unique<filagui::ImGuiHelper>(
-            engine_, overlay_view_, utils::Path{});
+            engine_, overlay_view_, utils::Path{}, prebuilt_ctx);
+        prebuilt_ctx = nullptr;  // ownership transferred to ImGuiHelper
     } catch (const std::exception& e) {
+        if (prebuilt_ctx) ImGui::DestroyContext(prebuilt_ctx);
         std::fprintf(stderr,
             "FilamentBackend: overlay disabled — ImGuiHelper construction "
             "failed: %s\n", e.what());
         imgui_helper_.reset();
     } catch (...) {
+        if (prebuilt_ctx) ImGui::DestroyContext(prebuilt_ctx);
         std::fprintf(stderr,
             "FilamentBackend: overlay disabled — ImGuiHelper construction "
             "threw an unknown exception\n");
@@ -386,7 +409,7 @@ void FilamentBackend::overlay_init(const AppConfig& /*config*/) {
 
     overlay_enabled_ = true;
     std::printf("FilamentBackend: overlay initialised (Dear ImGui via filagui, "
-                "built-in font, ui scale %.2f, framebuffer scale %.2fx%.2f)\n",
+                "embedded Roboto-Medium EU font, ui scale %.2f, framebuffer scale %.2fx%.2f)\n",
                 metrics.ui_scale, metrics.framebuffer_scale_x,
                 metrics.framebuffer_scale_y);
 }

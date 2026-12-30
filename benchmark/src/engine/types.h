@@ -1856,6 +1856,11 @@ struct AppConfig {
     // blank line; an explicitly empty label maps to the formatter's
     // Unknown_Value_Placeholder.
     std::string        quality_preset_label = "Balanced System";
+
+    // Active UI localization language code (ISO 639-1, one of the 24 official
+    // EU languages; default "en"). Set via `--language <code>`, `"ui.language"`
+    // in config.json, or the in-UI language switcher.
+    std::string        language = "en";
 };
 
 // ── Utility: convert Unigine row-major mat4 to glm::mat4 ───────

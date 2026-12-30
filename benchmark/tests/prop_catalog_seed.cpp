@@ -209,6 +209,7 @@ using heaven::SettingValue;
         case SettingId::TessDistance: return cfg.tessellation.distance;
 
         // ── Settings ──
+        case SettingId::Language:          return cfg.language;
         case SettingId::Width:             return cfg.width;
         case SettingId::Height:            return cfg.height;
         case SettingId::Fullscreen:        return cfg.fullscreen;
